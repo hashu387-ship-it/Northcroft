@@ -5,25 +5,19 @@ import {
   AlarmClock,
   CalendarDays,
   CircleCheck,
-  FileClock,
-  FolderKanban,
   ClipboardList,
-  Inbox,
   Layers,
   LogIn,
   LogOut,
   MapPin,
   Megaphone,
-  Phone,
   Plus,
-  SquareCheckBig,
   TriangleAlert,
   Users,
 } from "lucide-react";
 import { InstallBanner } from "@/components/InstallBanner";
 import { TaskForm } from "@/components/TaskForm";
 import { TaskRow } from "@/components/TaskRow";
-import { OngoingTasksCard } from "@/components/TeamTasks";
 import { useApprover, useTaskRequests } from "@/lib/taskApproval";
 import { OnlineCard } from "@/components/OnlineCard";
 import { MyEisCard } from "@/components/MyEisCard";
@@ -37,7 +31,7 @@ import { LastSevenDaysCard } from "./updates/LastSevenDays";
 import { leaveByDay, useTeamLeave } from "@/lib/leave";
 import { VoiceNote } from "@/components/Voice";
 import { Avatar, CountUp, Empty, Loading, Pill, PriorityFlag, useToast, PersonNames } from "@/components/ui";
-import { useChecklistCounts, useInvalidate, usePeople, useProjectMap, useSettings, useTasks, useUnreadCount } from "@/lib/api";
+import { useChecklistCounts, useInvalidate, usePeople, useProjectMap, useSettings, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { useTaskSignoff, waitingOn } from "@/lib/signoff";
 import { BOQ_STATUS, EVENT_KIND } from "@/lib/constants";
@@ -68,11 +62,10 @@ import {
   useBoqAlerts,
   useEventsBetween,
 } from "./home/data";
-import { MENU_COLOR, tileStyle } from "@/lib/menu";
 
 export default function Home() {
   const me = useMe();
-  const { canAssign, isManager } = useAuth();
+  const { canAssign } = useAuth();
   const signoff = useTaskSignoff();
   const today = todayISO();
   const [newTask, setNewTask] = useState(false);
@@ -82,7 +75,6 @@ export default function Home() {
 
   const mine = useTasks({ assigneeId: me.id, openOnly: true });
   const allOpen = useTasks({ openOnly: true });
-  const unread = useUnreadCount(me.id).data ?? 0;
 
   const teamOpen = allOpen.data ?? [];
   const myOpen = givesOnly ? teamOpen : mine.data ?? [];
@@ -111,133 +103,92 @@ export default function Home() {
             ? `${toReview.length} ${toReview.length === 1 ? "task is" : "tasks are"} waiting for your review.`
             : "You're all caught up. Nothing open right now.";
 
+  const lateTeam = teamOpen.filter((t) => t.due_date && t.due_date < today && t.status !== "in_review" && t.hold !== "on").length;
+
   return (
-    <div className="page">
-      {/* Today, the way Apple's apps open: the date, a large greeting, one line about your day. */}
-      <header className="home-title">
+    <div className="page home-calm">
+      {/* The date, a greeting, one line about your day, and one button. */}
+      <header className="hc-head home-title">
         <div className="grow">
-          <span className="eyebrow">{fmtLongDate(today)}</span>
+          <span className="hc-date">{fmtLongDate(today)}</span>
           <h1>
             {greeting()}, {firstName}
           </h1>
-          <p>{summary}</p>
+          <p className="hc-line">{summary}</p>
+          <div className="hc-actions">
+            <button className="btn primary" onClick={() => setNewTask(true)}>
+              <Plus /> New task
+            </button>
+          </div>
         </div>
         <button type="button" className="home-me hide-mobile" onClick={() => openPersonCard(me.id)} aria-label="Your profile">
           <Avatar person={me} size={56} />
         </button>
       </header>
-      <div className="home-actions">
-        <button className="btn primary" onClick={() => setNewTask(true)}>
-          <Plus /> New task
-        </button>
-        <Link to="/my-tasks" className="btn">
-          <SquareCheckBig /> {givesOnly ? "Assigned tasks" : "My tasks"}
-        </Link>
-      </div>
-      <HomeShortcuts />
       <InstallBanner />
 
-      <div className="grid-4 stat-row">
-        <Link to="/my-tasks" className="glass stat stat-link tone-blue">
-          <span className="label">
-            <SquareCheckBig /> {givesOnly ? "Open tasks" : "My open tasks"}
-          </span>
-          <span className="value">{tasksLoading ? "–" : <CountUp value={myOpen.length} />}</span>
-          <span className="hint">{givesOnly ? `Across the team, ${dueToday} due today` : `${dueToday} due today`}</span>
+      {/* Three numbers, each a way in. */}
+      <nav className="hc-strip glass" aria-label="Your tasks at a glance">
+        <Link to={givesOnly ? "/my-tasks?view=team" : "/my-tasks"}>
+          <b>{tasksLoading ? "–" : <CountUp value={myOpen.length} />}</b>
+          <span>{givesOnly ? "Open in the team" : "Open"}</span>
         </Link>
-        <Link to="/my-tasks" className={`glass stat stat-link ${overdue.length ? "tone-red" : "tone-green"}`}>
-          <span className="label" style={{ color: overdue.length ? "var(--red)" : undefined }}>
-            <TriangleAlert /> Overdue
-          </span>
-          <span className="value" style={{ color: overdue.length ? "var(--red)" : undefined }}>
-            {tasksLoading ? "–" : <CountUp value={overdue.length} />}
-          </span>
-          <span className="hint">{overdue.length ? (givesOnly ? "Across the team" : "Needs your attention") : "Nothing late"}</span>
+        <Link to={givesOnly ? "/my-tasks?view=team" : "/my-tasks"} className={overdue.length ? "late" : undefined}>
+          <b>{tasksLoading ? "–" : <CountUp value={overdue.length} />}</b>
+          <span>Late</span>
         </Link>
         {canAssign ? (
-          <Link to="/my-tasks?view=review" className="glass stat stat-link tone-purple">
-            <span className="label" style={{ color: toReview.length ? "var(--purple)" : undefined }}>
-              <ClipboardList /> {signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Final OK" : "To review"}
-            </span>
-            <span className="value">{allOpen.isLoading ? "–" : <CountUp value={toReview.length} />}</span>
-            <span className="hint">{signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Checked, waiting for you" : "Submitted by the team"}</span>
+          <Link to="/my-tasks?view=review" className={toReview.length ? "review" : undefined}>
+            <b>{allOpen.isLoading ? "–" : <CountUp value={toReview.length} />}</b>
+            <span>To review</span>
           </Link>
         ) : (
-          <Link to="/my-tasks" className="glass stat stat-link tone-purple">
-            <span className="label">
-              <ClipboardList /> With reviewer
-            </span>
-            <span className="value">{mine.isLoading ? "–" : <CountUp value={myInReview.length} />}</span>
-            <span className="hint">Waiting for sign-off</span>
+          <Link to="/my-tasks" className={myInReview.length ? "review" : undefined}>
+            <b>{mine.isLoading ? "–" : <CountUp value={myInReview.length} />}</b>
+            <span>With reviewer</span>
           </Link>
         )}
-        <Link to="/inbox" className="glass stat stat-link tone-teal">
-          <span className="label" style={{ color: unread ? "var(--accent)" : undefined }}>
-            <Inbox /> Unread
-          </span>
-          <span className="value">
-            <CountUp value={unread} />
-          </span>
-          <span className="hint">In your inbox</span>
-        </Link>
-      </div>
+      </nav>
 
-      {/* The last 7 days, written up every evening; then what the team has to send, and by when. */}
       <WorkingNowStrip />
-      <TrackedHomeCard />
-      <LastSevenDaysCard />
-      <SubmissionsHomeCard />
 
-      <div className="home-grid">
-        <div className="stack">
+      <div className="hc-grid">
+        <div className="hc-col">
           {!me.attendance_exempt && <CheckInCard />}
           <MyUpdateHomeCard />
-          <TaskOkCard openTasks={teamOpen} />
-          <MyEisCard />
-          {!givesOnly && <FocusCard tasks={myOpen} loading={mine.isLoading} />}
           {canAssign && <ReviewCard tasks={toReview} loading={allOpen.isLoading} finalOk={signoff.on && !signoff.oneStep && signoff.final?.id === me.id} />}
+          <TaskOkCard openTasks={teamOpen} />
           {canAssign && <LeaveToApproveCard />}
-          <TeamUpdatesHomeCard />
-          {isManager && <OngoingTasksCard tasks={teamOpen} loading={allOpen.isLoading} linkTo={givesOnly ? "/my-tasks" : "/my-tasks?view=team"} />}
-          {canAssign && (me.attendance_times === false ? <TeamTodayPresence /> : <TeamSnapshot />)}
+          {!givesOnly && <FocusCard tasks={myOpen} loading={mine.isLoading} />}
+          <MyEisCard />
+          <SubmissionsHomeCard />
+          <TrackedHomeCard />
         </div>
-        <div className="stack">
-          <OnlineCard />
+        <div className="hc-col">
+          {canAssign ? me.attendance_times === false ? <TeamTodayPresence /> : <TeamSnapshot /> : <OnlineCard />}
+          {canAssign && teamOpen.length > 0 && (
+            <Link to="/my-tasks?view=team" className="hc-note glass">
+              <span className="hc-note-icon">
+                <Users />
+              </span>
+              <span className="grow">
+                <b>Team tasks</b>
+                <span>
+                  {teamOpen.length} open{lateTeam ? `, ${lateTeam} late` : ""}. See them by person or by project.
+                </span>
+              </span>
+            </Link>
+          )}
+          <EventsCard />
           <AnnouncementCard />
           <QsAlertsCard />
-          <EventsCard />
+          <TeamUpdatesHomeCard />
+          <LastSevenDaysCard />
         </div>
       </div>
 
       <TaskForm open={newTask} onClose={() => setNewTask(false)} />
     </div>
-  );
-}
-
-/* ---------------------------------------------------------------- shortcuts */
-/** The places that aren't in the tab bar, one tap away, like the tiles at the top of Apple's apps. */
-function HomeShortcuts() {
-  const me = useMe();
-  const { canAssign } = useAuth();
-  const items = [
-    { to: "/projects", label: "Projects", icon: FolderKanban, color: MENU_COLOR.projects },
-    ...(!me.attendance_exempt || canAssign ? [{ to: "/attendance", label: me.attendance_exempt ? "Attendance" : "Check in", icon: MapPin, color: MENU_COLOR.attendance }] : []),
-    { to: "/calendar", label: "Calendar", icon: CalendarDays, color: MENU_COLOR.calendar },
-    { to: "/submissions", label: "Submissions", icon: FileClock, color: MENU_COLOR.submissions },
-    { to: "/announcements", label: "News", icon: Megaphone, color: MENU_COLOR.announcements },
-    { to: "/calls", label: "Calls", icon: Phone, color: MENU_COLOR.calls },
-  ];
-  return (
-    <nav className="home-shortcuts" aria-label="Shortcuts">
-      {items.map((i) => (
-        <Link key={i.to} to={i.to} className="hs-tile">
-          <span className="tile" style={tileStyle(i.color)}>
-            <i.icon />
-          </span>
-          <span>{i.label}</span>
-        </Link>
-      ))}
-    </nav>
   );
 }
 
@@ -343,7 +294,7 @@ function FocusCard({ tasks, loading }: { tasks: Task[]; loading: boolean }) {
             ((t.due_date && t.due_date <= soon) || (!!t.changes_note && t.status !== "done") || t.priority === "urgent"),
         )
         .sort((a, b) => (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999"))
-        .slice(0, 6),
+        .slice(0, 5),
     [tasks, soon],
   );
   const counts = useChecklistCounts(focus.map((t) => t.id)).data ?? {};
@@ -352,17 +303,17 @@ function FocusCard({ tasks, loading }: { tasks: Task[]; loading: boolean }) {
   return (
     <div className="glass card">
       <div className="card-head">
-        <h2 className="tone-red">
-          <AlarmClock /> Needs your attention
+        <h2>
+          <AlarmClock /> Next up
         </h2>
         <Link to="/my-tasks">All my tasks</Link>
       </div>
       {loading ? (
         <Loading />
       ) : focus.length === 0 ? (
-        <Empty icon={<CircleCheck />} title="You're all caught up">
+        <p className="hc-empty">
           {later > 0 ? `Nothing due in the next few days. You have ${later} other open ${later === 1 ? "task" : "tasks"}.` : "No open tasks right now."}
-        </Empty>
+        </p>
       ) : (
         <div className="list">
           {focus.map((t) => (
@@ -406,11 +357,12 @@ function TaskOkCard({ openTasks }: { openTasks: Task[] }) {
 
 function ReviewCard({ tasks, loading, finalOk }: { tasks: Task[]; loading: boolean; finalOk?: boolean }) {
   const counts = useChecklistCounts(tasks.map((t) => t.id)).data ?? {};
+  if (!loading && tasks.length === 0) return null;
   return (
     <div className="glass card">
       <div className="card-head">
         <h2 className="tone-purple">
-          <ClipboardList /> {finalOk ? "Waiting for your final OK" : "Waiting for your review"}
+          <ClipboardList /> {finalOk ? "Waiting for your final OK" : "To review"}
         </h2>
         {tasks.length > 0 && <Pill tone="purple">{tasks.length}</Pill>}
       </div>
@@ -506,6 +458,8 @@ function AnnouncementCard() {
   const pick =
     data.find((a) => needsMyAck(a, me.id)) ?? data.find((a) => a.pinned) ?? data.find((a) => a.created_at > recentCutoff);
   const waiting = data.filter((a) => needsMyAck(a, me.id)).length;
+  // Hooks above; nothing recent to show: no card.
+  const hide = !isLoading && !pick;
 
   async function ack() {
     if (!pick) return;
@@ -521,6 +475,7 @@ function AnnouncementCard() {
     }
   }
 
+  if (hide) return null;
   return (
     <div className="glass card">
       <div className="card-head">
@@ -601,6 +556,7 @@ function QsAlertsCard() {
   const today = todayISO();
 
   // VOs are no longer listed here: they're in each project's Variations and in the VO log.
+  if (!boqs.isLoading && boqList.length === 0) return null;
   return (
     <div className="glass card">
       <div className="card-head">
@@ -659,6 +615,7 @@ function EventsCard() {
   const list = (q.data ?? [])
     .filter((e) => canAssign || e.attendees.includes(me.id) || e.created_by === me.id)
     .slice(0, 5);
+  if (!q.isLoading && list.length === 0) return null;
 
   return (
     <div className="glass card">

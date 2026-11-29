@@ -17,21 +17,8 @@ export function LastSevenDaysCard() {
   if (!show || q.isLoading || q.isError) return null;
   const row = q.data;
 
-  if (!row) {
-    return (
-      <section className="glass card l7-card">
-        <div className="l7-head">
-          <span className="l7-ic">
-            <Sparkles />
-          </span>
-          <div className="grow">
-            <b>Last 7 days</b>
-            <span className="faint small">Written up from the daily updates every evening at 9:35 pm. The first one comes tonight.</span>
-          </div>
-        </div>
-      </section>
-    );
-  }
+  // Nothing written up yet: no card (the first one comes after the evening run).
+  if (!row) return null;
 
   const team = row.user_id === null;
   const tf = team && hasFacts(row.facts) ? (row.facts as TeamFacts) : null;

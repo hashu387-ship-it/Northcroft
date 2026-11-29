@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, CircleCheck, ClipboardCheck, ClipboardList, Inbox, Plus, Search, SquareCheckBig, List, Columns3 } from "lucide-react";
+import { ChevronRight, CircleCheck, ClipboardCheck, Inbox, Plus, Search, SquareCheckBig, List, Columns3 } from "lucide-react";
 import { useChecklistCounts, usePeople, useProjectMap, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { useTaskSignoff, waitingOn } from "@/lib/signoff";
@@ -10,8 +10,8 @@ import { supabase } from "@/lib/supabase";
 import { PageHead } from "@/components/PageHead";
 import { TaskForm } from "@/components/TaskForm";
 import { SwipeTaskRow } from "@/components/TaskRow";
-import { TeamTaskList } from "@/components/TeamTasks";
-import { Avatar, Empty, Fab, Loading, matchesSearch, SearchField, Segmented } from "@/components/ui";
+import { PeopleFolds, ProjectFolds } from "@/components/TaskFolds";
+import { Empty, Fab, Loading, matchesSearch, SearchField, Segmented } from "@/components/ui";
 import { TaskBoard } from "@/components/TaskBoard";
 import { todayISO } from "@/lib/time";
 import type { Task } from "@/lib/types";
@@ -20,7 +20,7 @@ import "@/styles/tasks.css";
 import { peopleOn } from "@/lib/people";
 import { checkLink, dueLabel, useMyChecks, weekLabel, type PersonWeek } from "@/lib/weeklyUpdates";
 
-type View = "mine" | "approve" | "review" | "team" | "byme" | "done";
+type View = "mine" | "approve" | "review" | "team" | "projects" | "byme" | "done";
 
 function Group({ title, tasks, counts, tone, showAssignee = false }: { title: string; tasks: Task[]; counts?: Record<string, [number, number]>; tone?: "red"; showAssignee?: boolean }) {
   if (!tasks.length) return null;
@@ -40,8 +40,8 @@ function Group({ title, tasks, counts, tone, showAssignee = false }: { title: st
 
 /** Typing in the search field: every task you can see here that matches, open ones first. */
 function SearchResults({ q, tasks, counts }: { q: string; tasks: Task[]; counts?: Record<string, [number, number]> }) {
-  const projects = useProjectMap();
   const people = usePeople();
+  const projects = useProjectMap();
   const seen = new Set<string>();
   const found = tasks
     .filter((t) => (seen.has(t.id) ? false : (seen.add(t.id), true)))
@@ -114,7 +114,6 @@ function useRecentDone(enabled: boolean) {
 export default function MyTasks() {
   const me = useMe();
   const { canAssign } = useAuth();
-  const people = usePeople();
   const signoff = useTaskSignoff();
   const approver = useApprover();
   const [params, setParams] = useSearchParams();
@@ -124,9 +123,9 @@ export default function MyTasks() {
   // every assigned task instead.
   const givesOnly = me.assignable === false;
   const allowed: View[] = givesOnly
-    ? ["review", "team", "done"]
+    ? ["review", "team", "projects", "done"]
     : canAssign
-      ? ["mine", ...(approver.isApprover ? (["approve"] as View[]) : []), "review", "team", "byme", "done"]
+      ? ["mine", ...(approver.isApprover ? (["approve"] as View[]) : []), "review", "team", "projects", "byme", "done"]
       : ["mine", "review", "done"];
   const fallback: View = givesOnly ? "team" : "mine";
   const asked = params.get("view") as View | null;
@@ -153,7 +152,7 @@ export default function MyTasks() {
       /* fine */
     }
   };
-  const boardable = view === "mine" || view === "team" || view === "byme";
+  const boardable = view === "mine" || view === "team" || view === "byme" || view === "projects";
   const onBoard = boardable && layout === "board";
   const recentDone = useRecentDone((givesOnly && view === "done") || (onBoard && view !== "mine"));
   const checks = useMyChecks(me.id).data ?? [];
@@ -202,7 +201,7 @@ export default function MyTasks() {
           ? [...toApprove, ...holdAsks]
           : view === "review"
             ? toReview
-            : view === "team"
+            : view === "team" || view === "projects"
               ? allOpen
               : view === "byme"
                 ? byMe
@@ -210,16 +209,6 @@ export default function MyTasks() {
     return list.map((t) => t.id);
   }, [view, open, waiting, held, myRequests, toApprove, holdAsks, toReview, allOpen, byMe, done]);
   const counts = useChecklistCounts(visibleIds).data;
-
-  const byPerson = useMemo(() => {
-    const m = new Map<string, Task[]>();
-    // A shared task shows under each person on it.
-    for (const t of byMe) {
-      const ids = peopleOn(t);
-      for (const k of ids.length ? ids : ["none"]) m.set(k, [...(m.get(k) ?? []), t]);
-    }
-    return [...m.entries()].sort((a, b) => (people.get(a[0])?.short_name ?? "~").localeCompare(people.get(b[0])?.short_name ?? "~"));
-  }, [byMe, people]);
 
   const loading =
     (view === "mine" && mine.isLoading) ||
@@ -232,10 +221,13 @@ export default function MyTasks() {
   const reviewLabel = signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Final OK" : "To review";
   const options: { value: View; label: string; count?: number }[] = [
     ...(allowed.includes("mine") ? [{ value: "mine" as View, label: "Mine", count: open.length + checks.length }] : []),
-    ...(allowed.includes("approve") ? [{ value: "approve" as View, label: "To approve", count: toApprove.length + holdAsks.length }] : []),
+    ...(allowed.includes("approve") && (toApprove.length + holdAsks.length > 0 || view === "approve")
+      ? [{ value: "approve" as View, label: "To approve", count: toApprove.length + holdAsks.length }]
+      : []),
     ...(canAssign || toReview.length ? [{ value: "review" as View, label: reviewLabel, count: toReview.length }] : []),
-    ...(allowed.includes("team") ? [{ value: "team" as View, label: givesOnly ? "Assigned" : "Everyone", count: allOpen.length }] : []),
-    ...(allowed.includes("byme") ? [{ value: "byme" as View, label: "By me", count: byMe.length }] : []),
+    // People: everyone's open tasks under each person ("Handed out by me" narrows it to mine).
+    ...(allowed.includes("team") ? [{ value: (view === "byme" ? "byme" : "team") as View, label: "People" }] : []),
+    ...(allowed.includes("projects") ? [{ value: "projects" as View, label: "Projects" }] : []),
     { value: "done", label: "Done" },
   ];
 
@@ -257,8 +249,8 @@ export default function MyTasks() {
             ? `${finalOk.length} waiting for your final OK`
             : `${toReview.length} waiting for you to check`
           : "Nothing waiting for you"
-        : view === "team"
-          ? `${allOpen.length} open across the team${teamOverdue ? `, ${teamOverdue} overdue` : ""}`
+        : view === "team" || view === "projects"
+          ? `${allOpen.length} open across the team${teamOverdue ? `, ${teamOverdue} late` : ""}`
           : view === "byme"
             ? `${byMe.length} open tasks you've handed out`
             : givesOnly
@@ -268,7 +260,7 @@ export default function MyTasks() {
   return (
     <div className="page">
       <PageHead
-        title={givesOnly ? "Assigned tasks" : "My tasks"}
+        title={view === "team" || view === "byme" || view === "projects" ? "Team tasks" : givesOnly ? "Assigned tasks" : "My tasks"}
         sub={sub}
         actions={
           <button className="btn brand hide-mobile" onClick={() => setFormOpen(true)}>
@@ -303,11 +295,11 @@ export default function MyTasks() {
         <>
           <p className="faint small tb-hint">Drag a card to another column to move it. On a phone, hold it for a moment first.</p>
           <TaskBoard
-            tasks={view === "mine" ? [...open, ...waiting, ...held] : view === "team" ? allOpen : byMe}
+            tasks={view === "mine" ? [...open, ...waiting, ...held] : view === "team" || view === "projects" ? allOpen : byMe}
             done={
               view === "mine"
                 ? myTasks.filter((t) => t.status === "done")
-                : view === "team"
+                : view === "team" || view === "projects"
                   ? recentDone.data ?? []
                   : (recentDone.data ?? []).filter((t) => t.created_by === me.id && !peopleOn(t).includes(me.id))
             }
@@ -372,31 +364,22 @@ export default function MyTasks() {
             <Group title={signoff.on && !signoff.oneStep ? "Waiting for your check" : "Submitted for your review"} tasks={firstCheck} counts={counts} showAssignee />
           </>
         )
-      ) : view === "team" ? (
-        <TeamTaskList tasks={allOpen} counts={counts} />
-      ) : view === "byme" ? (
-        byMe.length === 0 ? (
-          <div className="glass" style={{ marginTop: 16 }}>
-            <Empty icon={<ClipboardList />} title="No open tasks handed out" action={canAssign ? <button className="btn primary" onClick={() => setFormOpen(true)}><Plus /> Assign a task</button> : undefined} />
-          </div>
-        ) : (
-          byPerson.map(([pid, list]) => {
-            const p = people.get(pid);
-            return (
-              <section key={pid}>
-                <div className="section-title">
-                  <Avatar person={p} size={20} />
-                  {p?.short_name ?? "Unassigned"} <span className="n">{list.length}</span>
-                </div>
-                <div className="glass group-card">
-                  {list.map((t) => (
-                    <SwipeTaskRow key={t.id} task={t} showAssignee={false} checklist={counts?.[t.id]} />
-                  ))}
-                </div>
-              </section>
-            );
-          })
-        )
+      ) : view === "team" || view === "byme" ? (
+        <>
+          {canAssign && (
+            <div className="view-toggle" role="group" aria-label="Whose tasks" style={{ marginTop: 12 }}>
+              <button type="button" aria-pressed={view === "team"} onClick={() => setView("team")}>
+                Everyone
+              </button>
+              <button type="button" aria-pressed={view === "byme"} onClick={() => setView("byme")}>
+                Handed out by me
+              </button>
+            </div>
+          )}
+          <PeopleFolds tasks={view === "byme" ? byMe : allOpen} counts={counts} onlyMine={view === "byme"} />
+        </>
+      ) : view === "projects" ? (
+        <ProjectFolds tasks={allOpen} counts={counts} />
       ) : done.length === 0 ? (
         <div className="glass" style={{ marginTop: 16 }}>
           <Empty icon={<SquareCheckBig />} title="Nothing finished yet" />

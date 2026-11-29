@@ -68,6 +68,8 @@ export function SubmissionsHomeCard() {
   const soon = list.length - late;
   const next = open.find((s) => (submissionDue(s, today).days ?? 0) > 7);
   const canAdd = canAssign || mine.length > 0;
+  // Home stays short: nothing due within a week, no card (the Submissions page has the rest).
+  if (!subs.isLoading && list.length === 0) return null;
 
   return (
     <div className="glass card sub-home">

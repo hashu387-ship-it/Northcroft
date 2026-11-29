@@ -1,0 +1,140 @@
+/* The calm look (Nov 2026): fewer cards, more space, one accent colour, colour only for what is late
+ * or urgent. Loaded last, so it settles anything the older layers set.
+ *
+ *   Task rows       title, then project, due date and at most one short coloured word
+ *   Cards           plain surfaces with a hairline edge, no glass rims (the bars and menus keep glass)
+ *   Fold lists      people and projects on the Tasks screen (.fold)
+ *   Home            .home-calm: summary strip, short lists, team today
+ */
+
+/* ---------------------------------------------------------------- task rows */
+.task-row { gap: 12px; padding-top: 11px; padding-bottom: 11px; }
+.task-row .t { font-weight: 500; }
+.task-row .m { gap: 10px; margin-top: 3px; color: var(--text-3); }
+.task-row .m .ptag { color: var(--text-2); max-width: 46%; }
+.task-row .m .ptag .dot-swatch { width: 8px; height: 8px; }
+.task-row .m .due { font-weight: 450; color: var(--text-3); }
+.task-row .m .due.overdue { color: var(--red); font-weight: 600; }
+.task-row .m .due.today { color: var(--orange); font-weight: 600; }
+.tr-note { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; white-space: nowrap; }
+.tr-note.red { color: var(--red); }
+.tr-note.orange { color: var(--orange); }
+.tr-note.purple { color: var(--purple); }
+.tr-note.muted { color: var(--text-3); font-weight: 500; }
+.tr-flag { width: 6px; height: 6px; border-radius: 50%; background: currentColor; display: inline-block; }
+.tr-count { display: inline-flex; align-items: center; gap: 3px; color: var(--text-3); }
+
+/* ---------------------------------------------------------------- cards: plain, no glass */
+:root:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass) {
+  background: var(--calm-card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 0 0 0.5px var(--calm-edge), 0 1px 2px rgba(0, 0, 0, 0.04);
+  border-color: transparent;
+}
+:root {
+  --calm-card: #ffffff;
+  --calm-edge: rgba(60, 60, 67, 0.14);
+}
+:root[data-theme="dark"] {
+  --calm-card: #1c1c1e;
+  --calm-edge: rgba(255, 255, 255, 0.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --calm-card: #1c1c1e;
+    --calm-edge: rgba(255, 255, 255, 0.08);
+  }
+}
+/* A card inside a card: just a quiet fill. */
+:root:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group) :is(.glass, .glass-strong, .solid, .group) {
+  background: var(--fill);
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- fold lists (Tasks > People, Projects) */
+.fold-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+.fold { border-radius: 16px; overflow: hidden; }
+.fold-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fold-head:hover { background: var(--fill); }
+.fold-head .fold-main { flex: 1; min-width: 0; }
+.fold-head .fold-name { font-weight: 600; font-size: var(--t-body); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fold-head .fold-sub { font-size: var(--t-foot); color: var(--text-3); margin-top: 1px; display: flex; gap: 10px; flex-wrap: wrap; }
+.fold-head .fold-sub .late { color: var(--red); font-weight: 600; }
+.fold-head .fold-sub .rev { color: var(--purple); font-weight: 600; }
+.fold-head .fold-n { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--text-2); min-width: 22px; text-align: right; }
+.fold-head .fold-chev { width: 18px; height: 18px; color: var(--text-3); transition: transform 0.25s var(--ease, ease); flex: none; }
+.fold.open .fold-head .fold-chev { transform: rotate(90deg); }
+.fold-body { padding: 0 6px 6px; border-top: 0.5px solid var(--calm-edge); }
+.fold-body .task-row { padding-left: 10px; padding-right: 10px; }
+.fold-swatch { width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 0.02em; }
+.fold-bar { height: 4px; border-radius: 2px; background: var(--fill-2); overflow: hidden; margin-top: 7px; }
+.fold-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.fold-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.fold-tools .muted { font-size: var(--t-foot); }
+.fold-empty { padding: 14px 16px; color: var(--text-3); font-size: var(--t-foot); }
+
+/* ---------------------------------------------------------------- Home */
+.home-calm { display: flex; flex-direction: column; gap: 18px; }
+.home-calm .hc-head h1 { margin: 0; }
+.home-calm .hc-head .hc-date { font-size: var(--t-foot); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-3); }
+.home-calm .hc-head .hc-line { color: var(--text-2); margin-top: 4px; }
+.home-calm .hc-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.hc-strip { display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 16px; overflow: hidden; }
+.hc-strip a { display: block; padding: 14px 16px; color: inherit; text-decoration: none; }
+.hc-strip a + a { border-left: 0.5px solid var(--calm-edge); }
+.hc-strip a:hover { background: var(--fill); }
+.hc-strip b { display: block; font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.hc-strip a > span { font-size: var(--t-foot); color: var(--text-3); }
+.hc-strip a.late b { color: var(--red); }
+.hc-strip a.review b { color: var(--purple); }
+.hc-grid { display: grid; gap: 18px; }
+@media (min-width: 1000px) {
+  .hc-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
+}
+.hc-col { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.hc-card { border-radius: 16px; padding: 4px 6px 6px; }
+.hc-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 12px 10px 6px; }
+.hc-card > header h2 { margin: 0; font-size: var(--t-headline, 17px); font-weight: 650; }
+.hc-card > header a { font-size: var(--t-foot); font-weight: 600; color: var(--accent); text-decoration: none; }
+.hc-card > header .hc-sub { font-size: var(--t-foot); color: var(--text-3); }
+.hc-card .task-row { padding-left: 10px; padding-right: 10px; }
+.hc-empty { padding: 4px 10px 12px; color: var(--text-3); font-size: var(--t-foot); }
+.hc-people { display: flex; flex-direction: column; padding: 0 4px 6px; }
+.hc-person { display: flex; align-items: center; gap: 12px; padding: 9px 6px; border-radius: 12px; color: inherit; text-decoration: none; }
+.hc-person:hover { background: var(--fill); }
+.hc-person .hc-pmain { flex: 1; min-width: 0; }
+.hc-person .hc-pname { font-weight: 550; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-person .hc-psub { font-size: var(--t-foot); color: var(--text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hc-person .hc-pstate { font-size: var(--t-foot); font-weight: 600; white-space: nowrap; }
+.hc-person .hc-pstate.in { color: var(--green, #248a3d); }
+.hc-person .hc-pstate.out { color: var(--text-3); font-weight: 500; }
+.hc-person .hc-pstate.leave { color: var(--orange); }
+.hc-note { padding: 12px 14px; border-radius: 16px; display: flex; gap: 12px; align-items: flex-start; color: inherit; text-decoration: none; }
+.hc-note .hc-note-icon { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.hc-note .hc-note-icon svg { width: 16px; height: 16px; }
+.hc-note b { display: block; font-weight: 600; font-size: var(--t-body); }
+.hc-note .grow > span { display: block; font-size: var(--t-foot); color: var(--text-2); margin-top: 1px; }
+
+/* Home cards: neutral headings with a quiet icon; colour is kept for what is late or waiting on you. */
+.home-calm .card-head h2,
+.home-calm .card-head h2[class*="tone-"] { color: var(--text); font-size: 17px; font-weight: 650; letter-spacing: -0.01em; }
+.home-calm .card-head h2 svg { color: var(--text-3); }
+.home-calm .card-head > a,
+.home-calm .card-head .link { color: var(--accent); font-weight: 600; font-size: var(--t-foot); }
+.home-calm .card-head .pill { background: var(--fill); color: var(--text-2); }
+.home-calm > .hc-head { margin-bottom: 0; }
+.home-calm .home-me { align-self: flex-start; }

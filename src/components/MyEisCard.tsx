@@ -52,6 +52,8 @@ export function MyEisCard() {
 
   const list = useMemo(() => sortItems(items.data ?? []), [items.data]);
   const subSet = useMemo(() => new Set(subItemIds), [subItemIds]);
+  // Home stays short: nothing open for you, no card.
+  if (!items.isLoading && !subs.isLoading && list.length === 0) return null;
 
   return (
     <div className="glass card">

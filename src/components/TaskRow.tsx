@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { ArrowRight, FolderKanban, Hourglass, Link2, ListChecks, Pause, Play, RotateCcw, Send, Share, SquareArrowOutUpRight, Users } from "lucide-react";
+import { ArrowRight, FolderKanban, Link2, ListChecks, Play, Send, Share, SquareArrowOutUpRight } from "lucide-react";
 import { useInvalidate, usePeople, useProjectMap } from "@/lib/api";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { SwipeRow } from "./Swipe";
@@ -10,8 +10,7 @@ import { peopleOn } from "@/lib/people";
 import { reviewLabel, useTaskSignoff } from "@/lib/signoff";
 import type { Task } from "@/lib/types";
 import { todayISO } from "@/lib/time";
-import { Avatar, AvatarStack, DueLabel, EarlyBadge, Pill, PriorityFlag, ProjectTag, StatusRing, useToast, PersonName } from "./ui";
-import { ProgressChip } from "@/pages/updates/TaskProgress";
+import { Avatar, AvatarStack, DueLabel, ProjectTag, StatusRing, useToast } from "./ui";
 import { WorkingDots } from "./Tracked";
 import { MorphLink } from "./Morph";
 import { useContextMenu, type MenuItems } from "./ContextMenu";
@@ -67,6 +66,36 @@ function useTaskMenu(task: Task) {
   );
 }
 
+/**
+ * The one thing worth saying about a task besides its project and due date, in plain coloured text
+ * (no badges): turned down, waiting for an OK, on hold, hold asked, changes asked, who has it for
+ * review, or Urgent / High priority. Normal and low priority say nothing. Progress shows as "60%".
+ */
+function rowNote(task: Task, changesRequested: boolean, review: string): { text: string; tone: "red" | "orange" | "purple" | "muted" } | null {
+  if (task.approval === "declined") return { text: "Turned down", tone: "red" };
+  if (task.approval === "pending") return { text: "Waiting for OK", tone: "purple" };
+  if (task.status === "done") return null;
+  if (task.hold === "on") return { text: "On hold", tone: "orange" };
+  if (task.hold === "asked") return { text: "Hold asked", tone: "orange" };
+  if (changesRequested) return { text: "Changes asked", tone: "orange" };
+  if (task.status === "in_review") return { text: review || "In review", tone: "purple" };
+  if (task.priority === "urgent") return { text: "Urgent", tone: "red" };
+  if (task.priority === "high") return { text: "High", tone: "orange" };
+  if (task.status === "in_progress" && typeof task.progress === "number" && task.progress > 0) return { text: `${task.progress}%`, tone: "muted" };
+  return null;
+}
+
+function RowNote({ note }: { note: ReturnType<typeof rowNote> }) {
+  if (!note) return null;
+  const flag = note.text === "Urgent" || note.text === "High";
+  return (
+    <span className={clsx("tr-note", note.tone)} title={flag ? `${note.text} priority` : undefined}>
+      {flag && <i className="tr-flag" aria-hidden />}
+      {note.text}
+    </span>
+  );
+}
+
 export function TaskRow({
   task,
   showProject = true,
@@ -86,6 +115,7 @@ export function TaskRow({
   const changesRequested = !!task.changes_note && (task.status === "in_progress" || task.status === "todo");
   const team = peopleOn(task);
   const menu = useTaskMenu(task);
+  const note = rowNote(task, changesRequested, task.status === "in_review" ? reviewLabel(task, signoff, me.id) : "");
   // Its state, so a look can colour the row: done, on hold, waiting for review, or overdue.
   const state =
     task.status === "done" ? "done" : task.hold === "on" ? "hold" : task.status === "in_review" ? "review" : task.due_date && task.due_date < todayISO() ? "late" : null;
@@ -103,53 +133,21 @@ export function TaskRow({
         <div className="m">
           {showProject && <ProjectTag project={projects.get(task.project_id)} />}
           <DueLabel date={task.due_date} done={task.status === "done" || task.status === "in_review" || task.hold === "on" || !!task.approval} />
-          <PriorityFlag priority={task.priority} />
-          <EarlyBadge task={task} />
-          <ProgressChip task={task} />
+          <RowNote note={note} />
           <WorkingDots taskId={task.id} />
-          {checklist && checklist[1] > 0 && (
-            <span className="row" style={{ gap: 3 }}>
-              <ListChecks size={13} />
+          {checklist && checklist[1] > 0 && task.status !== "done" && (
+            <span className="tr-count" title="Checklist">
+              <ListChecks size={12} />
               {checklist[0]}/{checklist[1]}
             </span>
-          )}
-          {!showAssignee && team.length > 1 && (
-            <span className="row" style={{ gap: 3 }} title="People on this task">
-              <Users size={13} />
-              {team.length} people
-            </span>
-          )}
-          {task.status === "in_review" && <Pill tone="purple">{reviewLabel(task, signoff, me.id)}</Pill>}
-          {task.approval === "pending" && (
-            <Pill tone="purple">
-              <Hourglass /> Waiting for OK
-            </Pill>
-          )}
-          {task.approval === "declined" && <Pill tone="red">Turned down</Pill>}
-          {task.hold === "on" && (
-            <Pill tone="orange">
-              <Pause /> On hold
-            </Pill>
-          )}
-          {task.hold === "asked" && (
-            <Pill tone="yellow">
-              <Pause /> Hold asked
-            </Pill>
-          )}
-          {task.status === "done" && task.finished_by_first && <span className="small muted">Finished by <PersonName person={people.get(task.approved_by)} size={16} fallback="the first checker" /></span>}
-          {changesRequested && (
-            <Pill tone="orange">
-              <RotateCcw />
-              Changes requested
-            </Pill>
           )}
         </div>
       </div>
       {showAssignee &&
         (team.length > 1 ? (
-          <AvatarStack people={team.map((id) => people.get(id))} size={26} max={3} />
+          <AvatarStack people={team.map((id) => people.get(id))} size={24} max={3} />
         ) : (
-          <Avatar person={people.get(team[0])} size={30} />
+          <Avatar person={people.get(team[0])} size={26} />
         ))}
     </MorphLink>
   );
