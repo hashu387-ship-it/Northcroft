@@ -32,7 +32,7 @@ import { PersonLink, WhatsAppButton } from "@/components/People";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { diffDays, fmtDateTime, timeAgo, todayISO } from "@/lib/time";
 import { celebrate, daysText, earlyDays } from "@/lib/celebrate";
-import { passesOn, stageFor, useSignoff, waitingOn } from "@/lib/signoff";
+import { finalOk, passesOn, stageFor, useTaskSignoff, waitingOn } from "@/lib/signoff";
 import { useApprover } from "@/lib/taskApproval";
 import type { Task, TaskStatus } from "@/lib/types";
 import { Attachments } from "@/components/Attachments";
@@ -94,7 +94,7 @@ export default function TaskDetail() {
   const { data: task, isLoading } = useTask(id);
   const activity = useActivity({ taskId: id, limit: 60 });
   const watchers = useWatchers(id);
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const meeting = useTaskMeeting(id).data;
   // Opening the task reads its notifications, here and on the phone.
   useMarkSeen(id ? { taskId: id } : null);
@@ -153,6 +153,8 @@ export default function TaskDetail() {
   // Two-step sign-off: whose turn it is, and whether my OK finishes it or passes it on.
   const finalName = signoff.final?.short_name ?? "the final checker";
   const firstName = signoff.first?.short_name ?? "the first checker";
+  /** "final OK", or "OK" when tasks have only one checker. */
+  const fok = finalOk(signoff);
   const turn = waitingOn(t, signoff);
   const myReview = t.status === "in_review" && canAssign && (!signoff.on || !t.review_stage || turn === me.id);
   const handsOn = passesOn(t, me.id, signoff);
@@ -352,7 +354,7 @@ export default function TaskDetail() {
   } else if (myReview) {
     actions.push(
       <button key="approve" className="btn success grow-mobile" disabled={busy} onClick={() => finish(true)}>
-        <CircleCheck /> {handsOn ? `Approve, send to ${finalName}` : t.review_stage === "final" ? "Give final OK" : "Approve"}
+        <CircleCheck /> {handsOn ? `Approve, send to ${finalName}` : t.review_stage === "final" && !signoff.oneStep ? "Give final OK" : "Approve"}
       </button>,
       <button key="changes" className="btn warn grow-mobile" disabled={busy} onClick={() => { setNote(""); setChangesOpen(true); }}>
         <RotateCcw /> Request changes
@@ -559,8 +561,8 @@ export default function TaskDetail() {
                   <b>
                     {t.review_stage === "final"
                       ? turn === me.id
-                        ? "Waiting for your final OK"
-                        : `Waiting for ${finalName}'s final OK`
+                        ? `Waiting for your ${fok}`
+                        : `Waiting for ${finalName}'s ${fok}`
                       : t.review_stage === "first"
                         ? turn === me.id
                           ? "Waiting for your check"
@@ -577,8 +579,12 @@ export default function TaskDetail() {
                         : `${firstName} checks it first, then ${finalName} gives the final OK.`
                       : t.review_stage === "final"
                         ? turn === me.id
-                          ? "Yours is the final OK."
-                          : `${finalName} gives the final OK.`
+                          ? signoff.oneStep
+                            ? "Your OK finishes it."
+                            : "Yours is the final OK."
+                          : signoff.oneStep
+                            ? `${finalName} approves it.`
+                            : `${finalName} gives the final OK.`
                         : reviewer
                           ? `${reviewer.id === me.id ? "You are" : `${reviewer.short_name} is`} reviewing it.`
                           : ""}
@@ -686,7 +692,7 @@ export default function TaskDetail() {
             {nextStage === "first"
               ? `${firstName} gets a notification and checks it first. Once they approve it, ${finalName} gives the final OK. Either can send it back with notes.`
               : nextStage === "final"
-                ? `${finalName} gets a notification and gives the final OK, or sends it back with notes.`
+                ? `${finalName} gets a notification and ${signoff.oneStep ? "approves it" : "gives the final OK"}, or sends it back with notes.`
                 : `${sendTo ? `${sendTo.short_name} gets a notification` : "The reviewer gets a notification"} and either approves it or sends it back with notes.`}
           </p>
           <label className="field">
@@ -797,7 +803,7 @@ export default function TaskDetail() {
                 {signoff.final && !peopleOn(task).includes(signoff.final.id) ? (
                   <span className="row" style={{ gap: 8, minWidth: 0 }}>
                     <PersonLink person={signoff.final} />
-                    <span className="faint tiny">final OK</span>
+                    <span className="faint tiny">{signoff.oneStep ? "approves it" : "final OK"}</span>
                   </span>
                 ) : (
                   signoff.first && (

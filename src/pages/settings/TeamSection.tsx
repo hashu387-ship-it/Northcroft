@@ -115,12 +115,17 @@ function SignoffSection() {
   const invalidate = useInvalidate();
   const [first, setFirst] = useState<string | null>(null);
   const [final, setFinal] = useState<string | null>(null);
+  const [taskFinal, setTaskFinal] = useState(true);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setFirst(settings?.first_checker_id ?? null);
     setFinal(settings?.final_checker_id ?? null);
-  }, [settings?.first_checker_id, settings?.final_checker_id]);
-  const changed = first !== (settings?.first_checker_id ?? null) || final !== (settings?.final_checker_id ?? null);
+    setTaskFinal(settings?.task_final_ok !== false);
+  }, [settings?.first_checker_id, settings?.final_checker_id, settings?.task_final_ok]);
+  const changed =
+    first !== (settings?.first_checker_id ?? null) ||
+    final !== (settings?.final_checker_id ?? null) ||
+    taskFinal !== (settings?.task_final_ok !== false);
   const firstP = people.get(first);
   const finalP = people.get(final);
 
@@ -131,7 +136,10 @@ function SignoffSection() {
     }
     setBusy(true);
     try {
-      const { error } = await supabase.from("app_settings").update({ first_checker_id: first, final_checker_id: final }).eq("id", 1);
+      const { error } = await supabase
+        .from("app_settings")
+        .update({ first_checker_id: first, final_checker_id: final, task_final_ok: taskFinal })
+        .eq("id", 1);
       if (error) throw error;
       await invalidate("app_settings");
       toast(final ? "Sign-off saved" : "Back to one reviewer per task");
@@ -144,7 +152,9 @@ function SignoffSection() {
 
   const summary = finalP
     ? firstP
-      ? `Handed-in work goes to ${firstP.short_name} first. Once ${firstP.short_name} approves it, ${finalP.short_name} gives the final OK, and only then is it done. ${firstP.short_name}'s own tasks go straight to ${finalP.short_name}.`
+      ? taskFinal
+        ? `Handed-in work goes to ${firstP.short_name} first. Once ${firstP.short_name} approves it, ${finalP.short_name} gives the final OK, and only then is it done. ${firstP.short_name}'s own tasks go straight to ${finalP.short_name}.`
+        : `Tasks: ${firstP.short_name}'s OK finishes them. Leave requests: ${firstP.short_name} approves first, then ${finalP.short_name} gives the final OK.`
       : `Handed-in work goes to ${finalP.short_name}, who approves it.`
     : "Each task has one reviewer, chosen on the task.";
 
@@ -158,6 +168,19 @@ function SignoffSection() {
           <Field label="Final OK" hint="Gives the last approval">
             <PersonSelect value={final} onChange={setFinal} people={people.assigners} placeholder="Nobody (one reviewer per task)" disabled={busy} />
           </Field>
+          {first && final && (
+            <div className="full group-row no-tile static">
+              <span className="label">
+                Final OK on tasks
+                <small>
+                  {taskFinal
+                    ? `Tasks need ${people.get(final)?.short_name ?? "the final"}'s OK after the first check.`
+                    : `Off: ${people.get(first)?.short_name ?? "the first checker"}'s OK finishes a task. Leave still gets the final OK.`}
+                </small>
+              </span>
+              <Switch checked={taskFinal} onChange={setTaskFinal} disabled={busy} label="Final OK on tasks" />
+            </div>
+          )}
           <div className="full row" style={{ justifyContent: "flex-end" }}>
             <button className="btn primary small" type="button" onClick={save} disabled={busy || !changed}>
               {busy ? "Saving..." : "Save sign-off"}

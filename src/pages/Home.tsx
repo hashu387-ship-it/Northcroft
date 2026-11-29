@@ -39,7 +39,7 @@ import { VoiceNote } from "@/components/Voice";
 import { Avatar, CountUp, Empty, Loading, Pill, PriorityFlag, useToast, PersonNames } from "@/components/ui";
 import { useChecklistCounts, useInvalidate, usePeople, useProjectMap, useSettings, useTasks, useUnreadCount } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
-import { useSignoff, waitingOn } from "@/lib/signoff";
+import { useTaskSignoff, waitingOn } from "@/lib/signoff";
 import { BOQ_STATUS, EVENT_KIND } from "@/lib/constants";
 import { errorMessage } from "@/lib/supabase";
 import {
@@ -73,7 +73,7 @@ import { MENU_COLOR, tileStyle } from "@/lib/menu";
 export default function Home() {
   const me = useMe();
   const { canAssign, isManager } = useAuth();
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const today = todayISO();
   const [newTask, setNewTask] = useState(false);
   const firstName = me.short_name.split(" ")[0];
@@ -157,10 +157,10 @@ export default function Home() {
         {canAssign ? (
           <Link to="/my-tasks?view=review" className="glass stat stat-link tone-purple">
             <span className="label" style={{ color: toReview.length ? "var(--purple)" : undefined }}>
-              <ClipboardList /> {signoff.on && signoff.final?.id === me.id ? "Final OK" : "To review"}
+              <ClipboardList /> {signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Final OK" : "To review"}
             </span>
             <span className="value">{allOpen.isLoading ? "–" : <CountUp value={toReview.length} />}</span>
-            <span className="hint">{signoff.on && signoff.final?.id === me.id ? "Checked, waiting for you" : "Submitted by the team"}</span>
+            <span className="hint">{signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Checked, waiting for you" : "Submitted by the team"}</span>
           </Link>
         ) : (
           <Link to="/my-tasks" className="glass stat stat-link tone-purple">
@@ -195,7 +195,7 @@ export default function Home() {
           <TaskOkCard openTasks={teamOpen} />
           <MyEisCard />
           {!givesOnly && <FocusCard tasks={myOpen} loading={mine.isLoading} />}
-          {canAssign && <ReviewCard tasks={toReview} loading={allOpen.isLoading} finalOk={signoff.on && signoff.final?.id === me.id} />}
+          {canAssign && <ReviewCard tasks={toReview} loading={allOpen.isLoading} finalOk={signoff.on && !signoff.oneStep && signoff.final?.id === me.id} />}
           {canAssign && <LeaveToApproveCard />}
           <TeamUpdatesHomeCard />
           {isManager && <OngoingTasksCard tasks={teamOpen} loading={allOpen.isLoading} linkTo={givesOnly ? "/my-tasks" : "/my-tasks?view=team"} />}

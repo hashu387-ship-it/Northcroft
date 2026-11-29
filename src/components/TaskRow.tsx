@@ -7,7 +7,7 @@ import { errorMessage, supabase } from "@/lib/supabase";
 import { SwipeRow } from "./Swipe";
 import { useMe } from "@/lib/auth";
 import { peopleOn } from "@/lib/people";
-import { reviewLabel, useSignoff } from "@/lib/signoff";
+import { reviewLabel, useTaskSignoff } from "@/lib/signoff";
 import type { Task } from "@/lib/types";
 import { todayISO } from "@/lib/time";
 import { Avatar, AvatarStack, DueLabel, EarlyBadge, Pill, PriorityFlag, ProjectTag, StatusRing, useToast, PersonName } from "./ui";
@@ -80,7 +80,7 @@ export function TaskRow({
 }) {
   const people = usePeople();
   const projects = useProjectMap();
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const me = useMe();
   const qc = useQueryClient();
   const changesRequested = !!task.changes_note && (task.status === "in_progress" || task.status === "todo");

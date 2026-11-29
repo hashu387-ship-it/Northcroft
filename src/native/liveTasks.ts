@@ -83,7 +83,8 @@ export function taskStages(t: Task, settings: AppSettings | undefined) {
   // Two-step sign-off (first check, then the final OK) when both checkers are set, unless the task
   // is with a single reviewer now (in review with no stage).
   const singleReview = t.status === "in_review" && !t.review_stage;
-  const twoStep = t.review_stage === "final" || (!!settings?.first_checker_id && !!settings?.final_checker_id && !singleReview && !t.finished_by_first);
+  const oneStep = settings?.task_final_ok === false;
+  const twoStep = !oneStep && (t.review_stage === "final" || (!!settings?.first_checker_id && !!settings?.final_checker_id && !singleReview && !t.finished_by_first));
   const stages = twoStep ? ["Assigned", "In progress", "Submitted", "First OK", "Approved"] : ["Assigned", "In progress", "Submitted", "Approved"];
   let stage = 0;
   if (t.status === "in_progress") stage = 1;
@@ -105,12 +106,16 @@ function statusLine(t: Task, role: "mine" | "given", settings: AppSettings | und
   if (t.hold === "on") return "On hold";
   if (t.hold === "asked") return "Hold asked";
   if (t.status === "in_review") {
+    // With one checker for tasks (task_final_ok off) the "final" stage is the first checker's OK.
+    const oneStep = settings?.task_final_ok === false;
+    const finalId = oneStep ? (settings?.first_checker_id ?? settings?.final_checker_id) : settings?.final_checker_id;
     const checker =
       t.review_stage === "final"
-        ? get(settings?.final_checker_id ?? "")?.short_name
+        ? get(finalId ?? "")?.short_name
         : t.review_stage === "first"
           ? get(settings?.first_checker_id ?? "")?.short_name
           : get(t.reviewer_id ?? t.created_by ?? "")?.short_name;
+    if (t.review_stage === "final" && oneStep) return checker ? `Waiting for ${checker}'s OK` : "Handed in, waiting for an OK";
     if (t.review_stage === "final") return checker ? `Waiting for ${checker}'s final OK` : "Waiting for the final OK";
     return checker ? `Waiting for ${checker} to check it` : "Handed in, waiting for a check";
   }

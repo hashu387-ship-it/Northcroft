@@ -11,7 +11,7 @@ import { useAuth, useMe } from "@/lib/auth";
 import { TASK_STATUS } from "@/lib/constants";
 import { burst, haptic } from "@/lib/motion";
 import { peopleOn } from "@/lib/people";
-import { passesOn, useSignoff, waitingOn, type Signoff } from "@/lib/signoff";
+import { passesOn, useTaskSignoff, waitingOn, type Signoff } from "@/lib/signoff";
 import { errorMessage, supabase } from "@/lib/supabase";
 import type { Task, TaskStatus } from "@/lib/types";
 import { MorphLink } from "./Morph";
@@ -61,7 +61,7 @@ interface Drag {
 export function TaskBoard({ tasks, done = [] }: { tasks: Task[]; done?: Task[] }) {
   const me = useMe();
   const { canAssign } = useAuth();
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const toast = useToast();
   const confirm = useConfirm();
   const invalidate = useInvalidate();

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, CircleCheck, ClipboardCheck, ClipboardList, Inbox, Plus, Search, SquareCheckBig, List, Columns3 } from "lucide-react";
 import { useChecklistCounts, usePeople, useProjectMap, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
-import { useSignoff, waitingOn } from "@/lib/signoff";
+import { useTaskSignoff, waitingOn } from "@/lib/signoff";
 import { useApprover, useTaskRequests } from "@/lib/taskApproval";
 import { supabase } from "@/lib/supabase";
 import { PageHead } from "@/components/PageHead";
@@ -115,7 +115,7 @@ export default function MyTasks() {
   const me = useMe();
   const { canAssign } = useAuth();
   const people = usePeople();
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const approver = useApprover();
   const [params, setParams] = useSearchParams();
   const [formOpen, setFormOpen] = useState(() => params.get("new") === "1");
@@ -182,8 +182,9 @@ export default function MyTasks() {
   const toReview = allOpen
     .filter((t) => waitingOn(t, signoff) === me.id)
     .sort((a, b) => (a.submitted_at ?? "").localeCompare(b.submitted_at ?? ""));
-  const finalOk = toReview.filter((t) => t.review_stage === "final");
-  const firstCheck = toReview.filter((t) => t.review_stage !== "final");
+  // With one checker for tasks everything waiting is simply "to review".
+  const finalOk = signoff.oneStep ? [] : toReview.filter((t) => t.review_stage === "final");
+  const firstCheck = signoff.oneStep ? toReview : toReview.filter((t) => t.review_stage !== "final");
   // Handed out by me to others (tasks I'm also on show under Mine).
   const byMe = allOpen.filter((t) => t.created_by === me.id && !peopleOn(t).includes(me.id));
 
@@ -228,7 +229,7 @@ export default function MyTasks() {
   const overdueCount = grouped.overdue.length;
   const teamOverdue = allOpen.filter((t) => t.due_date && t.due_date < today && t.status !== "in_review" && t.hold !== "on").length;
 
-  const reviewLabel = signoff.on && signoff.final?.id === me.id ? "Final OK" : "To review";
+  const reviewLabel = signoff.on && !signoff.oneStep && signoff.final?.id === me.id ? "Final OK" : "To review";
   const options: { value: View; label: string; count?: number }[] = [
     ...(allowed.includes("mine") ? [{ value: "mine" as View, label: "Mine", count: open.length + checks.length }] : []),
     ...(allowed.includes("approve") ? [{ value: "approve" as View, label: "To approve", count: toApprove.length + holdAsks.length }] : []),
@@ -360,7 +361,7 @@ export default function MyTasks() {
         toReview.length === 0 ? (
           <div className="glass" style={{ marginTop: 16 }}>
             <Empty icon={<Inbox />} title="Nothing waiting for you">
-              {signoff.on && signoff.final?.id === me.id
+              {signoff.on && !signoff.oneStep && signoff.final?.id === me.id
                 ? `When ${signoff.first?.short_name ?? "the first checker"} approves a task, it comes here for your final OK.`
                 : "When someone submits a task for your review, it lands here."}
             </Empty>
@@ -368,7 +369,7 @@ export default function MyTasks() {
         ) : (
           <>
             <Group title="Waiting for your final OK" tasks={finalOk} counts={counts} showAssignee />
-            <Group title={signoff.on ? "Waiting for your check" : "Submitted for your review"} tasks={firstCheck} counts={counts} showAssignee />
+            <Group title={signoff.on && !signoff.oneStep ? "Waiting for your check" : "Submitted for your review"} tasks={firstCheck} counts={counts} showAssignee />
           </>
         )
       ) : view === "team" ? (

@@ -10,7 +10,7 @@ import { addDriveLinks, checkDriveLink, looksLikeDriveLink, type LinkInfo } from
 import { DropZone } from "./DropZone";
 import { canPickFolder, relPath, withoutJunk } from "@/lib/folderUpload";
 import { checkOtherLink, linkMeta, normalizeUrl } from "@/lib/links";
-import { useSignoff } from "@/lib/signoff";
+import { useTaskSignoff } from "@/lib/signoff";
 import { canRecord, uploadVoice, useRecorder, voiceLabel, type Recording } from "@/lib/voice";
 import { fileSize } from "@/lib/format";
 import { errorMessage, supabase } from "@/lib/supabase";
@@ -58,7 +58,7 @@ export function TaskForm({
   const me = useMe();
   const { canAssign } = useAuth();
   const people = usePeople();
-  const signoff = useSignoff();
+  const signoff = useTaskSignoff();
   const { data: projects = [] } = useProjects();
   const toast = useToast();
   const invalidate = useInvalidate();
