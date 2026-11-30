@@ -138,3 +138,8 @@
 .home-calm .card-head .pill { background: var(--fill); color: var(--text-2); }
 .home-calm > .hc-head { margin-bottom: 0; }
 .home-calm .home-me { align-self: flex-start; }
+
+/* Tasks > Projects: each project's overall progress under its name. */
+.fold-head .fold-progress { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+.fold-head .fold-progress .fold-bar { flex: 1; margin-top: 0; max-width: 260px; }
+.fold-head .fold-progress b { font-size: var(--t-foot); font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 34px; }

@@ -1,7 +1,9 @@
 // The Tasks screen's People and Projects views: every open task in the team, folded under each
 // person or each project. A fold shows plain counts (open, late, in review); tap it to see the tasks.
-// Which folds are open is remembered for this visit.
+// Which folds are open is remembered for this visit. Each project also shows its overall progress.
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/supabase";
 import { Link } from "react-router-dom";
 import { ChevronRight } from "lucide-react";
 import clsx from "clsx";
@@ -140,29 +142,68 @@ interface ProjectGroup {
   id: string;
   project: Project | undefined;
   tasks: Task[];
+  /** Finished before their due date, which hasn't passed yet: still part of the current work. */
+  done: Task[];
   late: number;
   review: number;
+  /** Overall progress, 0 to 100: the average of the open and recently finished tasks. */
+  pct: number;
+}
+
+/** How far a task is: finished or handed in counts as 100, otherwise its last reported progress. */
+const taskPct = (t: Task) => (t.status === "done" || t.status === "in_review" ? 100 : Math.max(0, Math.min(100, t.progress ?? 0)));
+
+/** Tasks finished whose due date is today or later, so a project's progress keeps counting them. */
+function useDoneInWindow() {
+  const today = todayISO();
+  return useQuery({
+    queryKey: ["tasks", "done-in-window", today],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("tasks")
+        .select("*")
+        .eq("status", "done")
+        .is("approval", null)
+        .gte("due_date", today)
+        .limit(300);
+      if (error) throw error;
+      return (data ?? []) as Task[];
+    },
+  });
 }
 
 /** Every open task, under its project (tasks with no project under "General", last). */
 export function ProjectFolds({ tasks, counts }: { tasks: Task[]; counts?: Counts }) {
   const projects = useProjectMap();
+  const doneWindow = useDoneInWindow().data;
   const groups = useMemo<ProjectGroup[]>(() => {
     const today = todayISO();
     const m = new Map<string, Task[]>();
+    const d = new Map<string, Task[]>();
     for (const t of tasks) {
       if (t.status === "done") continue;
       const k = t.project_id ?? "none";
       m.set(k, [...(m.get(k) ?? []), t]);
     }
+    for (const t of doneWindow ?? []) {
+      const k = t.project_id ?? "none";
+      d.set(k, [...(d.get(k) ?? []), t]);
+      if (!m.has(k)) m.set(k, []);
+    }
     return [...m.entries()]
-      .map(([id, list]) => ({
-        id,
-        project: id === "none" ? undefined : projects.get(id),
-        tasks: sortOpen(list, today),
-        late: list.filter((t) => late(t, today)).length,
-        review: list.filter((t) => t.status === "in_review").length,
-      }))
+      .map(([id, list]) => {
+        const done = d.get(id) ?? [];
+        const all = [...list, ...done];
+        return {
+          id,
+          project: id === "none" ? undefined : projects.get(id),
+          tasks: sortOpen(list, today),
+          done,
+          late: list.filter((t) => late(t, today)).length,
+          review: list.filter((t) => t.status === "in_review").length,
+          pct: all.length ? Math.round(all.reduce((n, t) => n + taskPct(t), 0) / all.length) : 0,
+        };
+      })
       .sort((a, b) => {
         if ((a.id === "none") !== (b.id === "none")) return a.id === "none" ? 1 : -1;
         return b.late - a.late || b.tasks.length - a.tasks.length || (a.project?.name ?? "").localeCompare(b.project?.name ?? "");
@@ -202,9 +243,16 @@ export function ProjectFolds({ tasks, counts }: { tasks: Task[]; counts?: Counts
                   <span className="fold-name">{name}</span>
                   <span className="fold-sub">
                     <span>{g.tasks.length} open</span>
+                    {g.done.length > 0 && <span>{g.done.length} done</span>}
                     {g.late > 0 && <span className="late">{g.late} late</span>}
                     {g.review > 0 && <span className="rev">{g.review} in review</span>}
                     {people > 0 && <span>{people} {people === 1 ? "person" : "people"}</span>}
+                  </span>
+                  <span className="fold-progress" title="Overall progress: the average of the open and recently finished tasks">
+                    <span className="fold-bar" aria-hidden>
+                      <i style={{ width: `${g.pct}%` }} />
+                    </span>
+                    <b>{g.pct}%</b>
                   </span>
                 </span>
                 <ChevronRight className="fold-chev" aria-hidden />
@@ -213,6 +261,9 @@ export function ProjectFolds({ tasks, counts }: { tasks: Task[]; counts?: Counts
                 <div className="fold-body">
                   {g.tasks.map((t) => (
                     <TaskRow key={t.id} task={t} showProject={false} checklist={counts?.[t.id]} />
+                  ))}
+                  {g.done.map((t) => (
+                    <TaskRow key={t.id} task={t} showProject={false} />
                   ))}
                   {g.project && (
                     <Link to={`/projects/${g.project.id}`} className="fold-empty" style={{ display: "block", textDecoration: "none" }}>
