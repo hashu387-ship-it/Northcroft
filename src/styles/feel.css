@@ -245,8 +245,8 @@ button.glass.card:active,
   :root:not([data-theme="dark"]) {
     --separator: rgba(60, 60, 67, 0.36);
     --glass-border: rgba(0, 0, 0, 0.22);
-    --text-2: rgba(60, 60, 67, 0.85);
-    --text-3: rgba(60, 60, 67, 0.7);
+    --text-2: rgba(60, 60, 67, 0.92);
+    --text-3: rgba(60, 60, 67, 0.82);
     --glass-alpha: 0.85;
   }
   .swipe-act { opacity: 1; }
@@ -255,15 +255,15 @@ button.glass.card:active,
   :root:not([data-theme="light"]) {
     --separator: rgba(255, 255, 255, 0.32);
     --glass-border: rgba(255, 255, 255, 0.34);
-    --text-2: rgba(235, 235, 245, 0.85);
-    --text-3: rgba(235, 235, 245, 0.7);
+    --text-2: rgba(235, 235, 245, 0.9);
+    --text-3: rgba(235, 235, 245, 0.76);
   }
 }
 @media (prefers-contrast: more) {
   :root[data-theme="dark"] {
     --separator: rgba(255, 255, 255, 0.32);
     --glass-border: rgba(255, 255, 255, 0.34);
-    --text-2: rgba(235, 235, 245, 0.85);
-    --text-3: rgba(235, 235, 245, 0.7);
+    --text-2: rgba(235, 235, 245, 0.9);
+    --text-3: rgba(235, 235, 245, 0.76);
   }
 }

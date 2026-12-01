@@ -180,9 +180,7 @@
   overflow: hidden;
   isolation: isolate;
   flex-shrink: 0;
-  background:
-    radial-gradient(120% 150% at 88% 0%, color-mix(in srgb, var(--pc, #0a84ff) 70%, #fff), transparent 62%),
-    linear-gradient(135deg, color-mix(in srgb, var(--pc, #0a84ff) 80%, #000) 0%, color-mix(in srgb, var(--pc, #0a84ff) 55%, #000) 100%);
+  background: var(--fill-2);
 }
 .project-cover.card { height: 104px; margin: -18px -18px 2px; }
 .project-cover.hero { height: 156px; margin: -20px -20px 2px; }
@@ -198,10 +196,6 @@
 }
 .project-card:hover .project-cover img { transform: scale(1.04); }
 .project-cover .cover-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(1, 20, 60, 0) 45%, rgba(1, 20, 60, 0.5)); }
-.project-cover.plain .cover-shade { display: none; }
-.project-cover .cover-strip { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--pc, var(--brand)); }
-.cover-skyline { position: absolute; right: 8px; bottom: 3px; height: 80%; width: auto; max-width: 72%; fill: rgba(255, 255, 255, 0.1); }
-.cover-skyline .crane { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 2; stroke-linecap: round; }
 .cover-actions { position: absolute; right: 10px; bottom: 12px; display: flex; gap: 6px; }
 /* Who took a shipped cover photo: small, top right, readable on any photo. */
 .cover-credit {

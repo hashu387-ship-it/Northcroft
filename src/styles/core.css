@@ -847,7 +847,7 @@ p {
   border-radius: 999px;
   border: 0;
   background: var(--fill);
-  color: var(--accent);
+  color: var(--accent-ink, var(--accent));
   font-weight: 600;
   font-size: var(--t-sub);
   letter-spacing: -0.01em;
@@ -943,7 +943,7 @@ p {
   vertical-align: middle;
 }
 .pill svg { width: 12px; height: 12px; stroke-width: 2.2; }
-.pill.blue { background: var(--accent-soft); color: var(--accent); }
+.pill.blue { background: var(--accent-soft); color: var(--accent-ink, var(--accent)); }
 .pill.green { background: var(--green-soft); color: var(--green); }
 .pill.orange { background: var(--orange-soft); color: var(--orange); }
 .pill.red { background: var(--red-soft); color: var(--red); }
@@ -1082,7 +1082,7 @@ p {
 }
 :root[data-theme="dark"] .segmented button.active { background: #636366; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .segmented button.active { background: #636366; } }
-.segmented button .n { font-size: var(--t-cap); color: var(--text-3); }
+.segmented button .n { font-size: var(--t-cap); color: var(--text-2); }
 @keyframes lens-in {
   from { transform: scale(0.86); }
   to { transform: none; }
@@ -1491,7 +1491,7 @@ button.list-item { background: none; border-left: 0; border-right: 0; border-top
   vertical-align: middle;
 }
 .prio svg { width: 12px; height: 12px; flex: none; stroke-width: 2.3; }
-.prio.urgent { color: #fff; background: var(--red-fill); }
+.prio.urgent { color: #fff; background: #d70015; }
 .prio.high { color: var(--red); background: var(--red-soft); }
 .prio.low { color: var(--green); background: var(--green-soft); }
 .prio.small { height: 18px; font-size: 10.5px; padding: 0 6px 0 4px; }
@@ -1738,7 +1738,7 @@ button.list-item { background: none; border-left: 0; border-right: 0; border-top
 .group-row .detail { color: var(--text-2); font-size: var(--t-sub); white-space: nowrap; }
 .group-row .chev { width: 15px; height: 15px; color: var(--text-4); flex: none; stroke-width: 2.6; }
 .group-row .badge { margin-left: 4px; }
-.group-row.danger { color: var(--red-fill); justify-content: center; }
+.group-row.danger { color: var(--red); justify-content: center; }
 .group-row.profile { min-height: 76px; gap: 14px; }
 .group-row.profile .label b { display: block; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; }
 .topbar .bar-btn { position: relative; }

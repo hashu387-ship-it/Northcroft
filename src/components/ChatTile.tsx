@@ -7,6 +7,7 @@ import type { ChatItem } from "@/lib/chats";
 import type { Profile, Project } from "@/lib/types";
 import { Avatar } from "./ui";
 import { QsMark } from "./Brand";
+import { inkOn } from "@/lib/color";
 
 function colorFor(id: string) {
   let h = 0;
@@ -26,7 +27,10 @@ export function ChatTile({ item, project, person, small }: { item: Pick<ChatItem
   }
   const c = colorFor(item.conversation_id ?? item.title);
   return (
-    <span className={clsx("chat-tile", small && "sm")} style={{ background: `linear-gradient(145deg, ${c}, color-mix(in srgb, ${c} 68%, #000))` }}>
+    <span
+      className={clsx("chat-tile", small && "sm")}
+      style={{ background: inkOn(c) === "#fff" ? `linear-gradient(145deg, ${c}, color-mix(in srgb, ${c} 68%, #000))` : c, color: inkOn(c) }}
+    >
       {initials(item.title) || <Users />}
     </span>
   );

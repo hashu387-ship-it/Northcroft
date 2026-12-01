@@ -34,7 +34,7 @@
   font-size: 11.5px;
   text-align: center;
 }
-.reg-cat.on .n { background: var(--accent); color: #fff; }
+.reg-cat.on .n { background: var(--accent-fill, var(--accent)); color: #fff; }
 .reg-cat.add { border-style: dashed; color: var(--text-2); }
 .reg-cat.add svg { width: 15px; height: 15px; }
 

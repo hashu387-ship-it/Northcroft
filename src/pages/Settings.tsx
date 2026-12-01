@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMedia } from "@/lib/useMedia";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
 import { BellRing, ChevronRight, Clock, HardDrive, Info, KeyRound, MapPin, Smartphone, SunMoon, User, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -48,17 +48,7 @@ const GROUP_TITLES: Record<SectionDef["group"], string | undefined> = { you: und
 // "iPhone app" only shows inside the Northcroft iPhone app.
 const SECTIONS = ALL_SECTIONS.filter((s) => s.id !== "iphone" || isNativeApp());
 
-function useIsDesktop() {
-  const query = "(min-width: 900px)";
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const on = () => setMatch(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return match;
-}
+const useIsDesktop = () => useMedia("(min-width: 900px)");
 
 function SectionBody({ id }: { id: string }) {
   switch (id) {
@@ -105,7 +95,7 @@ export default function Settings() {
 
   return (
     <div className="page">
-      <PageHead title={!isDesktop && current ? current.label : "Settings"} sub={!isDesktop && active ? undefined : "Your profile, notifications and how the team works."} />
+      <PageHead title={!isDesktop && current ? current.label : "Settings"} help={!isDesktop && active ? undefined : "Your profile, notifications and how the team works."} />
       <div className="settings-layout">
         <nav className="settings-nav glass" aria-label="Settings sections">
           {SECTIONS.map((s) => (

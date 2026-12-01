@@ -243,7 +243,7 @@ export default function Calendar() {
     <div className="page">
       <PageHead
         title="Calendar"
-        sub="Deadlines, VO and BOQ dates, site visits and meetings"
+        help="Deadlines, VO and BOQ dates, site visits and meetings"
         actions={
           <button className="btn primary" onClick={() => setEventSheet({ event: null, date: selected })}>
             <Plus /> Add event
@@ -397,7 +397,7 @@ function DayItem({ item, onEvent }: { item: Item; onEvent: (e: CalendarEvent) =>
         </span>
         <span className="meta">{item.sub}</span>
       </span>
-      {item.priority && <PriorityFlag priority={item.priority} size="small" />}
+      {item.priority && <PriorityFlag priority={item.priority} size="small" quiet />}
       {item.event && item.event.attendees.length > 0 && <AvatarStack people={item.event.attendees.map((id) => people.get(id))} size={22} max={3} />}
     </>
   );

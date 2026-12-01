@@ -1,24 +1,26 @@
-// A project's cover: its photo if one was added, otherwise a navy banner tinted with the
-// project colour and a faint skyline. Hassan and seniors can add, change or remove it.
+// A project's cover: its photo if one was added. Without one there is no banner; the project is
+// shown by a tile with its code on its colour. Hassan and seniors can add, change or remove a photo.
 import { useRef, useState } from "react";
 import clsx from "clsx";
 import { ImagePlus, Trash2 } from "lucide-react";
 import { useInvalidate } from "@/lib/api";
 import { coverCredit, removeProjectCover, setProjectCover } from "@/lib/covers";
 import { errorMessage } from "@/lib/supabase";
+import { inkOn } from "@/lib/color";
 import type { Project } from "@/lib/types";
 import { Spinner, useConfirm, useToast } from "./ui";
 
-function Skyline() {
+/** The project's code on its own colour: what stands in for a cover when there is no photo. */
+export function ProjectTile({ project, size = 40 }: { project: Pick<Project, "name" | "code" | "color">; size?: number }) {
+  const code = (project.code ?? project.name).replace(/[^A-Za-z0-9]/g, "").slice(0, 3).toUpperCase();
   return (
-    <svg className="cover-skyline" viewBox="0 0 320 90" preserveAspectRatio="xMaxYMax meet" aria-hidden>
-      <path d="M0 90V70h18V52h14v18h10V40h20v50M70 90V24h26v66M104 90V58h16V34h22v56M150 90V12h8V4h4v8h8v78M178 90V46h24v44M210 90V30h18v-8h14v68M250 90V54h20v36M278 90V38h16v52M300 90V60h20v30" />
-      <path d="M118 34V8M118 8h46M118 14l8-6M150 8v8" className="crane" />
-    </svg>
+    <span className="proj-tile" style={{ ["--size" as string]: `${size}px`, background: project.color ?? "var(--text-3)", color: inkOn(project.color) }} aria-hidden>
+      {code}
+    </span>
   );
 }
 
-export function ProjectCover({ project, editable = false, size = "card" }: { project: Project; editable?: boolean; size?: "card" | "hero" }) {
+function useCover(project: Project) {
   const toast = useToast();
   const confirm = useConfirm();
   const invalidate = useInvalidate();
@@ -41,7 +43,7 @@ export function ProjectCover({ project, editable = false, size = "card" }: { pro
   }
 
   async function onRemove() {
-    if (!(await confirm({ title: "Remove the cover photo?", message: "The project goes back to its plain banner.", confirmLabel: "Remove", danger: true }))) return;
+    if (!(await confirm({ title: "Remove the cover photo?", message: "The project goes back to its plain header.", confirmLabel: "Remove", danger: true }))) return;
     setBusy(true);
     try {
       await removeProjectCover(project.id, project.cover_url);
@@ -54,19 +56,36 @@ export function ProjectCover({ project, editable = false, size = "card" }: { pro
     }
   }
 
+  const input = <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />;
+  return { busy, pick: () => fileRef.current?.click(), onRemove, input };
+}
+
+/** "Add cover photo" for a project that has none, to sit beside Edit in the project's header. */
+export function AddCoverButton({ project }: { project: Project }) {
+  const cover = useCover(project);
+  return (
+    <>
+      <button type="button" className="btn small" onClick={cover.pick} disabled={cover.busy} aria-label="Add a cover photo" title="Add a cover photo">
+        {cover.busy ? <Spinner size={14} /> : <ImagePlus />} <span className="hide-mobile">Cover photo</span>
+      </button>
+      {cover.input}
+    </>
+  );
+}
+
+export function ProjectCover({ project, editable = false, size = "card" }: { project: Project; editable?: boolean; size?: "card" | "hero" }) {
+  const cover = useCover(project);
+  // No photo, no banner: the card and the project page show the project's tile instead.
+  if (!project.cover_url) return null;
+
   // A cover photo the app ships with says who took it (on the project page; a tooltip on the card).
   const credit = coverCredit(project.cover_url);
   const creditText = credit ? `Photo: ${credit.by}, ${credit.licence}` : undefined;
 
   return (
-    <div
-      className={clsx("project-cover", size, !project.cover_url && "plain")}
-      style={{ ["--pc" as string]: project.color }}
-      title={size === "card" ? creditText : undefined}
-    >
-      {project.cover_url ? <img src={project.cover_url} alt="" loading="lazy" decoding="async" /> : <Skyline />}
+    <div className={clsx("project-cover", size)} style={{ ["--pc" as string]: project.color }} title={size === "card" ? creditText : undefined}>
+      <img src={project.cover_url} alt="" loading="lazy" decoding="async" />
       <span className="cover-shade" aria-hidden />
-      <span className="cover-strip" aria-hidden />
       {credit && size === "hero" && (
         <a className="cover-credit" href={credit.source} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
           {creditText}
@@ -74,15 +93,13 @@ export function ProjectCover({ project, editable = false, size = "card" }: { pro
       )}
       {editable && (
         <div className="cover-actions" onClick={(e) => e.preventDefault()}>
-          <button type="button" className="btn small on-dark" onClick={() => fileRef.current?.click()} disabled={busy}>
-            {busy ? <Spinner size={14} /> : <ImagePlus />} {project.cover_url ? "Change cover" : "Add cover photo"}
+          <button type="button" className="btn small on-dark" onClick={cover.pick} disabled={cover.busy}>
+            {cover.busy ? <Spinner size={14} /> : <ImagePlus />} Change cover
           </button>
-          {project.cover_url && (
-            <button type="button" className="btn small on-dark" onClick={onRemove} disabled={busy} aria-label="Remove cover photo">
-              <Trash2 />
-            </button>
-          )}
-          <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+          <button type="button" className="btn small on-dark" onClick={cover.onRemove} disabled={cover.busy} aria-label="Remove cover photo">
+            <Trash2 />
+          </button>
+          {cover.input}
         </div>
       )}
     </div>

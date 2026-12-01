@@ -201,7 +201,7 @@
   font-weight: 600;
   font-size: 13.5px;
 }
-.day-chips button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.day-chips button.on { background: var(--accent-fill, var(--accent)); border-color: transparent; color: #fff; }
 .day-chips button:disabled { opacity: 0.7; cursor: default; }
 
 .range { width: 100%; accent-color: var(--accent); }

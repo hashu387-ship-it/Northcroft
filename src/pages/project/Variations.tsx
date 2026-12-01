@@ -172,7 +172,7 @@ export function Variations({ project }: { project: Project }) {
                           <VoStatusPill v={v} />
                         </td>
                         <td>
-                          <PriorityFlag priority={v.priority ?? "normal"} />
+                          <PriorityFlag priority={v.priority ?? "normal"} quiet />
                         </td>
                         <td className="r money">{num(v.submitted_value)}</td>
                         <td className="r money">{num(v.assessed_value)}</td>
@@ -217,7 +217,7 @@ export function Variations({ project }: { project: Project }) {
                   <div className="row">
                     <b>{v.vo_number}</b>
                     <VoStatusPill v={v} />
-                    <PriorityFlag priority={v.priority ?? "normal"} />
+                    <PriorityFlag priority={v.priority ?? "normal"} quiet />
                     <span className="spacer" />
                     {ownersOf(v).length > 1 ? (
                       <AvatarStack people={ownersOf(v).map((id) => people.get(id))} size={22} max={3} />

@@ -143,3 +143,124 @@
 .fold-head .fold-progress { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 .fold-head .fold-progress .fold-bar { flex: 1; margin-top: 0; max-width: 260px; }
 .fold-head .fold-progress b { font-size: var(--t-foot); font-weight: 650; color: var(--text-2); font-variant-numeric: tabular-nums; min-width: 34px; }
+
+/* ================================================================ readable text (Dec 2026)
+ * The quiet greys used for dates, hints and labels were too faint to read comfortably: about 2.4:1
+ * and 3.6:1 against the page. They now clear 4.5:1 (WCAG AA) on cards and on the page background,
+ * in light and dark. The order is unchanged: black, then --text-2, then --text-3. */
+:root {
+  --text-2: rgba(60, 60, 67, 0.84);
+  --text-3: rgba(60, 60, 67, 0.74);
+}
+:root[data-theme="dark"] {
+  --text-2: rgba(235, 235, 245, 0.76);
+  --text-3: rgba(235, 235, 245, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --text-2: rgba(235, 235, 245, 0.76);
+    --text-3: rgba(235, 235, 245, 0.6);
+  }
+}
+
+/* Text-safe shades of the meaning colours, so words in pills, tags and tinted buttons clear 4.5:1
+ * as well. The bright -fill versions (dots, bars, solid buttons) are unchanged. */
+:root {
+  --green: #1a7431;
+  --orange: #b02e00;
+  --red: #c40012;
+  --teal: #00688f;
+  --yellow: #8a4d00;
+  --accent-ink: var(--accent);
+}
+:root[data-accent="apple"] { --accent-ink: #0062cc; }
+:root[data-theme="dark"] {
+  --green: #30d158;
+  --orange: #ff9f0a;
+  --red: #ff6961;
+  --teal: #40c8e0;
+  --yellow: #ffd60a;
+  --purple: #d594f7;
+  --accent-ink: #8aa8f5;
+}
+:root[data-theme="dark"][data-accent="apple"] { --accent-ink: #6cb4ff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --red: #ff6961;
+    --teal: #40c8e0;
+    --yellow: #ffd60a;
+    --purple: #d594f7;
+    --accent-ink: #8aa8f5;
+  }
+  :root:not([data-theme="light"])[data-accent="apple"] { --accent-ink: #6cb4ff; }
+}
+/* Words on a tinted background use the ink shade of the accent (lighter in dark, where the plain
+   accent sat at 3.9:1 on a grey button).
+   .btn, .pill.blue, .prio.urgent, .group-row.danger and the segmented counts are set where they
+   are defined, in core.css. The solid accent chips with white words (day chips, quick percentages,
+   register counts) use the deeper --accent-fill, and the WhatsApp button carries dark words; those
+   are set in their own files. */
+
+/* ---------------------------------------------------------------- easier to tap
+ * On touch screens the small text links and round buttons keep their look but answer to a larger
+ * area around them (at least about 40px), so a thumb doesn't miss. */
+@media (pointer: coarse) {
+  :is(a.link, button.link, .card-head > a, .hc-card > header a, .person-link, .tick, .wa.small, .btn.small, .section-title[type="button"], button.section-title, .td-crumb, .du-task-title) { position: relative; }
+  :is(a.link, button.link, .card-head > a, .hc-card > header a, .person-link, .tick, .wa.small, .btn.small, .section-title[type="button"], button.section-title, .td-crumb, .du-task-title)::after {
+    content: "";
+    position: absolute;
+    inset: -9px -6px;
+  }
+  .tick::after { inset: -13px; }
+  a.pill { position: relative; }
+  a.pill::after { content: ""; position: absolute; inset: -9px -4px; }
+  .du-quick button { min-height: 34px; padding-left: 12px; padding-right: 12px; }
+}
+
+/* ---------------------------------------------------------------- phones: shorter page headers
+ * A line that explains what a page is for is useful once, on a wide screen. On a phone it cost two
+ * lines at the top of every screen, so it is dropped there; counts and dates (.sub) stay. */
+@media (max-width: 699px) {
+  .page-head .sub.help { display: none; }
+}
+
+/* ---------------------------------------------------------------- projects: no banners without a photo
+ * A project with a cover photo keeps it. One without used to get a tall coloured banner with a
+ * skyline drawn on it; now it gets a small tile with its code on its colour, as on Tasks > Projects,
+ * so twice as many projects fit on a screen and a project's page starts with its content. */
+.proj-tile {
+  --size: 40px;
+  width: var(--size);
+  height: var(--size);
+  border-radius: calc(var(--size) * 0.28);
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-weight: 700;
+  font-size: calc(var(--size) * 0.3);
+  letter-spacing: 0.02em;
+}
+.project-cover.card { height: 88px; margin: -16px -16px 2px; }
+.project-card-head { gap: 12px; }
+.project-card-head h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.project-card .figures { border-top-width: 0.5px; border-top-color: var(--calm-edge); }
+.project-hero-head h1 { margin: 0; }
+@media (max-width: 599px) {
+  .project-cover.card { margin: -14px -14px 2px; }
+  .project-cover.hero { height: 104px; }
+}
+/* (.project-card's own padding and spacing are set in tasks.css, which loads with the page.) */
+:root[data-theme="dark"] .segmented button.active .n { color: rgba(255, 255, 255, 0.86); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .segmented button.active .n { color: rgba(255, 255, 255, 0.86); } }
+.project-card-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.sheet:focus { outline: none; }
+
+/* ---------------------------------------------------------------- small motion
+ * The same glide the lists use, for content that swaps in place: the VO log's views and the folds
+ * on Tasks (project cards already morph into their page). Quick, and switched off with Reduce Motion like everything else. */
+:where(.vl-summary, .vlog-table, .vlog-cards, .vl-replies, .vlog-page > .vl-card, .fold-body) { animation: glide-in 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.vl-chip, .vl-qs-item, .hc-strip a, .vl-strip button { transition: background 0.18s var(--ease, ease), color 0.18s var(--ease, ease), transform 0.3s cubic-bezier(0.25, 1.5, 0.45, 1); }
+.vl-chip:active, .vl-strip button:active { transform: scale(0.97); }
+@media print { :where(.vl-summary, .vlog-table, .vlog-cards, .vl-replies, .fold-body) { animation: none !important; } }

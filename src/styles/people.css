@@ -22,7 +22,7 @@
   transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
 }
 .wa.small { width: 28px; height: 28px; }
-.wa:hover { background: var(--wa); color: #fff; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); }
+.wa:hover { background: var(--wa); color: #062b1d; box-shadow: 0 4px 14px rgba(37, 211, 102, 0.35); }
 .wa:active { transform: scale(0.94); }
 .wa.button {
   width: auto;
@@ -31,12 +31,13 @@
   border-radius: 8px;
   background: var(--wa);
   border-color: transparent;
-  color: #fff;
+  /* Dark words on WhatsApp green, as WhatsApp's own buttons do now (white on it was 2:1). */
+  color: #062b1d;
   font-weight: 600;
   font-size: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
-.wa.button:hover { background: #1fbe5b; }
+.wa.button:hover { background: #1fbe5b; color: #062b1d; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .wa:not(.button) { color: var(--wa); }
 }

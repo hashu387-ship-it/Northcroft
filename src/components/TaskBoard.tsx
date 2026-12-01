@@ -287,7 +287,7 @@ function CardBody({ task: t }: { task: Task }) {
   return (
     <>
       <div className="tb-top">
-        <PriorityFlag priority={t.priority} size="small" />
+        <PriorityFlag priority={t.priority} size="small" quiet />
         {t.hold === "on" && (
           <Pill tone="orange">
             <Pause /> On hold

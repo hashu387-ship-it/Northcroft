@@ -15,6 +15,7 @@ import clsx from "clsx";
 import { Check, ChevronDown, ChevronsUp, ChevronUp, CircleAlert, CircleCheck, CircleX, Clock, Info, Minus, Search as SearchIcon, Sparkles, X } from "lucide-react";
 import { daysText, earlyDays } from "@/lib/celebrate";
 import { initials } from "@/lib/format";
+import { inkOn } from "@/lib/color";
 import { dueState, fmtDue } from "@/lib/time";
 import { useIsOnline } from "@/lib/online";
 import { PRIORITY, PRIORITY_ORDER, TASK_STATUS } from "@/lib/constants";
@@ -80,7 +81,11 @@ function AvatarPicture({
   return (
     <span
       className="avatar"
-      style={{ ["--size" as string]: `${size}px`, background: `linear-gradient(145deg, ${person.color}, color-mix(in srgb, ${person.color} 70%, #000))` }}
+      style={{
+        ["--size" as string]: `${size}px`,
+        background: inkOn(person.color) === "#fff" ? `linear-gradient(145deg, ${person.color}, color-mix(in srgb, ${person.color} 70%, #000))` : person.color,
+        color: inkOn(person.color),
+      }}
       title={title ?? person.full_name}
       aria-label={person.full_name}
     >
@@ -201,8 +206,10 @@ export function CountUp({ value, duration = 650 }: { value: number; duration?: n
 
 const PRIORITY_ICON: Record<Priority, typeof ChevronUp> = { urgent: ChevronsUp, high: ChevronUp, normal: Minus, low: ChevronDown };
 
-/** Glossy priority badge: Urgent deep red with a glow, High red, Normal yellow, Low green. Shown on every item. */
-export function PriorityFlag({ priority, size }: { priority: Priority; size?: "small" }) {
+/** Priority badge: Urgent deep red, High red, Normal yellow, Low green. In lists pass `quiet`, which
+ *  leaves Normal out so that only the items that differ carry a badge. */
+export function PriorityFlag({ priority, size, quiet }: { priority: Priority; size?: "small"; quiet?: boolean }) {
+  if (quiet && priority === "normal") return null;
   const Icon = PRIORITY_ICON[priority] ?? Minus;
   const label = PRIORITY[priority]?.label ?? "Normal";
   return (

@@ -92,6 +92,9 @@ export default defineConfig({
           react: ["react", "react-dom", "react-router-dom"],
           supabase: ["@supabase/supabase-js"],
           leaflet: ["leaflet", "react-leaflet"],
+          // One file for the icons the app uses, instead of a tiny file per icon (about 220 of them,
+          // 20 to 30 fetched on every screen's first load).
+          icons: ["lucide-react"],
         },
       },
     },

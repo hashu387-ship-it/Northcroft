@@ -211,9 +211,30 @@
 
 /* ---- phones: a short header so the log itself starts sooner */
 @media (max-width: 699px) {
-  .vlog-page .page-head .sub { display: none; }
   .vlog-page .page-head .actions { flex-wrap: nowrap; width: 100%; }
   .vlog-page .page-head .actions .btn { flex: 1 1 0; justify-content: center; min-width: 0; padding-left: 10px; padding-right: 10px; }
   .vlog-page { gap: 10px; }
 }
 .vo-app-head { margin-top: 10px; padding-top: 14px; border-top: 0.5px solid var(--separator); }
+
+/* ---- phones: the summary without sideways scrolling */
+.vl-qs-list { display: flex; flex-direction: column; }
+.vl-qs-group { display: flex; justify-content: space-between; gap: 12px; padding: 7px 16px; background: var(--fill); font-size: 12.5px; font-weight: 650; color: var(--text-2); }
+.vl-qs-group em { font-style: normal; font-weight: 500; color: var(--text-3); margin-left: 4px; }
+.vl-qs-group.total { color: var(--text); font-size: 13px; padding-top: 10px; padding-bottom: 10px; }
+.vl-qs-none { padding: 10px 16px; font-size: 13px; }
+.vl-qs-item { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 11px 16px; border: 0; border-bottom: 0.5px solid var(--calm-edge, var(--separator)); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vl-qs-item:active { background: var(--fill); }
+.vl-qs-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.vl-qs-top b { font-weight: 650; }
+.vl-qs-top .vl-money { font-weight: 650; font-variant-numeric: tabular-nums; }
+.vl-qs-desc { font-size: 13.5px; line-height: 1.35; color: var(--text); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.vl-qs-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--text-2); margin-top: 1px; }
+@media (max-width: 699px) {
+  /* Packages, Status, Prepared by: name, items and net; additions and omissions are on the Register. */
+  .vl-three .table.vl-sum { min-width: 0; width: 100%; }
+  .vl-three .table.vl-sum :is(th, td):nth-child(3),
+  .vl-three .table.vl-sum :is(th, td):nth-child(4) { display: none; }
+  .vl-three .table.vl-sum td { padding: 9px 8px; }
+  .vl-three .vl-long { display: none; }
+}

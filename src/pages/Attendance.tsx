@@ -49,9 +49,10 @@ export default function Attendance() {
       <div className="page">
         <PageHead
           title="Attendance"
-          sub={
+          sub={!canAssign ? "You don't need to check in." : undefined}
+          help={
             !canAssign
-              ? "You don't need to check in."
+              ? undefined
               : presenceOnly
                 ? "Who's in, absent or on leave each day, leave requests and the monthly summary. You don't need to check in."
                 : "The team's day, leave requests and the monthly report. You don't need to check in."
@@ -68,7 +69,7 @@ export default function Attendance() {
     <div className="page">
       <PageHead
         title="Check in"
-        sub={
+        help={
           !canAssign
             ? "Record when and where you start and finish work, and ask for leave."
             : presenceOnly

@@ -78,7 +78,7 @@ export default function Workload() {
     <div className="page">
       <PageHead
         title="Workload"
-        sub={`Open tasks per person by due week. A week turns red above ${capacity} tasks (change this in Settings).`}
+        help={`Open tasks per person by due week. A week turns red above ${capacity} tasks (change this in Settings).`}
       />
 
       {isLoading || people.loading ? (

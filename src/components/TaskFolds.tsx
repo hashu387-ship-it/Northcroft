@@ -14,6 +14,7 @@ import type { Project, Task } from "@/lib/types";
 import { sortOpen, useTasksByPerson } from "./TeamTasks";
 import { TaskRow } from "./TaskRow";
 import { Avatar, Empty } from "./ui";
+import { inkOn } from "@/lib/color";
 
 type Counts = Record<string, [number, number]>;
 
@@ -236,7 +237,7 @@ export function ProjectFolds({ tasks, counts }: { tasks: Task[]; counts?: Counts
           return (
             <section key={g.id} className={clsx("fold glass", open && "open")}>
               <button type="button" className="fold-head" aria-expanded={open} onClick={() => folds.toggle(g.id)}>
-                <span className="fold-swatch" style={{ background: g.project?.color ?? "var(--text-4)" }} aria-hidden>
+                <span className="fold-swatch" style={{ background: g.project?.color ?? "var(--text-3)", color: inkOn(g.project?.color) }} aria-hidden>
                   {code}
                 </span>
                 <span className="fold-main">

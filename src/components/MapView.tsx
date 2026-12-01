@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import L from "leaflet";
 import { Circle, CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
+import { inkOn } from "@/lib/color";
 
 export interface MapPoint {
   id: string;
@@ -24,7 +25,7 @@ function PersonPin({ p, showLabels }: { p: MapPoint; showLabels: boolean }) {
     const text = esc((p.initials ?? "?").slice(0, 2));
     // Initials sit underneath; the photo covers them once it loads.
     const img = p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" />` : "";
-    return L.divIcon({ className: "map-pin", html: `<div class="pin-face" style="background:${bg}">${text}${img}</div>`, iconSize: [40, 40] });
+    return L.divIcon({ className: "map-pin", html: `<div class="pin-face" style="background:${bg};color:${inkOn(bg)}">${text}${img}</div>`, iconSize: [40, 40] });
   }, [p.photo, p.initials, p.color]);
   return (
     <Marker position={[p.lat, p.lng]} icon={icon}>

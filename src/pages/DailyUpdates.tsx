@@ -50,7 +50,7 @@ export default function DailyUpdates() {
     <div className="page">
       <PageHead
         title="Daily updates"
-        sub={
+        help={
           tab === "week"
             ? canAssign
               ? "The daily updates written up: any days you pick, the last 7 days, and every Thursday at 5:45 pm."

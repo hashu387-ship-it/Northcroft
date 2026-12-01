@@ -6,7 +6,7 @@
 // pulled far enough or flicked) or springs back. It can be grabbed again while it's still moving.
 // A panel opened over another one pushes the first one back a little. With reduce motion on, it
 // fades in and out instead.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
 import { X } from "lucide-react";
@@ -37,6 +37,21 @@ function scrolledToTop(target: EventTarget | null, stop: HTMLElement) {
   return true;
 }
 
+// The last few things focused or pressed, newest last: where focus goes back to when a panel closes.
+// (The panel's own first field often takes focus before the panel can look at what opened it.)
+const recentFocus: HTMLElement[] = [];
+if (typeof document !== "undefined") {
+  const note = (e: Event) => {
+    const t = e.target instanceof HTMLElement ? e.target : null;
+    const el = e.type === "focusin" ? t : (t?.closest<HTMLElement>("button, a[href], [tabindex]") ?? null);
+    if (!el || el === document.body || recentFocus[recentFocus.length - 1] === el) return;
+    recentFocus.push(el);
+    if (recentFocus.length > 8) recentFocus.shift();
+  };
+  document.addEventListener("focusin", note, true);
+  document.addEventListener("pointerdown", note, true);
+}
+
 export function Sheet({
   open,
   onClose,
@@ -58,6 +73,7 @@ export function Sheet({
   if (open && !present) setPresent(true);
   const backdropRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const headRef = useRef<HTMLDivElement>(null);
   const openRef = useRef(open);
   openRef.current = open;
@@ -241,6 +257,55 @@ export function Sheet({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [present]);
 
+  // Keyboard and screen readers: focus moves into the panel when it opens, Tab stays inside it while
+  // it is the top panel, and focus returns to the button that opened it when it closes.
+  useEffect(() => {
+    if (!present) return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const id = s.current.id;
+    const onTop = () => stack[stack.length - 1] === id;
+    const opener = [...recentFocus].reverse().find((el) => el.isConnected && !panel.contains(el)) ?? null;
+    const timer = window.setTimeout(() => {
+      if (onTop() && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true });
+    }, 80);
+    const onTab = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || !onTop()) return;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      // A menu or picker opened from the panel lives outside it: leave Tab alone there.
+      if (active && !panel.contains(active) && active.closest(".ctx-menu, [role='menu'], [role='listbox'], .toast")) return;
+      const items = Array.from(
+        panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+      ).filter((el) => el.getClientRects().length > 0);
+      if (!items.length) {
+        e.preventDefault();
+        panel.focus({ preventScroll: true });
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (!active || !panel.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || active === panel)) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener("keydown", onTab);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("keydown", onTab);
+      const now = document.activeElement;
+      const free = !now || now === document.body || panel.contains(now);
+      // Not back into a text field: on a phone that would bring the keyboard up again.
+      if (opener && opener.isConnected && free && !opener.matches("input, textarea, select, [contenteditable='true']")) opener.focus({ preventScroll: true });
+    };
+  }, [present]);
+
   // Drag down to close (phones). Native touch listeners so scrolling can be taken over once the
   // panel's content is at its top and the finger moves down.
   useEffect(() => {
@@ -322,10 +387,10 @@ export function Sheet({
   if (!present) return null;
   return createPortal(
     <div className="sheet-backdrop" ref={backdropRef} onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
-      <div ref={panelRef} className={clsx("sheet glass-strong", wide && "wide")} role="dialog" aria-modal="true">
+      <div ref={panelRef} className={clsx("sheet glass-strong", wide && "wide")} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="grabber" />
         <div className="sheet-head" ref={headRef}>
-          <h2>{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button className="icon-btn small" onClick={() => requestClose()} aria-label="Close" type="button">
             <X />
           </button>

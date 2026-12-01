@@ -594,7 +594,7 @@ function QsAlertsCard() {
                     )}
                   </span>
                 </span>
-                <PriorityFlag priority={b.priority ?? "normal"} size="small" />
+                <PriorityFlag priority={b.priority ?? "normal"} size="small" quiet />
                 <Pill tone={late ? "red" : "orange"}>{dueText(b.due_date)}</Pill>
               </Link>
             );

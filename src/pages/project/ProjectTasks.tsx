@@ -96,7 +96,7 @@ export function ProjectTasks({ project }: { project: Project }) {
                     <div className="t">{t.title}</div>
                     <div className="m">
                       <DueLabel date={t.due_date} done={t.status === "done"} />
-                      <PriorityFlag priority={t.priority} />
+                      <PriorityFlag priority={t.priority} quiet />
                       <EarlyBadge task={t} size="small" />
                       {counts?.[t.id] && counts[t.id][1] > 0 && (
                         <span>

@@ -63,7 +63,7 @@ export default function TimeReport() {
     <div className="page tr-page">
       <PageHead
         title="Time report"
-        sub={canAssign ? "Time the team spent on tasks, from the stopwatch on each task" : "Your time on tasks, from the stopwatch on each task"}
+        help={canAssign ? "Time the team spent on tasks, from the stopwatch on each task" : "Your time on tasks, from the stopwatch on each task"}
         actions={
           <button className="btn" type="button" onClick={() => void download()} disabled={saving || !r.total}>
             <Download /> {saving ? "Making the file..." : "Excel"}

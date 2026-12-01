@@ -179,7 +179,8 @@ export default function Submissions() {
     <div className="page subs-page">
       <PageHead
         title="Submissions"
-        sub={lateCount ? `${lateCount} late or due today. Deadlines for VO revisions, BOQs, payment applications and letters.` : "Deadlines for VO revisions, BOQs, payment applications and letters, with the days left on each."}
+        sub={lateCount ? `${lateCount} late or due today` : undefined}
+        help={lateCount ? "Deadlines for VO revisions, BOQs, payment applications and letters." : "Deadlines for VO revisions, BOQs, payment applications and letters, with the days left on each."}
         actions={
           canAdd ? (
             <button className="btn primary" type="button" onClick={() => nav.add()}>

@@ -12,7 +12,7 @@ import { todayISO } from "@/lib/time";
 import type { Project } from "@/lib/types";
 import { PageHead } from "@/components/PageHead";
 import { AvatarStack, Empty, Loading, matchesSearch, Pill, Progress, SearchField, Segmented, useConfirm, useToast } from "@/components/ui";
-import { ProjectCover } from "@/components/ProjectCover";
+import { ProjectCover, ProjectTile } from "@/components/ProjectCover";
 import { ProjectForm } from "./project/ProjectForm";
 import { useVariations, voTotals } from "./project/api";
 import "@/styles/tasks.css";
@@ -143,13 +143,18 @@ export default function Projects() {
             return (
               <MorphLink key={p.id} to={`/projects/${p.id}`} morphKey={`project-${p.id}`} className="project-card glass">
                 <ProjectCover project={p} />
-                <div className="row" style={{ alignItems: "flex-start" }}>
+                <div className="row project-card-head" style={{ alignItems: p.cover_url ? "flex-start" : "center" }}>
+                  {!p.cover_url && <ProjectTile project={p} />}
                   <div style={{ minWidth: 0, flex: 1 }}>
-                    {p.code && <div className="code">{p.code}</div>}
+                    {p.code && p.cover_url && <div className="code">{p.code}</div>}
                     <h3>{p.name}</h3>
+                    {(mine.has(p.id) || s.overdue > 0) && (
+                      <div className="project-card-flags">
+                        {mine.has(p.id) && <Pill tone="blue">Your project</Pill>}
+                        {s.overdue > 0 && <Pill tone="red">{s.overdue} overdue</Pill>}
+                      </div>
+                    )}
                   </div>
-                  {mine.has(p.id) && <Pill tone="blue">Your project</Pill>}
-                  {s.overdue > 0 && <Pill tone="red">{s.overdue} overdue</Pill>}
                 </div>
                 {teams.team(p.id).length > 0 && (
                   <div className="row project-team-row" style={{ gap: 8 }}>

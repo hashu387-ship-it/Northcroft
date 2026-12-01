@@ -83,7 +83,7 @@ export function Boq({ project }: { project: Project }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div className="bold">{b.name}</div>
                     <div className="row wrap small muted" style={{ gap: "4px 10px", marginTop: 4 }}>
-                      <PriorityFlag priority={b.priority ?? "normal"} />
+                      <PriorityFlag priority={b.priority ?? "normal"} quiet />
                       {b.trade && <span>{b.trade}</span>}
                       {b.value != null && <span className="money">{sar(b.value)}</span>}
                     </div>

@@ -7,7 +7,7 @@ import { sar } from "@/lib/format";
 import { fmtDate } from "@/lib/time";
 import { CommentThread } from "@/components/CommentThread";
 import { Empty, Loading, Pill } from "@/components/ui";
-import { ProjectCover } from "@/components/ProjectCover";
+import { AddCoverButton, ProjectCover, ProjectTile } from "@/components/ProjectCover";
 import { ActivityFeed } from "./project/ActivityFeed";
 import { Boq } from "./project/Boq";
 import { Overview } from "./project/Overview";
@@ -77,18 +77,22 @@ export default function ProjectDetail() {
 
       <div className="project-hero glass" data-morph={`project-${project.id}`}>
         <ProjectCover project={project} size="hero" editable={canAssign} />
-        <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
+        <div className="row project-hero-head" style={{ alignItems: "flex-start", gap: 12 }}>
+          {!project.cover_url && <ProjectTile project={project} size={48} />}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div className="row wrap" style={{ gap: 8, marginBottom: 6 }}>
-              {project.code && <span className="pill gray">{project.code}</span>}
+            <h1>{project.name}</h1>
+            <div className="row wrap" style={{ gap: 8, marginTop: 6 }}>
+              {project.code && project.cover_url && <span className="pill gray">{project.code}</span>}
               <Pill tone={STATUS_TONE[project.status]}>{STATUS_LABEL[project.status]}</Pill>
             </div>
-            <h1>{project.name}</h1>
           </div>
           {canAssign && (
-            <button className="btn small" onClick={() => setEditOpen(true)}>
-              <Pencil /> Edit
-            </button>
+            <div className="row" style={{ gap: 6, flex: "none" }}>
+              {!project.cover_url && <AddCoverButton project={project} />}
+              <button className="btn small" onClick={() => setEditOpen(true)}>
+                <Pencil /> Edit
+              </button>
+            </div>
           )}
         </div>
         <div className="facts">

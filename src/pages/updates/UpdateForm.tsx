@@ -211,6 +211,7 @@ export function UpdateForm({ existing, onSent, footer }: UpdateFormProps) {
           value={l.note}
           onChange={(e) => set(t.id, { note: e.target.value })}
           placeholder="What you did on it today"
+          aria-label={`What you did today on ${t.title}`}
           maxLength={1000}
         />
         <CheckWording value={l.note} onUse={(v) => set(t.id, { note: v.slice(0, 1000) })} kind="update" />
@@ -271,6 +272,7 @@ export function UpdateForm({ existing, onSent, footer }: UpdateFormProps) {
           value={l.note}
           onChange={(e) => set(t.id, { note: e.target.value })}
           placeholder="What you did on it today"
+          aria-label={`What you did today on ${t.title}`}
           maxLength={1000}
         />
         <CheckWording value={l.note} onUse={(v) => set(t.id, { note: v.slice(0, 1000) })} kind="update" />

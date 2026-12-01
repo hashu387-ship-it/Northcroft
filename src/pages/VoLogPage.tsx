@@ -19,6 +19,7 @@ import { CircleAlert, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "l
 import clsx from "clsx";
 import { useProjectMap } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { usePhone } from "@/lib/useMedia";
 import { plural } from "@/lib/format";
 import { errorMessage } from "@/lib/supabase";
 import { fmtDate } from "@/lib/time";
@@ -143,7 +144,7 @@ export default function VoLogPage() {
     <div className="page vlog-page">
       <PageHead
         title="VO log"
-        sub="Engineering instructions and variation orders for the KSKD fit-out packages, laid out like the team's tracker."
+        help="Engineering instructions and variation orders for the KSKD fit-out packages, laid out like the team's tracker."
         actions={
           <>
             {canAssign && (
@@ -300,6 +301,7 @@ function SummaryView({
   onPackage: (id: string) => void;
   onMine: () => void;
 }) {
+  const phone = usePhone();
   const press = (fn: () => void) => ({
     className: "clickable",
     onClick: fn,
@@ -317,6 +319,39 @@ function SummaryView({
             See all {summary.qsTotals.items}
           </button>
         </header>
+        {phone ? (
+          <div className="vl-qs-list">
+            {summary.qs.map((g) => (
+              <Fragment key={g.key}>
+                <div className="vl-qs-group">
+                  <span>
+                    {g.label} <em>{g.rows.length}</em>
+                  </span>
+                  <Money n={g.totals.net} zero />
+                </div>
+                {g.rows.length === 0 && <div className="vl-qs-none faint">None</div>}
+                {g.rows.map((v) => (
+                  <button key={v.id} type="button" className="vl-qs-item" onClick={() => onOpen(v)}>
+                    <span className="vl-qs-top">
+                      <b>{voRef(v)}</b>
+                      <Money n={v.submitted_value} />
+                    </span>
+                    <span className="vl-qs-desc">{v.scope_changes || v.title}</span>
+                    <span className="vl-qs-meta">
+                      <VoStatusPill v={v} />
+                      <span>{projects.get(v.project_id)?.name}</span>
+                      {keyDate(v) && <span>{day(keyDate(v))}</span>}
+                    </span>
+                  </button>
+                ))}
+              </Fragment>
+            ))}
+            <div className="vl-qs-group total">
+              <span>Total, Northcroft QS ({summary.qsTotals.items})</span>
+              <Money n={summary.qsTotals.net} zero />
+            </div>
+          </div>
+        ) : (
         <div className="vl-scroll">
           <table className="table vl-sum vl-qs">
             <thead>
@@ -372,6 +407,7 @@ function SummaryView({
             </tfoot>
           </table>
         </div>
+        )}
       </section>
 
       <div className="vl-three">

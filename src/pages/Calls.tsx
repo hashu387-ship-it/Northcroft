@@ -46,7 +46,7 @@ export default function Calls() {
 
   return (
     <div className="page">
-      <PageHead title="Calls" sub="Voice calls in Northcroft. Tap Call on someone's card or in a chat to call them." />
+      <PageHead title="Calls" help="Voice calls in Northcroft. Tap Call on someone's card or in a chat to call them." />
       <div className="glass card">
         {list.isLoading ? (
           <Loading />

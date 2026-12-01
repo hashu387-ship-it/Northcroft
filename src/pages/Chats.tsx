@@ -138,7 +138,7 @@ export default function Chats() {
       {!chatOpen && (
         <PageHead
           title="Chats"
-          sub="Team chat, project chats, groups and one-to-one messages."
+          help="Team chat, project chats, groups and one-to-one messages."
           actions={
             <>
               <button className="btn" type="button" onClick={() => setNewGroup(true)}>
