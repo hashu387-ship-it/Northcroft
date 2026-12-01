@@ -1,109 +1,114 @@
-// The VO log: every project's variations in one table, laid out like the team's VO log
-// spreadsheet, with a project filter, status filter, search and an Excel download. Opening a VO
-// shows the same form as a project's Variations tab (revisions, files, links, supporting
-// documents), so whatever is changed or added here shows there too, and the other way round.
+// The VO log: the team's EI & VO tracker in the app, laid out like its sheets.
+//
+//   Summary        Northcroft QS progress (submitted, completed, in progress, to start), then the
+//                  package, status and prepared-by totals; tap a line to see those entries
+//   Register       every entry with the tracker's column groups (instruction details, time bar,
+//                  Salam submissions, ECJV review, valuation and status), by package
+//   ECJV replies   what ECJV answered to each submission, in full
+//   Explanations   what each variation with Northcroft QS covers
+//
+// Filters (package, status, with Northcroft, search) are kept in the address, so a view can be
+// shared or come back to. Opening an entry shows the same form as a project's Variations tab.
+// Managers and seniors can download it as the tracker Excel and update it from one.
 import "@/styles/tasks.css";
 import "@/styles/volog.css";
 import "@/styles/submissions.css";
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FileDown, FileDiff, Paperclip, Search, X } from "lucide-react";
+import { CircleAlert, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
 import clsx from "clsx";
 import { useProjectMap } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { VO_STATUS } from "@/lib/constants";
-import { num, plural, sar } from "@/lib/format";
+import { plural } from "@/lib/format";
 import { errorMessage } from "@/lib/supabase";
 import { fmtDate } from "@/lib/time";
-import { dueDateText, submissionDue, useSubmissions } from "@/lib/submissions";
-import type { Submission, Variation } from "@/lib/types";
-import { latestRound, useVoFileCounts, voMatches, voRef } from "@/lib/volog";
-import { buildVoLogWorkbook, saveBlob, voLogFileName } from "@/lib/vologExcel";
+import type { Project, Variation, VoSubmission } from "@/lib/types";
+import {
+  VO_BUCKET,
+  VO_BUCKETS,
+  daysLate,
+  isNorthcroft,
+  keyDate,
+  sortPackages,
+  sortVos,
+  totalsOf,
+  useVoFileCounts,
+  voBucket,
+  voChecks,
+  voMatches,
+  voRef,
+  voRounds,
+  voSummary,
+  type Totals,
+  type VoBucket,
+} from "@/lib/volog";
+import { buildVoLogWorkbook, hasExplanation, hasReply, saveBlob, voLogFileName } from "@/lib/vologExcel";
 import { PageHead } from "@/components/PageHead";
-import { DueChip, DueTile } from "@/components/Submission";
-import { Empty, Loading, Pill, Segmented, useToast, CountUp } from "@/components/ui";
-import { ordinal, voLogLine } from "./project/VoLog";
+import { VoStatusPill } from "@/components/VoStatus";
+import { CountUp, Empty, Loading, Pill, Segmented, useToast } from "@/components/ui";
 import { VoSheet } from "./project/Variations";
 import { useVariations } from "./project/api";
+import { VoImportSheet } from "./volog/ImportSheet";
 
-type Group = "all" | "pending" | "approved" | "closed_out";
+type View = "summary" | "register" | "replies" | "explain";
+const VIEWS: View[] = ["summary", "register", "replies", "explain"];
 
-const dateOrDash = (iso: string | null | undefined) => (iso ? fmtDate(iso, { day: "numeric", month: "short", year: "2-digit" }) : "–");
-
-/** "Rev 1 · 20 Oct 26", or the note the log has instead of a date. */
-function sentText(v: Variation) {
-  const last = latestRound(v);
-  if (!last) return null;
-  const subs = v.submissions ?? [];
-  const name = last.rev?.trim() || `${ordinal(subs.length)} submission`;
-  const when = last.sent ? dateOrDash(last.sent) : last.sent_note;
-  return { name, when, of: subs.length };
+const day = (iso: string | null | undefined) => (iso ? fmtDate(iso, { day: "numeric", month: "short", year: "2-digit" }) : "");
+const money2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 });
+/** An amount to two places; nothing for none, and an omission in brackets like the tracker. */
+function Money({ n, zero }: { n: number | null | undefined; zero?: boolean }) {
+  if (n == null || (n === 0 && !zero)) return <span className="faint">–</span>;
+  return <span className={clsx("vl-money", n < 0 && "neg")}>{n < 0 ? `(${money2.format(-n)})` : money2.format(n)}</span>;
 }
+const sentCell = (r: VoSubmission | null) => (r ? day(r.sent) || r.sent_note || "" : "");
+const replyCell = (r: VoSubmission | null) => (r ? day(r.response_on) || r.response_on_note || "" : "");
 
 export default function VoLogPage() {
   const { canAssign } = useAuth();
   const toast = useToast();
   const projects = useProjectMap();
-  const { data: vos = [], isLoading } = useVariations();
+  const { data: all = [], isLoading } = useVariations();
   const counts = useVoFileCounts();
-  const subs = useSubmissions();
-  // Each VO's next submission still to send (the soonest), and how many are open.
-  const nextSub = useMemo(() => {
-    const m = new Map<string, { next: Submission; open: number }>();
-    for (const s of subs.data ?? []) {
-      if (s.status !== "open" || !s.variation_id) continue;
-      const cur = m.get(s.variation_id);
-      if (!cur) m.set(s.variation_id, { next: s, open: 1 });
-      else m.set(s.variation_id, { next: s.due_on < cur.next.due_on ? s : cur.next, open: cur.open + 1 });
-    }
-    return m;
-  }, [subs.data]);
   const [params, setParams] = useSearchParams();
-  const [group, setGroup] = useState<Group>("all");
-  const [projectId, setProjectId] = useState<string>("");
-  const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const voParam = params.get("vo");
-  const open = voParam ? vos.find((v) => v.id === voParam) ?? null : null;
+  const [importing, setImporting] = useState(false);
 
-  // Projects that have VOs, by name.
-  const projectList = useMemo(() => {
+  const view = (VIEWS.includes(params.get("view") as View) ? params.get("view") : "summary") as View;
+  const pkg = params.get("p") ?? "";
+  const status = (VO_BUCKETS.includes(params.get("s") as VoBucket) ? params.get("s") : "") as VoBucket | "";
+  const mine = params.get("nq") === "1";
+  const q = params.get("q") ?? "";
+  const voParam = params.get("vo");
+
+  const patch = (next: Record<string, string | null>, replace = true) => {
+    const p = new URLSearchParams(params);
+    for (const [k, v] of Object.entries(next)) {
+      if (v) p.set(k, v);
+      else p.delete(k);
+    }
+    setParams(p, { replace });
+  };
+
+  const vos = useMemo(() => sortVos(all, projects), [all, projects]);
+  const open = voParam ? vos.find((v) => v.id === voParam) ?? null : null;
+  const packages = useMemo(() => {
     const ids = new Set(vos.map((v) => v.project_id));
-    return projects.list.filter((p) => ids.has(p.id)).sort((a, b) => a.name.localeCompare(b.name));
+    return sortPackages(projects.list.filter((p) => ids.has(p.id)));
   }, [vos, projects.list]);
 
-  const inProject = useMemo(() => (projectId ? vos.filter((v) => v.project_id === projectId) : vos), [vos, projectId]);
-  const searched = useMemo(() => inProject.filter((v) => voMatches(v, projects.get(v.project_id), q)), [inProject, q, projects]);
-  const shown = useMemo(() => {
-    const list = group === "all" ? searched : searched.filter((v) => VO_STATUS[v.status].group === group);
-    // Grouped by project, then in the order of the log (VO number).
-    return [...list].sort(
-      (a, b) =>
-        (projects.get(a.project_id)?.name ?? "").localeCompare(projects.get(b.project_id)?.name ?? "") ||
-        a.vo_number.localeCompare(b.vo_number, undefined, { numeric: true }),
-    );
-  }, [searched, group, projects]);
-  const countIn = (g: Group) => (g === "all" ? searched.length : searched.filter((v) => VO_STATUS[v.status].group === g).length);
-
-  const totals = useMemo(
-    () => ({
-      amount: shown.reduce((n, v) => n + (v.submitted_value ?? 0), 0),
-      approved: shown.filter((v) => VO_STATUS[v.status].group === "approved").reduce((n, v) => n + (v.approved_value ?? 0), 0),
-      open: shown.filter((v) => (v.log_status ?? "").trim().toLowerCase() === "open").length,
-    }),
-    [shown],
+  // Package, "with Northcroft" and search narrow everything; the status narrows the lists.
+  const scoped = useMemo(
+    () => vos.filter((v) => (!pkg || v.project_id === pkg) && (!mine || isNorthcroft(v)) && voMatches(v, projects.get(v.project_id), q)),
+    [vos, pkg, mine, q, projects],
   );
+  const shown = useMemo(() => (status ? scoped.filter((v) => voBucket(v) === status) : scoped), [scoped, status]);
+  const summary = useMemo(() => voSummary(scoped, projects), [scoped, projects]);
+  const checks = useMemo(() => shown.flatMap((v) => voChecks(v).map((text) => ({ v, text }))), [shown]);
+  const filtered = !!(pkg || status || mine || q);
 
-  const openVo = (v: Variation) => {
-    const next = new URLSearchParams(params);
-    next.set("vo", v.id);
-    setParams(next);
-  };
-  const closeVo = () => {
-    const next = new URLSearchParams(params);
-    next.delete("vo");
-    setParams(next, { replace: true });
-  };
+  const openVo = (v: Variation) => patch({ vo: v.id }, false);
+  const closeVo = () => patch({ vo: null });
   // A link to a VO that has gone (deleted) just shows the log.
   useEffect(() => {
     if (voParam && !isLoading && vos.length && !open) closeVo();
@@ -113,9 +118,9 @@ export default function VoLogPage() {
   async function download() {
     setBusy(true);
     try {
-      const blob = await buildVoLogWorkbook(shown, projects.byId, counts.data ?? new Map());
+      const blob = await buildVoLogWorkbook(shown, projects.byId);
       saveBlob(blob, voLogFileName());
-      toast(`VO log downloaded, ${plural(shown.length, "VO")}`);
+      toast(`Tracker downloaded, ${plural(shown.length, "entry", "entries")}`);
     } catch (e) {
       toast(errorMessage(e), "error");
     } finally {
@@ -124,254 +129,599 @@ export default function VoLogPage() {
   }
 
   const files = (v: Variation) => counts.data?.get(v.id) ?? 0;
+  const pkgName = (v: Variation) => projects.get(v.project_id)?.name ?? "";
+  const rowProps = (v: Variation) => ({
+    className: "clickable",
+    onClick: () => openVo(v),
+    tabIndex: 0,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter") openVo(v);
+    },
+  });
 
   return (
     <div className="page vlog-page">
       <PageHead
         title="VO log"
-        sub="Every project's variations in one place, laid out like the VO log. Open a VO to update it or add its files and links; it's the same VO as in the project."
+        sub="Engineering instructions and variation orders for the KSKD fit-out packages, laid out like the team's tracker."
+        actions={
+          <>
+            {canAssign && (
+              <button className="btn" type="button" onClick={() => setImporting(true)}>
+                <FileUp /> Update from Excel
+              </button>
+            )}
+            <button className="btn primary" type="button" onClick={download} disabled={busy || !shown.length}>
+              <FileDown /> {busy ? "Preparing..." : "Download Excel"}
+            </button>
+          </>
+        }
       />
 
-      <div className="vo-stats vlog-stats">
-        <div className="glass stat">
-          <span className="label">VOs shown</span>
-          <span className="value"><CountUp value={shown.length} /></span>
-          <span className="hint">{totals.open ? `${totals.open} open in the log` : projectId ? projects.get(projectId)?.name : "All projects"}</span>
-        </div>
-        <div className="glass stat">
-          <span className="label">Amount</span>
-          <span className="value">{sar(totals.amount, { compact: true, blank: "SAR 0" })}</span>
-          <span className="hint">What was submitted, for the VOs shown</span>
-        </div>
-        <div className="glass stat">
-          <span className="label">Approved</span>
-          <span className="value">{sar(totals.approved, { compact: true, blank: "SAR 0" })}</span>
-          <span className="hint">Approved, agreed and closed VOs</span>
-        </div>
+      <div className="vl-strip glass" role="group" aria-label="The log at a glance">
+        <button type="button" onClick={() => patch({ view: "register", s: null })}>
+          <b><CountUp value={scoped.length} /></b>
+          <span>{plural(scoped.length, "entry", "entries").replace(/^\d+ /, "")}{filtered && scoped.length !== vos.length ? ` of ${vos.length}` : ""}</span>
+        </button>
+        <button type="button" onClick={() => patch({ view: "summary" })}>
+          <b>{compact.format(summary.all.net)}</b>
+          <span>Net amount, SAR</span>
+        </button>
+        <button type="button" className={clsx(mine && "on")} onClick={() => patch({ nq: mine ? null : "1" })} aria-pressed={mine}>
+          <b><CountUp value={vos.filter((v) => (!pkg || v.project_id === pkg) && isNorthcroft(v)).length} /></b>
+          <span>With Northcroft QS</span>
+        </button>
+        <button type="button" className={clsx(status === "open" && "on")} onClick={() => patch({ view: "register", s: status === "open" ? null : "open" })} aria-pressed={status === "open"}>
+          <b className="warn"><CountUp value={scoped.filter((v) => voBucket(v) === "open").length} /></b>
+          <span>Open</span>
+        </button>
       </div>
 
-      <div className="glass card vlog-filters">
-        <select className="select" value={projectId} onChange={(e) => setProjectId(e.target.value)} aria-label="Project">
-          <option value="">All projects</option>
-          {projectList.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+      <div className="vl-bar">
+        <Segmented<View>
+          value={view}
+          onChange={(v) => patch({ view: v === "summary" ? null : v }, false)}
+          options={[
+            { value: "summary", label: "Summary" },
+            { value: "register", label: "Register", count: shown.length },
+            { value: "replies", label: "ECJV replies", count: shown.filter(hasReply).length },
+            { value: "explain", label: "Explanations", count: shown.filter((v) => hasExplanation(v) || isNorthcroft(v)).length },
+          ]}
+        />
         <label className="vlog-search">
           <Search aria-hidden />
-          <input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search reference, subject, scope or remarks" aria-label="Search the VO log" />
+          <input className="input" type="search" value={q} onChange={(e) => patch({ q: e.target.value || null })} placeholder="Search reference, subject, scope, remarks or replies" aria-label="Search the VO log" />
           {q && (
-            <button type="button" className="icon-btn small plain" onClick={() => setQ("")} aria-label="Clear the search">
+            <button type="button" className="icon-btn small plain" onClick={() => patch({ q: null })} aria-label="Clear the search">
               <X />
             </button>
           )}
         </label>
-        <button className="btn primary" type="button" onClick={download} disabled={busy || !shown.length}>
-          <FileDown /> {busy ? "Preparing..." : "Download as Excel"}
-        </button>
       </div>
 
-      <div className="vlog-groups">
-        <Segmented<Group>
-          value={group}
-          onChange={setGroup}
-          options={[
-            { value: "all", label: "All", count: countIn("all") },
-            { value: "pending", label: "Pending", count: countIn("pending") },
-            { value: "approved", label: "Approved", count: countIn("approved") },
-            { value: "closed_out", label: "Rejected", count: countIn("closed_out") },
-          ]}
-        />
-        <span className="faint small hide-mobile">Values in SAR · tap a row to open the VO</span>
+      <div className="vl-filters">
+        <div className="vl-chips" role="group" aria-label="Package">
+          <button type="button" className={clsx("vl-chip", !pkg && "on")} aria-pressed={!pkg} onClick={() => patch({ p: null })}>
+            All packages
+          </button>
+          {packages.map((p) => (
+            <button key={p.id} type="button" className={clsx("vl-chip", pkg === p.id && "on")} aria-pressed={pkg === p.id} onClick={() => patch({ p: pkg === p.id ? null : p.id })}>
+              <i style={{ background: p.color ?? "var(--text-3)" }} />
+              {p.name}
+              <em>{vos.filter((v) => v.project_id === p.id).length}</em>
+            </button>
+          ))}
+        </div>
+        <select className="select vl-status" value={status} onChange={(e) => patch({ s: e.target.value || null })} aria-label="Status">
+          <option value="">All statuses</option>
+          {VO_BUCKETS.map((b) => (
+            <option key={b} value={b}>
+              {VO_BUCKET[b].long} ({scoped.filter((v) => voBucket(v) === b).length})
+            </option>
+          ))}
+        </select>
+        {filtered && (
+          <button type="button" className="btn small plain" onClick={() => patch({ p: null, s: null, nq: null, q: null })}>
+            Clear filters
+          </button>
+        )}
       </div>
+
+      {checks.length > 0 && view !== "summary" && (
+        <details className="vl-checks">
+          <summary>
+            <CircleAlert aria-hidden />
+            <b>{plural(checks.length, "date")} to check</b>
+            <span>Show</span>
+          </summary>
+          {checks.map((c, i) => (
+            <button key={i} type="button" onClick={() => openVo(c.v)}>
+              {pkgName(c.v)} {voRef(c.v)}: {c.text}.
+            </button>
+          ))}
+        </details>
+      )}
 
       {isLoading ? (
-        <Loading />
-      ) : shown.length === 0 ? (
+        <Loading rows={6} />
+      ) : vos.length === 0 ? (
         <div className="glass">
-          <Empty icon={<FileDiff />} title={vos.length ? "No VOs match" : "No variations yet"}>
-            {vos.length ? "Try another project, status or search." : "VOs added in a project's Variations tab show here."}
+          <Empty icon={<FileDiff />} title="The VO log is empty">
+            {canAssign ? "Use Update from Excel to load the tracker, or add VOs in a project's Variations tab." : "VOs added in a project's Variations tab show here."}
           </Empty>
         </div>
+      ) : view === "summary" ? (
+        <SummaryView summary={summary} projects={projects} onOpen={openVo} onStatus={(b) => patch({ view: "register", s: b }, false)} onPackage={(id) => patch({ view: "register", p: id }, false)} onMine={() => patch({ view: "register", nq: "1" }, false)} />
+      ) : shown.length === 0 ? (
+        <div className="glass">
+          <Empty icon={<FileDiff />} title="Nothing matches">Try another package or status, or clear the filters.</Empty>
+        </div>
+      ) : view === "register" ? (
+        <Register vos={shown} packages={packages.filter((p) => shown.some((v) => v.project_id === p.id))} files={files} rowProps={rowProps} onOpen={openVo} />
+      ) : view === "replies" ? (
+        <Replies vos={shown.filter(hasReply)} pkgName={pkgName} onOpen={openVo} />
       ) : (
-        <>
-          <div className="solid vlog-table">
-            <div className="vlog-wrap">
-              <table className="table vlog">
-                <thead>
-                  <tr>
-                    <th className="c-sr">Sr</th>
-                    <th className="c-ref">Reference</th>
-                    <th>Project</th>
-                    <th>Subject</th>
-                    <th>Scope</th>
-                    <th>Instruction</th>
-                    <th>Contractual submission</th>
-                    <th>Latest submission</th>
-                    <th>Next submission</th>
-                    <th className="r">Our amount</th>
-                    <th className="r">ECJV assessed</th>
-                    <th>ECJV response</th>
-                    <th>Response date</th>
-                    <th className="r">Amount</th>
-                    <th>Expected completion</th>
-                    <th>Status</th>
-                    <th>QS remarks</th>
-                    <th className="r">Files</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((v, i) => {
-                    const last = latestRound(v);
-                    const sent = sentText(v);
-                    const next = nextSub.get(v.id);
-                    const p = projects.get(v.project_id);
-                    return (
-                      <tr key={v.id} className="clickable" onClick={() => openVo(v)} tabIndex={0} onKeyDown={(e) => e.key === "Enter" && openVo(v)}>
-                        <td className="c-sr num">{i + 1}</td>
-                        <td className="c-ref">
-                          <b className="vlog-ref">{voRef(v)}</b>
-                          {v.log_ref && v.log_ref.trim() !== v.vo_number && <span className="faint tiny">{v.vo_number}</span>}
-                        </td>
-                        <td className="nowrap">
-                          <span className="vlog-dot" style={{ background: p?.color ?? "var(--text-3)" }} />
-                          {p?.name ?? "–"}
-                        </td>
-                        <td className="c-long">
-                          <div className="clamp-2" title={v.title}>
-                            {v.title}
-                          </div>
-                        </td>
-                        <td className="c-mid">{v.scope || "–"}</td>
-                        <td className="nowrap">{dateOrDash(v.instruction_date)}</td>
-                        <td className="nowrap">{dateOrDash(v.contract_due)}</td>
-                        <td className="nowrap">
-                          {sent ? (
-                            <>
-                              <b>{sent.name}</b>
-                              {sent.when ? <span className="muted"> · {sent.when}</span> : null}
-                              {sent.of > 1 && <div className="faint tiny">{plural(sent.of, "submission")} in all</div>}
-                            </>
-                          ) : (
-                            <span className="faint">Not sent yet</span>
-                          )}
-                        </td>
-                        <td className="nowrap">
-                          {next ? (
-                            <span className="vlog-next" title={submissionDue(next.next).text}>
-                              <DueTile s={next.next} small />
-                              <span>
-                                <b>{next.next.rev || next.next.title}</b>
-                                <div className="faint tiny">
-                                  {dueDateText(next.next.due_on)}
-                                  {next.open > 1 ? ` · ${next.open} to send` : ""}
-                                </div>
-                              </span>
-                            </span>
-                          ) : (
-                            <span className="faint">–</span>
-                          )}
-                        </td>
-                        <td className="r money">{num(last?.submitted_value)}</td>
-                        <td className="r money">{num(last?.assessed_value)}</td>
-                        <td className="c-long">
-                          <div className="clamp-3" title={last?.response ?? ""}>
-                            {last?.response || "–"}
-                          </div>
-                        </td>
-                        <td className="nowrap">{dateOrDash(last?.response_on)}</td>
-                        <td className="r money bold">{num(v.submitted_value)}</td>
-                        <td className="nowrap">{dateOrDash(v.expected_completion)}</td>
-                        <td className="nowrap">
-                          {v.log_status && <div className="small bold">{v.log_status}</div>}
-                          <Pill tone={VO_STATUS[v.status].tone}>{VO_STATUS[v.status].label}</Pill>
-                        </td>
-                        <td className="c-long">
-                          <div className="clamp-3" title={v.qs_remarks ?? ""}>
-                            {v.qs_remarks || "–"}
-                          </div>
-                        </td>
-                        <td className="r nowrap">
-                          {files(v) ? (
-                            <span className="vlog-files" title={`${plural(files(v), "file or link", "files and links")}`}>
-                              <Paperclip size={13} /> {files(v)}
-                            </span>
-                          ) : (
-                            <span className="faint">–</span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-                <tfoot>
-                  <tr>
-                    <td colSpan={13}>Total amount, {plural(shown.length, "VO")}</td>
-                    <td className="r money">{num(totals.amount)}</td>
-                    <td colSpan={4} />
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-
-          <div className="vlog-cards">
-            {shown.map((v) => {
-              const p = projects.get(v.project_id);
-              const last = latestRound(v);
-              const line = voLogLine(v);
-              const next = nextSub.get(v.id);
-              return (
-                <button key={v.id} type="button" className="vo-card vlog-card" onClick={() => openVo(v)}>
-                  <div className="row wrap" style={{ gap: 6 }}>
-                    <b className="vlog-ref">{voRef(v)}</b>
-                    <Pill tone={VO_STATUS[v.status].tone}>{VO_STATUS[v.status].label}</Pill>
-                    <span className="spacer" />
-                    {files(v) > 0 && (
-                      <span className="vlog-files">
-                        <Paperclip size={13} /> {files(v)}
-                      </span>
-                    )}
-                  </div>
-                  <span className="faint tiny row" style={{ gap: 6 }}>
-                    <span className="vlog-dot" style={{ background: p?.color ?? "var(--text-3)" }} />
-                    {p?.name ?? "–"}
-                    {v.scope ? ` · ${v.scope}` : ""}
-                  </span>
-                  <div className="clamp-2" style={{ fontWeight: 550 }}>
-                    {v.title}
-                  </div>
-                  {line && <div className="faint small">{line}</div>}
-                  {next && (
-                    <div className="row wrap small" style={{ gap: 6 }}>
-                      <span className="bold">Next: {next.next.rev || next.next.title}</span>
-                      <DueChip s={next.next} />
-                    </div>
-                  )}
-                  <div className="vals">
-                    <span>
-                      Amount<b>{sar(v.submitted_value, { compact: true })}</b>
-                    </span>
-                    <span>
-                      ECJV assessed<b>{sar(last?.assessed_value ?? null, { compact: true })}</b>
-                    </span>
-                    <span>
-                      Expected<b>{v.expected_completion ? fmtDate(v.expected_completion) : "–"}</b>
-                    </span>
-                  </div>
-                  {v.qs_remarks && <div className={clsx("small clamp-2", "muted")}>{v.qs_remarks}</div>}
-                </button>
-              );
-            })}
-          </div>
-        </>
+        <Explanations vos={shown.filter((v) => hasExplanation(v) || isNorthcroft(v))} pkgName={pkgName} rowProps={rowProps} />
       )}
 
       {open && projects.get(open.project_id) && (
         <VoSheet open onClose={closeVo} project={projects.get(open.project_id)!} vo={open} suggestedNumber={open.vo_number} canDelete={canAssign} />
       )}
+      {canAssign && <VoImportSheet open={importing} onClose={() => setImporting(false)} projects={projects.list} existing={all} />}
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Summary */
+
+function TotalsCells({ t, zero }: { t: Totals; zero?: boolean }) {
+  return (
+    <>
+      <td className="r num">{t.items}</td>
+      <td className="r"><Money n={t.addition} /></td>
+      <td className="r"><Money n={t.omission} /></td>
+      <td className="r bold"><Money n={t.net} zero={zero} /></td>
+    </>
+  );
+}
+
+function SummaryView({
+  summary,
+  projects,
+  onOpen,
+  onStatus,
+  onPackage,
+  onMine,
+}: {
+  summary: ReturnType<typeof voSummary>;
+  projects: { get: (id: string) => Project | undefined };
+  onOpen: (v: Variation) => void;
+  onStatus: (b: VoBucket) => void;
+  onPackage: (id: string) => void;
+  onMine: () => void;
+}) {
+  const press = (fn: () => void) => ({
+    className: "clickable",
+    onClick: fn,
+    tabIndex: 0,
+    onKeyDown: (e: React.KeyboardEvent) => {
+      if (e.key === "Enter") fn();
+    },
+  });
+  return (
+    <div className="vl-summary">
+      <section className="glass vl-card">
+        <header>
+          <h2>Northcroft QS progress</h2>
+          <button type="button" className="link" onClick={onMine}>
+            See all {summary.qsTotals.items}
+          </button>
+        </header>
+        <div className="vl-scroll">
+          <table className="table vl-sum vl-qs">
+            <thead>
+              <tr>
+                <th>Ref.</th>
+                <th>Description</th>
+                <th>Package</th>
+                <th>Status</th>
+                <th>Key date</th>
+                <th className="r">Addition</th>
+                <th className="r">Omission</th>
+                <th className="r">Net amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {summary.qs.map((g) => (
+                <Fragment key={g.key}>
+                  <tr className="vl-group">
+                    <td colSpan={5}>
+                      {g.label} <em>{g.rows.length}</em>
+                    </td>
+                    <td className="r"><Money n={g.totals.addition} /></td>
+                    <td className="r"><Money n={g.totals.omission} /></td>
+                    <td className="r"><Money n={g.totals.net} zero /></td>
+                  </tr>
+                  {g.rows.length === 0 && (
+                    <tr>
+                      <td colSpan={8} className="faint">None</td>
+                    </tr>
+                  )}
+                  {g.rows.map((v) => (
+                    <tr key={v.id} {...press(() => onOpen(v))}>
+                      <td className="nowrap bold">{voRef(v)}</td>
+                      <td className="vl-desc">{v.scope_changes || v.title}</td>
+                      <td className="nowrap">{projects.get(v.project_id)?.name}</td>
+                      <td><VoStatusPill v={v} /></td>
+                      <td className="nowrap">{day(keyDate(v)) || <span className="faint">–</span>}</td>
+                      <td className="r"><Money n={(v.submitted_value ?? 0) > 0 ? v.submitted_value : null} /></td>
+                      <td className="r"><Money n={(v.submitted_value ?? 0) < 0 ? v.submitted_value : null} /></td>
+                      <td className="r bold"><Money n={v.submitted_value} /></td>
+                    </tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colSpan={5}>Total, Northcroft QS ({summary.qsTotals.items})</td>
+                <td className="r"><Money n={summary.qsTotals.addition} /></td>
+                <td className="r"><Money n={summary.qsTotals.omission} /></td>
+                <td className="r"><Money n={summary.qsTotals.net} zero /></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+
+      <div className="vl-three">
+        <section className="glass vl-card">
+          <header><h2>Packages</h2></header>
+          <div className="vl-scroll">
+            <table className="table vl-sum">
+              <thead>
+                <tr><th>Package</th><th className="r">Items</th><th className="r">Addition</th><th className="r">Omission</th><th className="r">Net amount</th></tr>
+              </thead>
+              <tbody>
+                {summary.packages.map((p) => (
+                  <tr key={p.project.id} {...press(() => onPackage(p.project.id))}>
+                    <td><span className="vlog-dot" style={{ background: p.project.color ?? "var(--text-3)" }} />{p.title}</td>
+                    <TotalsCells t={p.totals} />
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td>All packages</td><TotalsCells t={summary.all} zero /></tr></tfoot>
+            </table>
+          </div>
+        </section>
+        <section className="glass vl-card">
+          <header><h2>Status</h2></header>
+          <div className="vl-scroll">
+            <table className="table vl-sum">
+              <thead>
+                <tr><th>Status</th><th className="r">Items</th><th className="r">Addition</th><th className="r">Omission</th><th className="r">Net amount</th></tr>
+              </thead>
+              <tbody>
+                {summary.statuses.map((s) => (
+                  <tr key={s.bucket} {...press(() => onStatus(s.bucket))}>
+                    <td><Pill tone={VO_BUCKET[s.bucket].tone}>{VO_BUCKET[s.bucket].label}</Pill> <span className="vl-long">{VO_BUCKET[s.bucket].long.split(" – ")[1] ?? ""}</span></td>
+                    <TotalsCells t={s.totals} />
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td>All statuses</td><TotalsCells t={summary.all} zero /></tr></tfoot>
+            </table>
+          </div>
+        </section>
+        <section className="glass vl-card">
+          <header><h2>Prepared by</h2></header>
+          <div className="vl-scroll">
+            <table className="table vl-sum">
+              <thead>
+                <tr><th>Who</th><th className="r">Items</th><th className="r">Addition</th><th className="r">Omission</th><th className="r">Net amount</th></tr>
+              </thead>
+              <tbody>
+                {summary.preparedBy.map((p) => (
+                  <tr key={p.label}>
+                    <td>{p.label}</td>
+                    <TotalsCells t={p.totals} />
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot><tr><td>Total</td><TotalsCells t={summary.all} zero /></tr></tfoot>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Register */
+
+type RowProps = (v: Variation) => { className: string; onClick: () => void; tabIndex: number; onKeyDown: (e: React.KeyboardEvent) => void };
+
+function Register({ vos, packages, files, rowProps, onOpen }: { vos: Variation[]; packages: Project[]; files: (v: Variation) => number; rowProps: RowProps; onOpen: (v: Variation) => void }) {
+  const received = vos.some((v) => v.received_date);
+  const email = vos.some((v) => v.email_record);
+  const cols = 21 + (received ? 1 : 0) + (email ? 1 : 0);
+  return (
+    <>
+      <div className="solid vlog-table">
+        <div className="vlog-wrap">
+          <table className="table vlog">
+            <thead>
+              <tr className="vl-bands">
+                <th colSpan={2} className="b-details b-first">Instruction details</th>
+                <th colSpan={3} className="b-details" aria-hidden />
+                <th colSpan={received ? 3 : 2} className="b-time"><span>Time bar</span></th>
+                <th colSpan={5} className="b-salam"><span>Salam submissions</span></th>
+                <th colSpan={3} className="b-ecjv"><span>ECJV review</span></th>
+                <th colSpan={5} className="b-value"><span>Valuation and status</span></th>
+                {email && <th className="b-details">Email record</th>}
+                <th className="b-details" aria-label="Files" />
+              </tr>
+              <tr>
+                <th className="c-sr">Sr.</th>
+                <th className="c-ref">Reference No.</th>
+                <th>Subject / Description</th>
+                <th>Scope</th>
+                <th>Scope of work / changes</th>
+                <th>EI date</th>
+                {received && <th>Received</th>}
+                <th>Due date (35 days)</th>
+                <th>1st sub.</th>
+                <th>2nd sub.</th>
+                <th>3rd sub.</th>
+                <th>Latest revised</th>
+                <th className="r">Days late</th>
+                <th>ECJV R1</th>
+                <th>ECJV R2</th>
+                <th>ECJV response (summary)</th>
+                <th className="r">Amount</th>
+                <th>Expected completion</th>
+                <th>Status</th>
+                <th>Prepared by</th>
+                <th>QS remarks</th>
+                {email && <th>Email record</th>}
+                <th className="r">Files</th>
+              </tr>
+            </thead>
+            {packages.map((p) => {
+              const list = vos.filter((v) => v.project_id === p.id);
+              const t = totalsOf(list);
+              return (
+                <tbody key={p.id}>
+                  <tr className="vl-pkg">
+                    <td colSpan={cols}>
+                      <span className="vl-pkg-label">
+                        <span className="vlog-dot" style={{ background: p.color ?? "var(--text-3)" }} />
+                        {p.name} <em>{plural(list.length, "entry", "entries")}</em>
+                      </span>
+                    </td>
+                  </tr>
+                  {list.map((v) => {
+                    const r = voRounds(v);
+                    const late = daysLate(v);
+                    const flagged = voChecks(v).length > 0;
+                    return (
+                      <tr key={v.id} {...rowProps(v)}>
+                        <td className="c-sr num">{v.log_sr ?? ""}</td>
+                        <td className="c-ref"><b className="vlog-ref">{voRef(v)}</b></td>
+                        <td className="c-long"><div className="clamp-3" title={v.title}>{v.title}</div></td>
+                        <td className="c-mid"><div className="clamp-3" title={v.scope ?? ""}>{v.scope}</div></td>
+                        <td className="c-long"><div className="clamp-3" title={v.scope_changes ?? ""}>{v.scope_changes}</div></td>
+                        <td className="nowrap">{day(v.instruction_date)}</td>
+                        {received && <td className="nowrap">{day(v.received_date)}</td>}
+                        <td className="nowrap">{day(v.contract_due)}</td>
+                        <td className={clsx("nowrap", flagged && "vl-flag")}>{sentCell(r.first)}</td>
+                        <td className={clsx("nowrap", flagged && "vl-flag")}>{sentCell(r.second)}</td>
+                        <td className="nowrap">{sentCell(r.third)}</td>
+                        <td className="nowrap">{sentCell(r.latest)}</td>
+                        <td className={clsx("r num", late != null && late > 0 && "vl-late")}>{late ?? ""}</td>
+                        <td className={clsx("nowrap", flagged && "vl-flag")}>{replyCell(r.first)}</td>
+                        <td className="nowrap">{replyCell(r.second)}</td>
+                        <td className="c-long"><div className="clamp-3" title={v.ecjv_summary ?? ""}>{v.ecjv_summary}</div></td>
+                        <td className="r nowrap bold"><Money n={v.submitted_value} /></td>
+                        <td className="nowrap">{day(v.expected_completion)}</td>
+                        <td><VoStatusPill v={v} /></td>
+                        <td className="nowrap">{v.prepared_by}</td>
+                        <td className="c-long"><div className="clamp-3 vl-remark" title={v.qs_remarks ?? ""}>{v.qs_remarks}</div></td>
+                        {email && <td className="c-long"><div className="clamp-3" title={v.email_record ?? ""}>{v.email_record}</div></td>}
+                        <td className="r nowrap">
+                          {files(v) > 0 && (
+                            <span className="vlog-files" title={plural(files(v), "file or link", "files and links")}>
+                              <Paperclip size={13} /> {files(v)}
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                  <tr className="vl-total">
+                    <td className="c-sr" />
+                    <td className="c-ref">Total</td>
+                    <td colSpan={10 + (received ? 1 : 0)}>{p.name}</td>
+                    <td colSpan={3} />
+                    <td className="r nowrap"><Money n={t.net} zero /></td>
+                    <td colSpan={cols - 16 - (received ? 1 : 0)} />
+                  </tr>
+                </tbody>
+              );
+            })}
+          </table>
+        </div>
+      </div>
+
+      <div className="vlog-cards">
+        {packages.map((p) => (
+          <Fragment key={p.id}>
+            <h3 className="vl-pkg-h">
+              <span className="vlog-dot" style={{ background: p.color ?? "var(--text-3)" }} />
+              {p.name}
+            </h3>
+            {vos
+              .filter((v) => v.project_id === p.id)
+              .map((v) => {
+                const r = voRounds(v);
+                const late = daysLate(v);
+                const sent = [r.first, r.second, r.third, r.latest].filter((x): x is VoSubmission => !!x && !!(x.sent || x.sent_note));
+                return (
+                  <button key={v.id} type="button" className="vo-card vlog-card" onClick={() => onOpen(v)}>
+                    <div className="row wrap" style={{ gap: 6 }}>
+                      <b className="vlog-ref">{voRef(v)}</b>
+                      <VoStatusPill v={v} />
+                      <span className="spacer" />
+                      {files(v) > 0 && (
+                        <span className="vlog-files">
+                          <Paperclip size={13} /> {files(v)}
+                        </span>
+                      )}
+                    </div>
+                    <div className="clamp-2" style={{ fontWeight: 550 }}>{v.title}</div>
+                    {v.scope_changes && <div className="small muted clamp-2">{v.scope_changes}</div>}
+                    <div className="faint tiny vl-meta">
+                      {v.instruction_date && <span>EI {day(v.instruction_date)}</span>}
+                      {v.contract_due && <span>Due {day(v.contract_due)}</span>}
+                      {sent.length > 0 && <span>{plural(sent.length, "submission")}, last {sentCell(sent[sent.length - 1])}</span>}
+                      {late != null && <span className="vl-late">{late} days late</span>}
+                    </div>
+                    <div className="vals">
+                      <span>Amount<b><Money n={v.submitted_value} /></b></span>
+                      <span>Expected<b>{day(v.expected_completion) || "–"}</b></span>
+                      <span>Prepared by<b>{v.prepared_by || "–"}</b></span>
+                    </div>
+                    {v.qs_remarks && <div className="small clamp-2 vl-remark">{v.qs_remarks}</div>}
+                    {voChecks(v).length > 0 && <div className="small vl-flag">Check {voChecks(v).length === 1 ? "a date" : "dates"}: {voChecks(v)[0]}</div>}
+                  </button>
+                );
+              })}
+          </Fragment>
+        ))}
+      </div>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ ECJV replies */
+
+function Reply({ n, round }: { n: string; round: VoSubmission | null }) {
+  const [more, setMore] = useState(false);
+  if (!round || !(round.sent || round.sent_note || round.response || round.response_on || round.response_on_note)) return null;
+  const long = (round.response ?? "").length > 420;
+  return (
+    <div className="vl-reply">
+      <div className="vl-reply-head">
+        <b>{n} submission</b>
+        <span>{sentCell(round) || "no date"}</span>
+        <i aria-hidden>→</i>
+        <b>ECJV</b>
+        <span className={clsx(round.response_on_note && !round.response_on && "vl-flag")}>{replyCell(round) || "no reply date"}</span>
+      </div>
+      {round.response ? (
+        <>
+          <p className={clsx("vl-reply-text", long && !more && "cut")}>{round.response}</p>
+          {long && (
+            <button
+              type="button"
+              className="link small"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMore(!more);
+              }}
+            >
+              {more ? "Show less" : "Show the whole reply"}
+            </button>
+          )}
+        </>
+      ) : (
+        <p className="faint small">No reply text recorded.</p>
+      )}
+    </div>
+  );
+}
+
+function Replies({ vos, pkgName, onOpen }: { vos: Variation[]; pkgName: (v: Variation) => string; onOpen: (v: Variation) => void }) {
+  if (!vos.length) {
+    return (
+      <div className="glass">
+        <Empty icon={<FileDiff />} title="No ECJV replies here">Replies show once a submission has ECJV's response or response date.</Empty>
+      </div>
+    );
+  }
+  return (
+    <div className="vl-replies">
+      {vos.map((v) => {
+        const r = voRounds(v);
+        return (
+          <article key={v.id} className="glass vl-card vl-corr">
+            <header>
+              <div className="grow">
+                <div className="row wrap" style={{ gap: 8 }}>
+                  <span className="faint small">{pkgName(v)}{v.log_sr ? ` · Sr. ${v.log_sr}` : ""}</span>
+                  <b>{voRef(v)}</b>
+                  <VoStatusPill v={v} />
+                </div>
+                <h3>{v.title}</h3>
+                {v.ecjv_summary && <p className="vl-sumline">{v.ecjv_summary}</p>}
+              </div>
+              <button type="button" className="btn small" onClick={() => onOpen(v)} aria-label={`View ${voRef(v)}`}>
+                View
+              </button>
+            </header>
+            <div className="vl-reply-grid">
+              <Reply n="1st" round={r.first} />
+              <Reply n="2nd" round={r.second} />
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Explanations */
+
+function Explanations({ vos, pkgName, rowProps }: { vos: Variation[]; pkgName: (v: Variation) => string; rowProps: RowProps }) {
+  if (!vos.length) {
+    return (
+      <div className="glass">
+        <Empty icon={<FileDiff />} title="No explanations here">Open a VO and fill in "What the variation covers" to add one.</Empty>
+      </div>
+    );
+  }
+  return (
+    <section className="glass vl-card">
+      <header>
+        <h2>What each variation covers</h2>
+        <span className="faint small">{plural(vos.length, "variation")}</span>
+      </header>
+      <div className="vl-scroll">
+        <table className="table vl-sum vl-explain">
+          <thead>
+            <tr>
+              <th className="r">Sr.</th>
+              <th>Package</th>
+              <th>Reference No.</th>
+              <th>Description of the variation</th>
+              <th>Type of change</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {vos.map((v, i) => (
+              <tr key={v.id} {...rowProps(v)}>
+                <td className="r num">{i + 1}</td>
+                <td className="nowrap">{pkgName(v)}</td>
+                <td className="nowrap bold">{voRef(v)}</td>
+                <td className="vl-desc">{v.explanation || v.scope_changes || <span className="faint">Not written yet</span>}</td>
+                <td className="nowrap">{v.change_type || <span className="faint">–</span>}</td>
+                <td><VoStatusPill v={v} /></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }

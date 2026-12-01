@@ -393,6 +393,18 @@ export interface Variation {
   expected_completion?: string | null;
   qs_remarks?: string | null;
   submissions?: VoSubmission[];
+  /* From the EI & VO tracker (0061): its Sr. and row order, the scope of work or changes, when the
+     instruction was received, who prepares it ("Northcroft QS", "Salam", "Reference"), ECJV's
+     response in a line, the email it came with, the type of change and what the variation covers. */
+  log_sr?: string | null;
+  log_order?: number | null;
+  scope_changes?: string | null;
+  received_date?: string | null;
+  prepared_by?: string | null;
+  ecjv_summary?: string | null;
+  email_record?: string | null;
+  change_type?: string | null;
+  explanation?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;
@@ -414,6 +426,8 @@ export interface VoSubmission {
   /** ECJV's comments on this revision. */
   response: string | null;
   response_on: string | null;
+  /** The response date as the tracker has it, when it isn't a real date ("01/029/2026"). */
+  response_on_note?: string | null;
 }
 
 export interface BoqPackage {

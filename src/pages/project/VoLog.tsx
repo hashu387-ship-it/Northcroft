@@ -1,7 +1,8 @@
-// The VO log details of a variation: the log's reference and status, scope, key dates, each
-// revision submitted to the main contractor with our amount, ECJV's assessment and comments, and
-// the files and links on both sides, then the supporting documents and the QS remarks. Edited in
-// the VO form and shown in the register, so the team keeps the log here instead of in a spreadsheet.
+// The VO log details of a variation, laid out like the EI & VO tracker: instruction details (Sr.,
+// reference, status, who prepares it, scope and the scope of work or changes), the time bar (EI
+// date, received, the 35-day date), each revision submitted with ECJV's reply and the files on both
+// sides, ECJV's response in a line, the email record, what the variation covers, the supporting
+// documents and the QS remarks. Edited in the VO form and shown in the VO log.
 import { useRef } from "react";
 import { Paperclip, Plus, X } from "lucide-react";
 import { Attachments } from "@/components/Attachments";
@@ -12,6 +13,7 @@ import { parseMoney, sar } from "@/lib/format";
 import { addDays, fmtDate } from "@/lib/time";
 import type { Variation, VoSubmission } from "@/lib/types";
 import { CheckWording } from "@/components/CheckWording";
+import { VO_CHANGE_TYPES, VO_LOG_STATUSES, VO_PREPARED_BY, voChecks } from "@/lib/volog";
 
 interface RoundForm {
   key: string;
@@ -22,15 +24,25 @@ interface RoundForm {
   assessed_value: string;
   response: string;
   response_on: string;
+  /** The response date as the tracker has it when it isn't a real date; cleared once a date is set. */
+  response_on_note: string;
 }
 
 export interface VoLogForm {
+  log_sr: string;
   log_ref: string;
   log_status: string;
+  prepared_by: string;
   scope: string;
+  scope_changes: string;
   instruction_date: string;
+  received_date: string;
   contract_due: string;
   expected_completion: string;
+  ecjv_summary: string;
+  email_record: string;
+  change_type: string;
+  explanation: string;
   qs_remarks: string;
   submissions: RoundForm[];
 }
@@ -43,12 +55,20 @@ export const CONTRACT_DAYS = 35;
 
 export function voLogForm(vo: Variation | null): VoLogForm {
   return {
+    log_sr: vo?.log_sr ?? "",
     log_ref: vo?.log_ref ?? "",
     log_status: vo?.log_status ?? "",
+    prepared_by: vo?.prepared_by ?? "",
     scope: vo?.scope ?? "",
+    scope_changes: vo?.scope_changes ?? "",
     instruction_date: vo?.instruction_date ?? "",
+    received_date: vo?.received_date ?? "",
     contract_due: vo?.contract_due ?? "",
     expected_completion: vo?.expected_completion ?? "",
+    ecjv_summary: vo?.ecjv_summary ?? "",
+    email_record: vo?.email_record ?? "",
+    change_type: vo?.change_type ?? "",
+    explanation: vo?.explanation ?? "",
     qs_remarks: vo?.qs_remarks ?? "",
     submissions: (vo?.submissions ?? []).map((x) => ({
       key: x.key || newKey(),
@@ -59,6 +79,7 @@ export function voLogForm(vo: Variation | null): VoLogForm {
       assessed_value: money(x.assessed_value),
       response: x.response ?? "",
       response_on: x.response_on ?? "",
+      response_on_note: x.response_on_note ?? "",
     })),
   };
 }
@@ -101,16 +122,26 @@ export function voLogRow(f: VoLogForm) {
       assessed_value: parseMoney(x.assessed_value),
       response: t(x.response),
       response_on: x.response_on || null,
+      // A real date replaces what the tracker had written.
+      ...(x.response_on ? {} : t(x.response_on_note) ? { response_on_note: t(x.response_on_note) } : {}),
     }))
     // A revision added and left empty (only its suggested "Rev 2" name) isn't kept.
-    .filter((x) => (x.rev && !/^Rev \d+$/i.test(x.rev)) || x.sent || x.sent_note || x.response || x.response_on || x.submitted_value != null || x.assessed_value != null);
+    .filter((x) => (x.rev && !/^Rev \d+$/i.test(x.rev)) || x.sent || x.sent_note || x.response || x.response_on || x.response_on_note || x.submitted_value != null || x.assessed_value != null);
   return {
+    log_sr: t(f.log_sr),
     log_ref: t(f.log_ref),
     log_status: t(f.log_status),
+    prepared_by: t(f.prepared_by),
     scope: t(f.scope),
+    scope_changes: t(f.scope_changes),
     instruction_date: f.instruction_date || null,
+    received_date: f.received_date || null,
     contract_due: f.contract_due || null,
     expected_completion: f.expected_completion || null,
+    ecjv_summary: t(f.ecjv_summary),
+    email_record: t(f.email_record),
+    change_type: t(f.change_type),
+    explanation: t(f.explanation),
     qs_remarks: t(f.qs_remarks),
     submissions,
   };
@@ -142,6 +173,8 @@ export function VoLogFields({
   const set = <K extends keyof VoLogForm>(k: K, v: VoLogForm[K]) => onChange({ ...value, [k]: v });
   const setRound = (i: number, patch: Partial<VoLogForm["submissions"][number]>) =>
     set("submissions", value.submissions.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  // Dates that can't be right, worked out from what's in the form now.
+  const checks = voChecks({ ...voLogRow(value) });
 
   function setInstruction(d: string) {
     // The contractual submission date follows the instruction (35 days) unless someone has set their own.
@@ -153,32 +186,57 @@ export function VoLogFields({
   return (
     <div className="vo-log full">
       <div className="vo-log-head">
-        <h3>VO log</h3>
-        <span className="faint small">Kept up to date here, so the team always has the latest</span>
+        <h3>EI &amp; VO tracker</h3>
+        <span className="faint small">The same fields as the tracker, kept up to date here</span>
       </div>
+      {checks.length > 0 && (
+        <div className="vo-checks" role="note">
+          <b>Check {checks.length === 1 ? "this date" : "these dates"}</b>
+          {checks.map((c) => (
+            <span key={c}>{c}.</span>
+          ))}
+        </div>
+      )}
       <div className="form-grid">
-        <Field label="Reference in the log">
-          <input className="input" value={value.log_ref} onChange={(e) => set("log_ref", e.target.value)} placeholder="As written in the log" />
+        <Field label="Sr. in the tracker">
+          <input className="input" value={value.log_sr} onChange={(e) => set("log_sr", e.target.value)} placeholder="1, 1A, 2" maxLength={12} />
         </Field>
-        <Field label="Status in the log">
-          <input className="input" value={value.log_status} onChange={(e) => set("log_status", e.target.value)} list="vo-log-statuses" placeholder="Open, Closed or as the log says" />
+        <Field label="Reference No.">
+          <input className="input" value={value.log_ref} onChange={(e) => set("log_ref", e.target.value)} placeholder="EI # 264, VO-09" />
+        </Field>
+        <Field label="Status" hint="As the tracker words it">
+          <input className="input" value={value.log_status} onChange={(e) => set("log_status", e.target.value)} list="vo-log-statuses" placeholder="Open, In Progress, Completed, Closed" />
           <datalist id="vo-log-statuses">
-            <option value="Open" />
-            <option value="Closed" />
-            <option value="Rejected & Closed" />
-            <option value="Required to send a letter" />
+            {VO_LOG_STATUSES.map((s) => (
+              <option key={s} value={s} />
+            ))}
           </datalist>
         </Field>
-        <Field label="Scope" className="full">
-          <input className="input" value={value.scope} onChange={(e) => set("scope", e.target.value)} placeholder="What the change covers" />
+        <Field label="Prepared by">
+          <select className="select" value={value.prepared_by} onChange={(e) => set("prepared_by", e.target.value)}>
+            <option value="">Not set</option>
+            {VO_PREPARED_BY.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+            {value.prepared_by && !VO_PREPARED_BY.includes(value.prepared_by) && <option>{value.prepared_by}</option>}
+          </select>
         </Field>
-        <Field label="Instruction date">
+        <Field label="Scope" className="full">
+          <input className="input" value={value.scope} onChange={(e) => set("scope", e.target.value)} placeholder="ID Finishes, Doors, Waterproofing Works" />
+        </Field>
+        <Field label="Scope of work / changes" className="full">
+          <textarea className="textarea" rows={rowsFor(value.scope_changes, 1)} value={value.scope_changes} onChange={(e) => set("scope_changes", e.target.value)} placeholder="What changes, in a line" />
+        </Field>
+        <Field label="EI date">
           <input className="input" type="date" value={value.instruction_date} onChange={(e) => setInstruction(e.target.value)} />
         </Field>
-        <Field label={`Contractual submission (${CONTRACT_DAYS} days)`} hint={value.instruction_date ? `${CONTRACT_DAYS} days after the instruction unless you change it` : undefined}>
+        <Field label="Received date">
+          <input className="input" type="date" value={value.received_date} onChange={(e) => set("received_date", e.target.value)} />
+        </Field>
+        <Field label={`Due date (${CONTRACT_DAYS} days)`} hint={value.instruction_date ? `${CONTRACT_DAYS} days after the EI date unless you change it` : undefined}>
           <input className="input" type="date" value={value.contract_due} onChange={(e) => set("contract_due", e.target.value)} />
         </Field>
-        <Field label="Expected date of completion">
+        <Field label="Expected completion">
           <input className="input" type="date" value={value.expected_completion} onChange={(e) => set("expected_completion", e.target.value)} />
         </Field>
       </div>
@@ -192,7 +250,7 @@ export function VoLogFields({
             onClick={() =>
               set("submissions", [
                 ...value.submissions,
-                { key: newKey(), rev: `Rev ${value.submissions.length}`, sent: "", sent_note: "", submitted_value: "", assessed_value: "", response: "", response_on: "" },
+                { key: newKey(), rev: `Rev ${value.submissions.length}`, sent: "", sent_note: "", submitted_value: "", assessed_value: "", response: "", response_on: "", response_on_note: "" },
               ])
             }
             disabled={value.submissions.length >= 20}
@@ -234,7 +292,7 @@ export function VoLogFields({
                   <textarea className="textarea" rows={rowsFor(x.response)} value={x.response} onChange={(e) => setRound(i, { response: e.target.value })} placeholder="What ECJV replied and their assessment comments" />
                 </Field>
                 <CheckWording value={x.response} onUse={(v) => setRound(i, { response: v })} kind="vo" className="full" />
-                <Field label="Response date">
+                <Field label="Response date" hint={x.response_on_note && !x.response_on ? `The tracker has "${x.response_on_note}". Pick the right date to replace it.` : undefined}>
                   <input className="input" type="date" value={x.response_on} onChange={(e) => setRound(i, { response_on: e.target.value })} />
                 </Field>
               </div>
@@ -269,6 +327,27 @@ export function VoLogFields({
             Add the VO first, then add its supporting files and links.
           </p>
         )}
+      </div>
+
+      <div className="form-grid">
+        <Field label="ECJV response (summary)" className="full">
+          <input className="input" value={value.ecjv_summary} onChange={(e) => set("ecjv_summary", e.target.value)} placeholder="ECJV's answer in a line; the full reply goes on the revision" />
+        </Field>
+        <Field label="Type of change">
+          <select className="select" value={value.change_type} onChange={(e) => set("change_type", e.target.value)}>
+            <option value="">Not set</option>
+            {VO_CHANGE_TYPES.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+            {value.change_type && !VO_CHANGE_TYPES.includes(value.change_type) && <option>{value.change_type}</option>}
+          </select>
+        </Field>
+        <Field label="Email record">
+          <input className="input" value={value.email_record} onChange={(e) => set("email_record", e.target.value)} placeholder="Who sent it, when and the subject" />
+        </Field>
+        <Field label="What the variation covers" className="full" hint="Shown on the Explanations page of the VO log">
+          <textarea className="textarea" rows={rowsFor(value.explanation)} value={value.explanation} onChange={(e) => set("explanation", e.target.value)} placeholder="The change in plain words: what was added, omitted or redesigned, and against which drawings" />
+        </Field>
       </div>
 
       <Field label="QS remarks" className="full">

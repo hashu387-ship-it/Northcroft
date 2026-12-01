@@ -12,10 +12,12 @@ import { errorMessage, supabase } from "@/lib/supabase";
 import { dateOf, dueState, fmtDate, fmtDue, todayISO } from "@/lib/time";
 import type { Priority, Project, Submission, Variation, VoStatus } from "@/lib/types";
 import { SubmissionRow, SubmissionSheet } from "@/components/Submission";
-import { Avatar, AvatarStack, Empty, Field, Loading, PeopleSelect, Pill, PriorityFlag, PriorityPicker, Segmented, Sheet, useConfirm, useToast, PersonName } from "@/components/ui";
+import { Avatar, AvatarStack, Empty, Field, Loading, PeopleSelect, PriorityFlag, PriorityPicker, Segmented, Sheet, useConfirm, useToast, PersonName } from "@/components/ui";
 import { VO_APPROVED, VO_PENDING, dueInline, nextVoNumber, useVariations, voTotals } from "./api";
 import { ownersOf } from "@/lib/people";
 import { VoLogFields, mergeRounds, voLogForm, voLogLine, voLogRow, type VoLogForm } from "./VoLog";
+import { VoStatusPill } from "@/components/VoStatus";
+import { sortVos, stageForStatus } from "@/lib/volog";
 
 type Filter = "all" | "pending" | "approved" | "closed_out";
 const INITIATORS = ["Client", "Engineer", "Contractor", "Consultant", "Other"];
@@ -84,8 +86,9 @@ export function Variations({ project }: { project: Project }) {
 
   const shown = useMemo(() => {
     const list = filter === "all" ? vos : vos.filter((v) => VO_STATUS[v.status].group === filter);
-    return [...list].sort((a, b) => a.vo_number.localeCompare(b.vo_number, undefined, { numeric: true }));
-  }, [vos, filter]);
+    // In the tracker's row order.
+    return sortVos(list, { get: () => project });
+  }, [vos, filter, project]);
   const totals = voTotals(vos);
   const submittedPending = vos.filter((v) => VO_PENDING.includes(v.status)).reduce((s, v) => s + (v.submitted_value ?? 0), 0);
   const assessedPending = vos.filter((v) => VO_PENDING.includes(v.status)).reduce((s, v) => s + (v.assessed_value ?? 0), 0);
@@ -166,7 +169,7 @@ export function Variations({ project }: { project: Project }) {
                           )}
                         </td>
                         <td>
-                          <Pill tone={VO_STATUS[v.status].tone}>{VO_STATUS[v.status].label}</Pill>
+                          <VoStatusPill v={v} />
                         </td>
                         <td>
                           <PriorityFlag priority={v.priority ?? "normal"} />
@@ -213,7 +216,7 @@ export function Variations({ project }: { project: Project }) {
                 <button key={v.id} className="vo-card" onClick={() => setEditing(v)}>
                   <div className="row">
                     <b>{v.vo_number}</b>
-                    <Pill tone={VO_STATUS[v.status].tone}>{VO_STATUS[v.status].label}</Pill>
+                    <VoStatusPill v={v} />
                     <PriorityFlag priority={v.priority ?? "normal"} />
                     <span className="spacer" />
                     {ownersOf(v).length > 1 ? (
@@ -291,6 +294,8 @@ export function VoSheet({
   });
   const [log, setLog] = useState<VoLogForm>(() => voLogForm(null));
   const [saving, setSaving] = useState(false);
+  // The stage follows the tracker's status unless it's set by hand in this form.
+  const stageTouched = useRef(false);
   // The revisions as they were when the form was filled, to tell which ones were edited here.
   const loadedRounds = useRef<VoLogForm["submissions"]>([]);
 
@@ -298,6 +303,7 @@ export function VoSheet({
     if (!open) return;
     const l = voLogForm(vo);
     loadedRounds.current = l.submissions;
+    stageTouched.current = false;
     setLog(l);
     setF({
       vo_number: vo?.vo_number ?? suggestedNumber,
@@ -333,26 +339,29 @@ export function VoSheet({
 
   async function save() {
     if (!f.vo_number.trim() || !f.title.trim()) {
-      toast("Add a VO number and a short description", "error");
+      toast("Add a VO number and a subject", "error");
       return;
     }
     setSaving(true);
+    const logRow = voLogRow(log);
+    const statusChanged = (logRow.log_status ?? null) !== (vo?.log_status ?? null);
+    const status = !stageTouched.current && statusChanged ? stageForStatus(logRow.log_status) ?? f.status : f.status;
     const row = {
       vo_number: f.vo_number.trim(),
       title: f.title.trim(),
       description: f.description.trim() || null,
-      status: f.status,
+      status,
       priority: f.priority,
       initiated_by: f.initiated_by || null,
       submitted_value: parseMoney(f.submitted_value),
       assessed_value: parseMoney(f.assessed_value),
       approved_value: parseMoney(f.approved_value),
       submitted_date: f.submitted_date || null,
-      approved_date: f.approved_date || (VO_APPROVED.includes(f.status) ? todayISO() : null),
+      approved_date: f.approved_date || (VO_APPROVED.includes(status) ? todayISO() : null),
       response_due: f.response_due || null,
       owners: f.owners,
       notes: f.notes.trim() || null,
-      ...voLogRow(log),
+      ...logRow,
     };
     try {
       const { error } = vo
@@ -406,11 +415,36 @@ export function VoSheet({
       }
     >
       <div className="form-grid">
-        <Field label="VO number">
+        <Field label="VO number" hint="The short number the app uses for it">
           <input className="input" value={f.vo_number} onChange={(e) => set("vo_number", e.target.value)} />
         </Field>
-        <Field label="Status">
-          <select className="select" value={f.status} onChange={(e) => set("status", e.target.value as VoStatus)}>
+        <Field label="Amount (SAR)" hint="As in the tracker. Use a minus for an omission.">
+          <input className="input" inputMode="decimal" value={f.submitted_value} onChange={(e) => set("submitted_value", e.target.value)} placeholder="0" />
+        </Field>
+        <Field label="Subject / Description" className="full">
+          <input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} />
+        </Field>
+        <VoLogFields value={log} onChange={setLog} vo={vo} />
+
+        <div className="vo-log-head full vo-app-head">
+          <h3>In the app</h3>
+          <span className="faint small">Who follows it, reminders and the project's totals</span>
+        </div>
+        <Field label="Owners on our team" className="full" group hint="Everyone here gets this VO's updates and reminders">
+          <PeopleSelect value={f.owners} onChange={(v) => set("owners", v)} people={people.active} empty="Nobody yet" />
+        </Field>
+        <Field label="Next action due" hint="Reminders go to the owners">
+          <input className="input" type="date" value={f.response_due} onChange={(e) => set("response_due", e.target.value)} />
+        </Field>
+        <Field label="Stage in the app" hint="For project totals. It follows the tracker's status unless you set it here.">
+          <select
+            className="select"
+            value={f.status}
+            onChange={(e) => {
+              stageTouched.current = true;
+              set("status", e.target.value as VoStatus);
+            }}
+          >
             {VO_STATUS_ORDER.map((s) => (
               <option key={s} value={s}>
                 {VO_STATUS[s].label}
@@ -418,8 +452,8 @@ export function VoSheet({
             ))}
           </select>
         </Field>
-        <Field label="Short description" className="full">
-          <input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} />
+        <Field label="Priority" className="full" group>
+          <PriorityPicker value={f.priority} onChange={(p) => set("priority", p)} />
         </Field>
         <Field label="Raised by">
           <select className="select" value={f.initiated_by} onChange={(e) => set("initiated_by", e.target.value)}>
@@ -428,14 +462,8 @@ export function VoSheet({
             ))}
           </select>
         </Field>
-        <Field label="Priority" className="full" group>
-          <PriorityPicker value={f.priority} onChange={(p) => set("priority", p)} />
-        </Field>
-        <Field label="Owners on our team" className="full" group hint="Everyone here gets this VO's updates and reminders">
-          <PeopleSelect value={f.owners} onChange={(v) => set("owners", v)} people={people.active} empty="Nobody yet" />
-        </Field>
-        <Field label="Submitted value (SAR)" hint="Contractor's quotation">
-          <input className="input" inputMode="decimal" value={f.submitted_value} onChange={(e) => set("submitted_value", e.target.value)} placeholder="0" />
+        <Field label="Date submitted">
+          <input className="input" type="date" value={f.submitted_date} onChange={(e) => set("submitted_date", e.target.value)} />
         </Field>
         <Field label="Assessed value (SAR)" hint="Our evaluation">
           <input className="input" inputMode="decimal" value={f.assessed_value} onChange={(e) => set("assessed_value", e.target.value)} placeholder="0" />
@@ -443,16 +471,9 @@ export function VoSheet({
         <Field label="Approved value (SAR)" hint="Use a minus for omissions">
           <input className="input" inputMode="decimal" value={f.approved_value} onChange={(e) => set("approved_value", e.target.value)} placeholder="0" />
         </Field>
-        <Field label="Next action due" hint="Quotation, evaluation or determination deadline. Reminders go to the owners.">
-          <input className="input" type="date" value={f.response_due} onChange={(e) => set("response_due", e.target.value)} />
-        </Field>
-        <Field label="Date submitted">
-          <input className="input" type="date" value={f.submitted_date} onChange={(e) => set("submitted_date", e.target.value)} />
-        </Field>
         <Field label="Date approved">
           <input className="input" type="date" value={f.approved_date} onChange={(e) => set("approved_date", e.target.value)} />
         </Field>
-        <VoLogFields value={log} onChange={setLog} vo={vo} />
         {vo && <VoSubmissions vo={vo} project={project} />}
         <Field label="Details" className="full">
           <textarea className="textarea" value={f.description} onChange={(e) => set("description", e.target.value)} placeholder="Scope of the change, instruction reference, drawings" />
