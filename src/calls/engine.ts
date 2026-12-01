@@ -372,7 +372,8 @@ class CallEngine {
       const l = this.links.get(p.user_id);
       return {
         id: p.user_id,
-        state: p.state,
+        // Connected to them means they've answered, even if the news from the database is a moment behind.
+        state: l && l.everConnected && p.state === "ringing" ? "joined" : p.state,
         link: l ? l.state : "waiting",
         stream: l?.stream ?? null,
         audio: l ? l.flags.audio : true,
@@ -1157,7 +1158,7 @@ class CallEngine {
           this.armConnect();
         }
         if (!this.ice) await this.iceServers();
-        if (!this.state.people.some((p) => p.user_id === from)) void this.refresh();
+        if (this.state.people.find((p) => p.user_id === from)?.state !== "joined") void this.refresh();
         const l = this.makeLink(from, sig.sid, true);
         await this.negotiate(l);
         this.sendState(from);
@@ -1169,6 +1170,7 @@ class CallEngine {
         }
         if (!l) {
           if (!this.ice) await this.iceServers();
+          if (this.state.people.find((p) => p.user_id === from)?.state !== "joined") void this.refresh();
           l = this.makeLink(from, sig.sid, false);
         }
         await this.describe(l, "offer", sig.sdp);
