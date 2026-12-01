@@ -307,7 +307,7 @@ function FollowUps({ items, pkgName, onOpen, canRemind, filtered }: { items: Fol
   async function remind(f: FollowUp) {
     setBusy(f.v.id + f.kind);
     try {
-      const { data, error } = await supabase.rpc("nudge_variation", { p_id: f.v.id, p_note: `${FOLLOW_UP[f.kind].label}: ${f.text}.` });
+      const { data, error } = await supabase.rpc("nudge_variation", { p_id: f.v.id, p_note: `${FOLLOW_UP[f.kind].label}: ${f.text}${f.also ? `, ${f.also}` : ""}.` });
       if (error) throw error;
       const names = (f.v.owners ?? []).map((id) => people.get(id)?.short_name).filter(Boolean) as string[];
       toast(Number(data) > 0 ? `Reminder sent to ${nameList(names)}` : "No one else to remind: you are the only owner", Number(data) > 0 ? "success" : "info");
@@ -357,6 +357,7 @@ function FollowUps({ items, pkgName, onOpen, canRemind, filtered }: { items: Fol
                       <span className={clsx("vl-fu-why", kind === "overdue" && "late")}>
                         {f.text}
                         {f.since && kind !== "waiting" ? ` (${day(f.since)})` : ""}
+                        {f.also ? `, ${f.also}` : ""}
                       </span>
                     </span>
                   </button>

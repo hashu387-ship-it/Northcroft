@@ -186,6 +186,8 @@ export interface FollowUp {
   /** The date the count is from. */
   since: string | null;
   text: string;
+  /** A second reason that also applies, in a few words. */
+  also?: string;
 }
 
 const daysWord = (n: number) => `${n} ${n === 1 ? "day" : "days"}`;
@@ -201,8 +203,7 @@ export function voFollowUps(vos: Variation[], today = todayISO()): FollowUp[] {
     const pastDue = v.contract_due && v.contract_due < today ? daysBetween(v.contract_due, today) : null;
     const pastExpected = live && v.expected_completion && v.expected_completion < today ? daysBetween(v.expected_completion, today) : null;
     if (live && !sent && pastDue != null) {
-      const also = pastExpected != null ? `, expected ${daysWord(pastExpected)} ago` : "";
-      out.push({ v, kind: "overdue", days: pastDue, since: v.contract_due ?? null, text: `${daysWord(pastDue)} past the 35-day date${also}` });
+      out.push({ v, kind: "overdue", days: pastDue, since: v.contract_due ?? null, text: `${daysWord(pastDue)} past the 35-day date`, also: pastExpected != null ? `expected ${daysWord(pastExpected)} ago` : undefined });
     } else if (b === "completed" && !sent) {
       out.push({ v, kind: "ready", days: pastDue, since: v.contract_due ?? null, text: pastDue != null ? `${daysWord(pastDue)} past the 35-day date` : "Not submitted yet" });
     } else if (pastExpected != null) {
