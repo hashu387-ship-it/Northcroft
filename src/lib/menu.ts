@@ -16,6 +16,7 @@ export const MENU_COLOR = {
   attendance: "#00C7BE",
   team: "#5AC8FA",
   workload: "#FFCC00",
+  week: "#5856D6",
   time: "#32ADE6",
   settings: "#8E8E93",
   scan: "#007AFF",

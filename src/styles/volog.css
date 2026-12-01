@@ -238,3 +238,34 @@
   .vl-three .table.vl-sum td { padding: 9px 8px; }
   .vl-three .vl-long { display: none; }
 }
+
+/* ---- Needs action: what is past a date, ready to send, or waiting on a reply */
+.vl-action { display: flex; flex-direction: column; gap: 14px; }
+.vl-fu > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-start; gap: 4px 14px; }
+.vl-fu > header h2 { display: flex; align-items: center; gap: 8px; }
+.vl-fu > header h2 em { font-style: normal; font-weight: 500; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.vl-fu-hint { font-size: var(--t-foot); color: var(--text-2); }
+.vl-fu-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); flex: none; }
+.vl-fu-dot.tone-red { background: var(--red-fill); }
+.vl-fu-dot.tone-green { background: var(--green-fill); }
+.vl-fu-dot.tone-orange { background: var(--orange-fill); }
+.vl-fu-dot.tone-purple { background: var(--purple-fill); }
+.vl-fu-row { display: flex; align-items: center; gap: 12px; padding: 0 16px 0 0; border-top: 0.5px solid var(--calm-edge, var(--separator)); }
+.vl-fu-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 11px 0 11px 16px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vl-fu-main:hover .vl-fu-title { text-decoration: underline; text-decoration-color: var(--text-4); text-underline-offset: 3px; }
+.vl-fu-main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 8px; }
+.vl-fu-top { display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+.vl-fu-top b { font-weight: 650; white-space: nowrap; }
+.vl-fu-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vl-fu-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12.5px; color: var(--text-2); }
+.vl-fu-why { font-weight: 550; color: var(--text); }
+.vl-fu-why.late { color: var(--red); }
+.vl-fu-side { display: flex; align-items: center; gap: 10px; flex: none; }
+.vl-fu-none { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+@media (max-width: 699px) {
+  .vl-fu-row { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+  .vl-fu-main { padding: 11px 16px 6px; }
+  .vl-fu-top { flex-direction: column; gap: 2px; }
+  .vl-fu-title { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .vl-fu-side { padding: 0 16px 11px; justify-content: space-between; }
+}

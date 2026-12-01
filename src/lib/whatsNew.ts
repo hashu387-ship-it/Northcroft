@@ -4,6 +4,10 @@
 import type { LucideIcon } from "lucide-react";
 import { isNativeApp } from "@/native/platform";
 import {
+  Bookmark,
+  CalendarRange,
+  ClipboardList,
+  FileSpreadsheet,
   AlarmClock,
   Hand,
   Search,
@@ -54,6 +58,63 @@ export interface Release {
 
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
+  {
+    id: "2026-12-02",
+    date: "2026-12-02",
+    items: [
+      {
+        id: "vo-log-tracker",
+        icon: FileSpreadsheet,
+        color: "#30B0C7",
+        title: () => "The VO log now reads like the tracker",
+        body: (c) =>
+          `Summary first, then the register in the tracker's own columns, ECJV replies and what each variation covers. Download Excel gives the same workbook.${c.canAssign ? " Update from Excel loads a newer tracker and shows what will change first." : ""}`,
+        to: "/vo-log",
+        cta: "Open the VO log",
+      },
+      {
+        id: "vo-needs-action",
+        icon: ClipboardList,
+        color: "#FF3B30",
+        title: () => "VO log: what needs action",
+        body: (c) =>
+          `A list of entries past their 35-day date, ready to submit, past their expected date or waiting on ECJV.${c.canAssign ? " Remind sends a note to the entry's owners." : ""}`,
+        to: "/vo-log?view=action",
+        cta: "See the list",
+      },
+      {
+        id: "quick-actions",
+        icon: Search,
+        color: "#007AFF",
+        title: () => "Search can do things too",
+        body: () => "Open Search and pick New task, Check in or out, Request leave or Add event, or type the name of any screen to go there. On a computer, Ctrl K opens it.",
+      },
+      {
+        id: "saved-views",
+        icon: Bookmark,
+        color: "#34C759",
+        title: () => "Your filters are remembered",
+        body: () => "Tasks, the VO log and Submissions open the way you left them. Set a filter and tap Save view to keep it under a name on this device.",
+      },
+      {
+        id: "week-summary",
+        icon: CalendarRange,
+        color: "#5856D6",
+        title: () => "The week on one page",
+        body: () => "Weekly summary adds up the team's week: tasks finished and late, hours, attendance and the VO log's changes. It prints as a document and downloads as Excel.",
+        to: "/week",
+        cta: "Open Weekly summary",
+        for: (c) => c.canAssign,
+      },
+      {
+        id: "easier-to-read",
+        icon: Palette,
+        color: "#8E8E93",
+        title: () => "Easier to read and to tap",
+        body: () => "Dates, hints and labels are darker, small buttons answer to a larger area under your thumb, and Projects shows more on a screen.",
+      },
+    ],
+  },
   {
     id: "2026-11-26",
     date: "2026-11-26",

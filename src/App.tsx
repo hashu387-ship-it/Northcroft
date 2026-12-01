@@ -28,6 +28,7 @@ const UpdateReport = lazy(() => import("@/pages/UpdateReport"));
 const VoLogPage = lazy(() => import("@/pages/VoLogPage"));
 const Submissions = lazy(() => import("@/pages/Submissions"));
 const TimeReport = lazy(() => import("@/pages/TimeReport"));
+const WeekSummary = lazy(() => import("@/pages/WeekSummary"));
 const WeeklyCheck = lazy(() => import("@/pages/WeeklyCheck"));
 const Calls = lazy(() => import("@/pages/Calls"));
 const Person = lazy(() => import("@/pages/Person"));
@@ -79,6 +80,7 @@ export default function App() {
           <Route path="vo-log" element={<VoLogPage />} />
           <Route path="submissions" element={<Submissions />} />
           <Route path="time" element={<TimeReport />} />
+          <Route path="week" element={<WeekSummary />} />
           <Route path="calls" element={<Calls />} />
           <Route path="design" element={<DesignPreview />} />
           <Route path="call/:id" element={<Calls />} />

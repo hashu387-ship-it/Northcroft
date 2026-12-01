@@ -281,3 +281,11 @@
 @media (prefers-reduced-motion: reduce) {
   .search-backdrop, .search-panel { animation: none; }
 }
+
+/* ---- quick actions (the things to do, above the results) */
+.search-action { align-items: center; padding-top: 7px; padding-bottom: 7px; }
+.search-action .search-tile { width: 32px; height: 32px; border-radius: 9px; background: var(--fill); color: var(--text-2); }
+.search-action .search-tile.tone-accent { background: var(--accent-soft); color: var(--accent-ink, var(--accent)); }
+.search-action .search-tile svg { width: 17px; height: 17px; }
+.search-enter { font-family: inherit; font-size: 11px; color: var(--text-3); border: 0.5px solid var(--separator); border-radius: 5px; padding: 1px 6px; flex: none; }
+.search-start .search-group { margin-bottom: 8px; }

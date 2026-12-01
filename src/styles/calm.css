@@ -264,3 +264,21 @@
 .vl-chip, .vl-qs-item, .hc-strip a, .vl-strip button { transition: background 0.18s var(--ease, ease), color 0.18s var(--ease, ease), transform 0.3s cubic-bezier(0.25, 1.5, 0.45, 1); }
 .vl-chip:active, .vl-strip button:active { transform: scale(0.97); }
 @media print { :where(.vl-summary, .vlog-table, .vlog-cards, .vl-replies, .fold-body) { animation: none !important; } }
+
+/* ---------------------------------------------------------------- saved views (Tasks, VO log, Submissions) */
+.views-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 1px; }
+.views-row::-webkit-scrollbar { display: none; }
+.views-icon { width: 15px; height: 15px; color: var(--text-3); flex: none; margin-right: 2px; }
+.view-chip { display: inline-flex; align-items: center; flex: none; height: 30px; border-radius: 999px; background: var(--calm-card); box-shadow: inset 0 0 0 0.5px var(--calm-edge); font-size: var(--t-foot); font-weight: 550; color: var(--text); white-space: nowrap; }
+.view-chip > button { height: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; padding: 0 12px; border-radius: 999px; -webkit-tap-highlight-color: transparent; }
+.view-chip > button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.view-chip.on { background: var(--accent-soft); color: var(--accent-ink, var(--accent)); box-shadow: none; }
+.view-chip.on > button:first-child { padding-right: 4px; }
+.view-chip .view-x { width: 26px; padding: 0; display: grid; place-items: center; opacity: 0.75; }
+.view-chip .view-x svg { width: 13px; height: 13px; }
+.view-chip .view-x:hover { opacity: 1; }
+button.view-chip.view-save { border: 0; padding: 0 12px; gap: 5px; cursor: pointer; font: inherit; font-size: var(--t-foot); font-weight: 600; color: var(--accent-ink, var(--accent)); background: transparent; box-shadow: inset 0 0 0 1px var(--calm-edge); }
+button.view-chip.view-save svg { width: 14px; height: 14px; }
+button.view-chip.view-save:hover { background: var(--fill); }
+.views-row { margin: 8px 0 2px; }
+.vlog-page .views-row { margin: 0; }

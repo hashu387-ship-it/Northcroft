@@ -396,6 +396,8 @@ export interface Variation {
   /* From the EI & VO tracker (0061): its Sr. and row order, the scope of work or changes, when the
      instruction was received, who prepares it ("Northcroft QS", "Salam", "Reference"), ECJV's
      response in a line, the email it came with, the type of change and what the variation covers. */
+  /** When the owners were last sent a reminder from the VO log's Needs action list. */
+  nudged_at?: string | null;
   log_sr?: string | null;
   log_order?: number | null;
   scope_changes?: string | null;

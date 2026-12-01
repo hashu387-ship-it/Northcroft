@@ -16,6 +16,7 @@ import { ProjectCover, ProjectTile } from "@/components/ProjectCover";
 import { ProjectForm } from "./project/ProjectForm";
 import { useVariations, voTotals } from "./project/api";
 import "@/styles/tasks.css";
+import { useOpenFromLink } from "@/lib/useOpenFromLink";
 
 type Filter = Project["status"];
 
@@ -26,6 +27,7 @@ export default function Projects() {
   const vos = useVariations().data ?? [];
   const [filter, setFilter] = useState<Filter>("active");
   const [formOpen, setFormOpen] = useState(false);
+  useOpenFromLink("1", () => setFormOpen(true), canAssign);
   const [search, setSearch] = useState("");
   const me = useMe();
   const people = usePeople();

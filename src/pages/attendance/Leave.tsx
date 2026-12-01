@@ -39,6 +39,7 @@ import { Attachments } from "@/components/Attachments";
 import { uploadFile } from "@/lib/files";
 import { fileSize } from "@/lib/format";
 import { DropZone } from "@/components/DropZone";
+import { useOpenFromLink } from "@/lib/useOpenFromLink";
 
 const thisYear = () => Number(todayISO().slice(0, 4));
 
@@ -70,6 +71,7 @@ export function MyLeaveCard() {
   const balances = useLeaveBalances(thisYear());
   const mineBal = (balances.data ?? []).find((b) => b.user_id === me.id);
   const [asking, setAsking] = useState(false);
+  useOpenFromLink("leave", () => setAsking(true));
   const [open, setOpen] = useState<LeaveRequest | null>(null);
   const [all, setAll] = useState(false);
   const today = todayISO();

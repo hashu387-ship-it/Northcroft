@@ -21,6 +21,7 @@ import {
   Timer,
   Users,
   type LucideIcon,
+  CalendarRange,
 } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import { Avatar, useConfirm, useToast } from "@/components/ui";
@@ -97,6 +98,7 @@ export default function More() {
     { to: "/vo-log", label: "VO log", icon: FileSpreadsheet, color: MENU_COLOR.volog },
     ...(sendsDailyUpdate(me) || canAssign ? [{ to: "/updates", label: "Daily updates", icon: ClipboardList, color: MENU_COLOR.updates }] : []),
     { to: "/time", label: "Time report", icon: Timer, color: MENU_COLOR.time },
+    ...(canAssign ? [{ to: "/week", label: "Weekly summary", hint: "The team's week on one page", icon: CalendarRange, color: MENU_COLOR.week }] : []),
     ...(canAssign ? [{ to: "/workload", label: "Workload", icon: BarChart3, color: MENU_COLOR.workload }] : []),
   ];
   const team: Row[] = [

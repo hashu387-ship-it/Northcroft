@@ -30,6 +30,7 @@ import { nameList, ownersOf, peopleOn } from "@/lib/people";
 import { useProjectTeams } from "@/lib/projectTeam";
 import { SUBMISSION_COLOR, SUBMISSION_KIND, isMySubmission, submissionDue, submissionLabel, useSubmissions } from "@/lib/submissions";
 import { useVariations } from "./project/api";
+import { useOpenFromLink } from "@/lib/useOpenFromLink";
 
 type View = "month" | "agenda";
 type Scope = "all" | "mine";
@@ -69,6 +70,7 @@ export default function Calendar() {
   const [view, setView] = useState<View>("month");
   const [scope, setScope] = useState<Scope>("all");
   const [eventSheet, setEventSheet] = useState<{ event: CalendarEvent | null; date: string } | null>(null);
+  useOpenFromLink("1", () => setEventSheet({ event: null, date: selected }));
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

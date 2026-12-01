@@ -20,7 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { usePeople } from "@/lib/api";
-import { useMe } from "@/lib/auth";
+import { useAuth, useMe } from "@/lib/auth";
+import { matchActions, quickActions, type QuickAction } from "@/lib/quickActions";
 import { BOQ_STATUS, EVENT_KIND, TASK_STATUS, VO_STATUS } from "@/lib/constants";
 import { isImage } from "@/lib/files";
 import { fileSize, sar } from "@/lib/format";
@@ -87,6 +88,16 @@ function SearchPanel() {
   const search = useSearch(dq, kind);
   const ready = dq.trim().length >= 2;
   const words = useMemo(() => searchWords(dq), [dq]);
+  const { canAssign } = useAuth();
+  // Quick actions: all of the "do" ones before anything is typed, then whichever match the words.
+  const allActions = useMemo(
+    () => quickActions({ canAssign, checksIn: !me.attendance_exempt, sendsUpdate: me.daily_update !== false && me.assignable !== false }),
+    [canAssign, me.attendance_exempt, me.daily_update, me.assignable],
+  );
+  const actions = useMemo(
+    () => (kind ? [] : q.trim() ? matchActions(allActions, q).slice(0, 5) : allActions.filter((a) => a.kind === "do")),
+    [allActions, q, kind],
+  );
 
   // Keep the page behind still while searching.
   useEffect(() => {
@@ -108,8 +119,10 @@ function SearchPanel() {
     }).filter((g) => g.hits.length > 0);
   }, [search.data, ready, kind]);
   const flat = useMemo(() => groups.flatMap((g) => g.hits), [groups]);
+  // Arrow keys walk the actions first, then the results.
+  const count = actions.length + flat.length;
 
-  useEffect(() => setActive(0), [dq, kind]);
+  useEffect(() => setActive(0), [q, dq, kind]);
   useEffect(() => {
     bodyRef.current?.querySelector<HTMLElement>(`[data-hit="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active]);
@@ -121,6 +134,11 @@ function SearchPanel() {
     else if (hit.link) navigate(hit.link);
   }
 
+  function run(a: QuickAction) {
+    closeSearch();
+    navigate(a.to);
+  }
+
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Escape") {
       e.preventDefault();
@@ -128,18 +146,52 @@ function SearchPanel() {
       else closeSearch();
     } else if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActive((i) => Math.min(i + 1, Math.max(flat.length - 1, 0)));
+      setActive((i) => Math.min(i + 1, Math.max(count - 1, 0)));
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       setActive((i) => Math.max(i - 1, 0));
-    } else if (e.key === "Enter" && flat[active]) {
+    } else if (e.key === "Enter" && active < actions.length && actions[active]) {
       e.preventDefault();
-      go(flat[active]);
+      run(actions[active]);
+    } else if (e.key === "Enter" && flat[active - actions.length]) {
+      e.preventDefault();
+      go(flat[active - actions.length]);
     }
   }
 
-  let index = -1;
+  let index = actions.length - 1;
   const searching = ready && (search.isFetching || dq !== q);
+  const actionRows = actions.length > 0 && (
+    <section className="search-group" aria-label={q.trim() ? "Actions" : "Quick actions"}>
+      <div className="search-group-head">
+        <span>{q.trim() ? "Actions" : "Quick actions"}</span>
+      </div>
+      {actions.map((a, i) => (
+        <button
+          key={a.id}
+          type="button"
+          id={`hit-${i}`}
+          data-hit={i}
+          role="option"
+          aria-selected={i === active}
+          className={clsx("search-row search-action", i === active && "active")}
+          onMouseMove={() => setActive(i)}
+          onClick={() => run(a)}
+        >
+          <span className="search-lead">
+            <Tile tone={a.kind === "do" ? "accent" : undefined}>
+              <a.icon />
+            </Tile>
+          </span>
+          <span className="search-text">
+            <span className="search-title">{a.label}</span>
+            {a.hint ? <span className="search-sub">{a.hint}</span> : a.kind === "go" ? <span className="search-sub">Go to this screen</span> : null}
+          </span>
+          {i === active && <kbd className="search-enter desktop-only" aria-hidden>Enter</kbd>}
+        </button>
+      ))}
+    </section>
+  );
 
   return (
     <div className="search-backdrop" onMouseDown={(e) => e.target === e.currentTarget && closeSearch()}>
@@ -156,12 +208,12 @@ function SearchPanel() {
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            placeholder="Search tasks, messages, files, people"
+            placeholder="Search, or type what you want to do"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             aria-label="Search"
             aria-controls="search-results"
-            aria-activedescendant={flat[active] ? `hit-${active}` : undefined}
+            aria-activedescendant={active < count ? `hit-${active}` : undefined}
           />
           {searching ? (
             <Spinner size={16} />
@@ -190,7 +242,8 @@ function SearchPanel() {
         <div className="search-body" ref={bodyRef} id="search-results" role="listbox">
           {!ready ? (
             <div className="search-start">
-              {recent.length > 0 && (
+              {actionRows}
+              {recent.length > 0 && !q.trim() && (
                 <div className="search-recent">
                   <div className="search-group-head">
                     <span>Recent</span>
@@ -206,16 +259,25 @@ function SearchPanel() {
                   ))}
                 </div>
               )}
-              <p className="search-hint">
-                Find tasks and their steps, chat messages and voice notes, files, projects, variations, BOQ packages, people,
-                announcements and meetings. Every word you type has to match, in any order.
-              </p>
-              <p className="search-hint desktop-only">Press {SEARCH_SHORTCUT} to search from anywhere.</p>
+              {!q.trim() && (
+                <>
+                  <p className="search-hint">
+                    Find tasks and their steps, chat messages and voice notes, files, projects, variations, BOQ packages, people,
+                    announcements and meetings. Every word you type has to match, in any order.
+                  </p>
+                  <p className="search-hint desktop-only">Press {SEARCH_SHORTCUT} to search from anywhere.</p>
+                </>
+              )}
             </div>
           ) : search.isError ? (
-            <p className="search-empty">Search isn't working right now. Check your connection and try again.</p>
+            <>
+              {actionRows}
+              <p className="search-empty">Search isn't working right now. Check your connection and try again.</p>
+            </>
           ) : !groups.length ? (
-            search.isFetching || dq !== q ? null : (
+            actions.length ? (
+              actionRows
+            ) : search.isFetching || dq !== q ? null : (
               <div className="search-empty">
                 <b>Nothing found for "{dq.trim()}"</b>
                 <span>Try fewer words, or check the spelling{kind ? ", or search everything" : ""}.</span>
@@ -227,7 +289,9 @@ function SearchPanel() {
               </div>
             )
           ) : (
-            groups.map((g) => (
+            <>
+            {actionRows}
+            {groups.map((g) => (
               <section key={g.kind} className="search-group" aria-label={g.label}>
                 <div className="search-group-head">
                   <span>{g.label}</span>
@@ -243,7 +307,8 @@ function SearchPanel() {
                   return <HitRow key={`${h.kind}-${h.id}`} hit={h} words={words} index={i} active={i === active} onHover={() => setActive(i)} onOpen={() => go(h)} />;
                 })}
               </section>
-            ))
+            ))}
+            </>
           )}
           {ready && kind && (search.data?.length ?? 0) >= 50 && <p className="search-hint">Showing the first 50. Add another word to narrow it down.</p>}
         </div>

@@ -33,6 +33,7 @@ function whenPhrase(ts: string) {
 import type { Announcement } from "@/lib/types";
 import { acknowledge, needsMyAck, useAnnouncementsWithAcks, type AnnouncementWithAcks } from "./home/data";
 import { CheckWording } from "@/components/CheckWording";
+import { useOpenFromLink } from "@/lib/useOpenFromLink";
 
 export default function Announcements() {
   const me = useMe();
@@ -42,6 +43,7 @@ export default function Announcements() {
   const focusId = params.get("id");
   const [editing, setEditing] = useState<Announcement | null>(null);
   const [composing, setComposing] = useState(false);
+  useOpenFromLink("1", () => setComposing(true), canAssign);
   const [highlight, setHighlight] = useState<string | null>(null);
 
   const waiting = data.filter((a) => needsMyAck(a, me.id)).length;

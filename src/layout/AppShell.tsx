@@ -21,6 +21,7 @@ import {
   Search,
   Settings,
   Users,
+  CalendarRange,
 } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { usePeople, useUnreadCount } from "@/lib/api";
@@ -238,6 +239,7 @@ export default function AppShell() {
     {
       label: "Manage",
       items: [
+        ...(canAssign ? [{ to: "/week", label: "Weekly summary", icon: CalendarRange }] : []),
         ...(canAssign ? [{ to: "/workload", label: "Workload", icon: BarChart3 }] : []),
         { to: "/time", label: "Time report", icon: Timer },
         { to: "/settings", label: "Settings", icon: Settings },

@@ -19,6 +19,9 @@ import { DUE_GROUP_LABEL, dueGroup, type DueGroup } from "./project/api";
 import "@/styles/tasks.css";
 import { peopleOn } from "@/lib/people";
 import { checkLink, dueLabel, useMyChecks, weekLabel, type PersonWeek } from "@/lib/weeklyUpdates";
+import { useOpenFromLink } from "@/lib/useOpenFromLink";
+import { SavedViews, useRememberView } from "@/components/SavedViews";
+import type { ViewState } from "@/lib/savedViews";
 
 type View = "mine" | "approve" | "review" | "team" | "projects" | "byme" | "done";
 
@@ -117,7 +120,8 @@ export default function MyTasks() {
   const signoff = useTaskSignoff();
   const approver = useApprover();
   const [params, setParams] = useSearchParams();
-  const [formOpen, setFormOpen] = useState(() => params.get("new") === "1");
+  const [formOpen, setFormOpen] = useState(false);
+  useOpenFromLink("1", () => setFormOpen(true));
   const [q, setQ] = useState("");
   // Someone who only gives out tasks (the Commercial Head) has no list of their own: they see
   // every assigned task instead.
@@ -231,6 +235,15 @@ export default function MyTasks() {
     { value: "done", label: "Done" },
   ];
 
+  // Saved views (a tab and a search), and coming back to the tab you left. Done isn't restored:
+  // opening Tasks should show work to do.
+  const taskState: ViewState = { view: view === fallback ? "" : view, q: q.trim() };
+  const applyTaskView = (s: ViewState) => {
+    setQ(s.q ?? "");
+    setParams(s.view ? { view: s.view } : {}, { replace: true });
+  };
+  useRememberView("tasks", { view: view === "done" ? "" : taskState.view }, params.has("view") || params.has("new"), applyTaskView);
+
   const toCheck = checks.length ? `${checks.length === 1 ? "your weekly update" : `${checks.length} weekly updates`} to check` : "";
   const sub =
     view === "mine"
@@ -284,6 +297,7 @@ export default function MyTasks() {
       </div>
 
       <SearchField value={q} onChange={setQ} placeholder="Search tasks" />
+      <SavedViews screen="tasks" state={taskState} suggest={[q.trim() ? `"${q.trim()}"` : null, options.find((o) => o.value === view)?.label].filter(Boolean).join(", ")} canSave={!!q.trim()} onApply={applyTaskView} />
 
       {/* Someone who only gives out tasks has no Mine view, so a weekly update to check shows on top. */}
       {givesOnly && <ChecksGroup checks={checks} />}

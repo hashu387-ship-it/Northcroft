@@ -15,16 +15,20 @@ import "@/styles/volog.css";
 import "@/styles/submissions.css";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CircleAlert, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
+import { BellRing, CircleAlert, CircleCheck, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
 import clsx from "clsx";
-import { useProjectMap } from "@/lib/api";
+import { useInvalidate, usePeople, useProjectMap } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usePhone } from "@/lib/useMedia";
 import { plural } from "@/lib/format";
-import { errorMessage } from "@/lib/supabase";
-import { fmtDate } from "@/lib/time";
-import type { Project, Variation, VoSubmission } from "@/lib/types";
+import { nameList } from "@/lib/people";
+import type { ViewState } from "@/lib/savedViews";
+import { errorMessage, supabase } from "@/lib/supabase";
+import { fmtDate, timeAgo } from "@/lib/time";
+import type { Profile, Project, Variation, VoSubmission } from "@/lib/types";
 import {
+  FOLLOW_UP,
+  FOLLOW_UP_ORDER,
   VO_BUCKET,
   VO_BUCKETS,
   daysLate,
@@ -36,23 +40,27 @@ import {
   useVoFileCounts,
   voBucket,
   voChecks,
+  voFollowUps,
   voMatches,
   voRef,
   voRounds,
   voSummary,
+  type FollowUp,
   type Totals,
   type VoBucket,
 } from "@/lib/volog";
 import { buildVoLogWorkbook, hasExplanation, hasReply, saveBlob, voLogFileName } from "@/lib/vologExcel";
 import { PageHead } from "@/components/PageHead";
 import { VoStatusPill } from "@/components/VoStatus";
-import { CountUp, Empty, Loading, Pill, Segmented, useToast } from "@/components/ui";
+import { SavedViews, useRememberView } from "@/components/SavedViews";
+import { AvatarStack, CountUp, Empty, Loading, Pill, Segmented, useToast } from "@/components/ui";
 import { VoSheet } from "./project/Variations";
 import { useVariations } from "./project/api";
 import { VoImportSheet } from "./volog/ImportSheet";
 
-type View = "summary" | "register" | "replies" | "explain";
-const VIEWS: View[] = ["summary", "register", "replies", "explain"];
+type View = "summary" | "action" | "register" | "replies" | "explain";
+const VIEWS: View[] = ["summary", "action", "register", "replies", "explain"];
+const VIEW_LABEL: Record<View, string> = { summary: "Summary", action: "Needs action", register: "Register", replies: "ECJV replies", explain: "Explanations" };
 
 const day = (iso: string | null | undefined) => (iso ? fmtDate(iso, { day: "numeric", month: "short", year: "2-digit" }) : "");
 const money2 = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -107,6 +115,17 @@ export default function VoLogPage() {
   const summary = useMemo(() => voSummary(scoped, projects), [scoped, projects]);
   const checks = useMemo(() => shown.flatMap((v) => voChecks(v).map((text) => ({ v, text }))), [shown]);
   const filtered = !!(pkg || status || mine || q);
+  // What needs someone: within the package, "with Northcroft" and search filters (not the status one).
+  const followUps = useMemo(() => voFollowUps(scoped), [scoped]);
+  const needAction = useMemo(() => new Set(followUps.map((f) => f.v.id)).size, [followUps]);
+
+  // Saved views, and coming back to the filters you left (search text isn't restored).
+  const viewState: ViewState = { view: view === "summary" ? "" : view, p: pkg, s: status, nq: mine ? "1" : "", q };
+  const applyView = (state: ViewState) => setParams(new URLSearchParams(Object.entries(state).filter(([, v]) => v)), { replace: true });
+  useRememberView("vo-log", { view: viewState.view, p: pkg, s: status, nq: viewState.nq }, ["view", "p", "s", "nq", "q", "vo"].some((k) => params.has(k)), applyView);
+  const viewName = [packages.find((x) => x.id === pkg)?.name, status ? VO_BUCKET[status].label : null, mine ? "Northcroft QS" : null, q ? `"${q}"` : null, view !== "summary" ? VIEW_LABEL[view] : null]
+    .filter(Boolean)
+    .join(", ");
 
   const openVo = (v: Variation) => patch({ vo: v.id }, false);
   const closeVo = () => patch({ vo: null });
@@ -184,6 +203,7 @@ export default function VoLogPage() {
           onChange={(v) => patch({ view: v === "summary" ? null : v }, false)}
           options={[
             { value: "summary", label: "Summary" },
+            { value: "action", label: "Needs action", count: needAction },
             { value: "register", label: "Register", count: shown.length },
             { value: "replies", label: "ECJV replies", count: shown.filter(hasReply).length },
             { value: "explain", label: "Explanations", count: shown.filter((v) => hasExplanation(v) || isNorthcroft(v)).length },
@@ -227,8 +247,9 @@ export default function VoLogPage() {
           </button>
         )}
       </div>
+      <SavedViews screen="vo-log" state={viewState} suggest={viewName} canSave={filtered} onApply={applyView} />
 
-      {checks.length > 0 && view !== "summary" && (
+      {checks.length > 0 && view !== "summary" && view !== "action" && (
         <details className="vl-checks">
           <summary>
             <CircleAlert aria-hidden />
@@ -253,6 +274,8 @@ export default function VoLogPage() {
         </div>
       ) : view === "summary" ? (
         <SummaryView summary={summary} projects={projects} onOpen={openVo} onStatus={(b) => patch({ view: "register", s: b }, false)} onPackage={(id) => patch({ view: "register", p: id }, false)} onMine={() => patch({ view: "register", nq: "1" }, false)} />
+      ) : view === "action" ? (
+        <FollowUps items={followUps} pkgName={pkgName} onOpen={openVo} canRemind={canAssign} filtered={!!(pkg || mine || q)} />
       ) : shown.length === 0 ? (
         <div className="glass">
           <Empty icon={<FileDiff />} title="Nothing matches">Try another package or status, or clear the filters.</Empty>
@@ -269,6 +292,93 @@ export default function VoLogPage() {
         <VoSheet open onClose={closeVo} project={projects.get(open.project_id)!} vo={open} suggestedNumber={open.vo_number} canDelete={canAssign} />
       )}
       {canAssign && <VoImportSheet open={importing} onClose={() => setImporting(false)} projects={projects.list} existing={all} />}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ Needs action */
+
+function FollowUps({ items, pkgName, onOpen, canRemind, filtered }: { items: FollowUp[]; pkgName: (v: Variation) => string; onOpen: (v: Variation) => void; canRemind: boolean; filtered: boolean }) {
+  const people = usePeople();
+  const toast = useToast();
+  const invalidate = useInvalidate();
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function remind(f: FollowUp) {
+    setBusy(f.v.id + f.kind);
+    try {
+      const { data, error } = await supabase.rpc("nudge_variation", { p_id: f.v.id, p_note: `${FOLLOW_UP[f.kind].label}: ${f.text}.` });
+      if (error) throw error;
+      const names = (f.v.owners ?? []).map((id) => people.get(id)?.short_name).filter(Boolean) as string[];
+      toast(Number(data) > 0 ? `Reminder sent to ${nameList(names)}` : "No one else to remind: you are the only owner", Number(data) > 0 ? "success" : "info");
+      invalidate("variations");
+    } catch (e) {
+      toast(errorMessage(e), "error");
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  if (!items.length) {
+    return (
+      <div className="glass">
+        <Empty icon={<CircleCheck />} title="Nothing needs action">
+          {filtered ? "Nothing in this selection is past a date, waiting on a reply or ready to send." : "Nothing is past a date, waiting on a reply or ready to send."}
+        </Empty>
+      </div>
+    );
+  }
+  return (
+    <div className="vl-action">
+      {FOLLOW_UP_ORDER.map((kind) => {
+        const list = items.filter((f) => f.kind === kind);
+        if (!list.length) return null;
+        return (
+          <section key={kind} className="glass vl-card vl-fu">
+            <header>
+              <h2>
+                <i className={`vl-fu-dot tone-${FOLLOW_UP[kind].tone}`} aria-hidden />
+                {FOLLOW_UP[kind].label} <em>{list.length}</em>
+              </h2>
+              <span className="vl-fu-hint">{FOLLOW_UP[kind].hint}</span>
+            </header>
+            {list.map((f) => {
+              const owners = (f.v.owners ?? []).map((id) => people.get(id)).filter(Boolean) as Profile[];
+              return (
+                <div key={f.v.id} className="vl-fu-row">
+                  <button type="button" className="vl-fu-main" onClick={() => onOpen(f.v)}>
+                    <span className="vl-fu-top">
+                      <b>{voRef(f.v)}</b>
+                      <span className="vl-fu-title">{f.v.title}</span>
+                    </span>
+                    <span className="vl-fu-meta">
+                      <span>{pkgName(f.v)}</span>
+                      <VoStatusPill v={f.v} />
+                      <span className={clsx("vl-fu-why", kind === "overdue" && "late")}>
+                        {f.text}
+                        {f.since && kind !== "waiting" ? ` (${day(f.since)})` : ""}
+                      </span>
+                    </span>
+                  </button>
+                  <span className="vl-fu-side">
+                    {owners.length > 0 ? <AvatarStack people={owners} size={24} max={3} /> : <span className="vl-fu-none">No owner</span>}
+                    {canRemind && kind !== "check" &&
+                      (owners.length > 0 ? (
+                        <button type="button" className="btn small" onClick={() => remind(f)} disabled={busy === f.v.id + f.kind} title={f.v.nudged_at ? `Last reminder ${timeAgo(f.v.nudged_at)}` : undefined}>
+                          <BellRing /> {busy === f.v.id + f.kind ? "Sending..." : "Remind"}
+                        </button>
+                      ) : (
+                        <button type="button" className="btn small plain" onClick={() => onOpen(f.v)}>
+                          Add owner
+                        </button>
+                      ))}
+                  </span>
+                </div>
+              );
+            })}
+          </section>
+        );
+      })}
     </div>
   );
 }

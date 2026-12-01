@@ -18,6 +18,8 @@ import { SubmissionRow, SubmissionSheet } from "@/components/Submission";
 import { SwipeRow } from "@/components/Swipe";
 import { Empty, Loading, Segmented, useToast } from "@/components/ui";
 import { useVariations } from "./project/api";
+import { SavedViews, useRememberView } from "@/components/SavedViews";
+import type { ViewState } from "@/lib/savedViews";
 
 type View = "open" | "sent" | "all";
 const MINE = "__mine";
@@ -146,6 +148,14 @@ export default function Submissions() {
   const [view, setView] = useState<View>("open");
   const [projectId, setProjectId] = useState("");
   const [q, setQ] = useState("");
+  // Saved views, and coming back to the list and project you left (search text isn't restored).
+  const subState: ViewState = { view: view === "open" ? "" : view, project: projectId, q: q.trim() };
+  const applySubView = (s: ViewState) => {
+    setView(s.view === "sent" || s.view === "all" ? s.view : "open");
+    setProjectId(s.project ?? "");
+    setQ(s.q ?? "");
+  };
+  useRememberView("submissions", { view: subState.view, project: projectId }, false, applySubView);
   const nav = useSubmissionParam(subs.data, subs.isLoading);
   const list = subs.data ?? [];
 
@@ -219,6 +229,14 @@ export default function Submissions() {
           )}
         </label>
       </div>
+
+      <SavedViews
+        screen="submissions"
+        state={subState}
+        suggest={[projectId === MINE ? "My projects" : projects.get(projectId)?.name, q.trim() ? `"${q.trim()}"` : null, view === "sent" ? "Sent" : view === "all" ? "All" : null].filter(Boolean).join(", ")}
+        canSave={!!(projectId || q.trim())}
+        onApply={applySubView}
+      />
 
       {subs.isLoading ? (
         <Loading />
