@@ -67,6 +67,8 @@ export interface FcmMessage {
   quiet: boolean;
   /** The person behind it: their photo is shown large on the notification. */
   photo?: string | null;
+  /** An incoming call: only worth delivering while it rings. */
+  call?: boolean;
 }
 
 export interface FcmResult {
@@ -90,7 +92,7 @@ export async function sendFcm(deviceToken: string, m: FcmMessage): Promise<FcmRe
     android: {
       priority: m.quiet ? "NORMAL" : "HIGH",
       collapse_key: m.tag.slice(0, 60),
-      ttl: "86400s",
+      ttl: m.call ? "45s" : "86400s",
       notification: {
         channel_id: m.quiet ? "northcroft-quiet" : "northcroft",
         tag: m.tag.slice(0, 60),

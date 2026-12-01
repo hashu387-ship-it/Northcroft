@@ -2,7 +2,7 @@
 // Called by the dispatch_push() database trigger with a shared secret header.
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { type Actor, compose, initials, isChat, type NotificationRow, tagFor } from "./compose.ts";
+import { type Actor, callIdOf, compose, initials, isChat, type NotificationRow, tagFor } from "./compose.ts";
 import { apnsConfigured, type ApnsEnv, categoryFor, levelFor, sendApns } from "./apns.ts";
 import { fcmConfigured, sendFcm } from "./fcm.ts";
 
@@ -114,6 +114,9 @@ Deno.serve(async (req) => {
   });
   const tag = tagFor(n);
   const path = n.link || "/inbox";
+  // An incoming call is rung again every few seconds until it's answered (see the end of this function).
+  const callId = callIdOf(n);
+  const ringing = n.type === "call" && !!callId;
   const person = actor
     ? { name: actor.short_name, photo: actor.avatar_url, color: actor.color, initials: initials(actor.full_name || actor.short_name) }
     : null;
@@ -135,7 +138,7 @@ Deno.serve(async (req) => {
         lang: "en-GB",
         dir: "ltr",
       },
-      data: { id: n.id, type: n.type, url, actor: person },
+      data: { id: n.id, type: n.type, url, actor: person, ...(callId ? { call: callId } : {}) },
     });
   };
 
@@ -176,19 +179,25 @@ Deno.serve(async (req) => {
   let removed = 0;
   let failed = 0;
 
+  // Devices found to be gone, so a call rung again doesn't try them twice.
+  const gone = new Set<string>();
+  // Everything from here to "end of deliver" sends the notification once to every device.
+  const deliver = async () => {
   await Promise.all(
-    (subs ?? []).map(async (s) => {
+    (subs ?? []).filter((s) => !gone.has(s.id)).map(async (s) => {
       try {
         await webpush.sendNotification(
           { endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } },
           payloadFor(s.origin),
-          { TTL: 60 * 60 * 24, urgency: "high" },
+          // A call is only worth delivering while it rings.
+          { TTL: ringing ? 45 : 60 * 60 * 24, urgency: "high" },
         );
         sent++;
       } catch (e) {
         const status = (e as { statusCode?: number }).statusCode;
         if (status === 404 || status === 410) {
           await supabase.from("push_subscriptions").delete().eq("id", s.id);
+          gone.add(s.id);
           removed++;
         } else {
           failed++;
@@ -199,7 +208,7 @@ Deno.serve(async (req) => {
   );
 
   // Android phones with the app (Firebase Cloud Messaging).
-  const androids = fcmConfigured() ? (phones ?? []).filter((d) => d.platform === "android") : [];
+  const androids = fcmConfigured() ? (phones ?? []).filter((d) => d.platform === "android" && !gone.has(d.id)) : [];
   await Promise.all(
     androids.map(async (d) => {
       try {
@@ -213,10 +222,12 @@ Deno.serve(async (req) => {
           badge: count ?? 0,
           quiet: level === "passive",
           photo: person?.photo ?? null,
+          call: ringing,
         });
         if (res.ok) sent++;
         else if (res.gone) {
           await supabase.from("native_push_devices").delete().eq("id", d.id);
+          gone.add(d.id);
           removed++;
         } else {
           failed++;
@@ -231,7 +242,7 @@ Deno.serve(async (req) => {
 
   // iPhones with the app. A token's service (production, or test for builds run from Xcode) is
   // learnt on the first send and kept.
-  const iphones = apnsConfigured() ? (phones ?? []).filter((d) => (d.platform ?? "ios") === "ios") : [];
+  const iphones = apnsConfigured() ? (phones ?? []).filter((d) => (d.platform ?? "ios") === "ios" && !gone.has(d.id)) : [];
   await Promise.all(
     iphones.map(async (d) => {
       try {
@@ -247,6 +258,7 @@ Deno.serve(async (req) => {
           if (d.apns_env !== env) await supabase.from("native_push_devices").update({ apns_env: env }).eq("id", d.id);
         } else if (res.status === 410 || res.reason === "BadDeviceToken" || res.reason === "Unregistered") {
           await supabase.from("native_push_devices").delete().eq("id", d.id);
+          gone.add(d.id);
           removed++;
         } else {
           failed++;
@@ -259,10 +271,30 @@ Deno.serve(async (req) => {
     }),
   );
 
+  }; // end of deliver
+  await deliver();
+
   await supabase
     .from("notifications")
     .update({ push_status: sent ? "sent" : failed ? "failed" : "no_device" })
     .eq("id", n.id);
+
+  // A notification can't make a phone ring like a phone call, so ring it again: the same
+  // notification every nine seconds (it takes the place of the last one and sounds again) for as
+  // long as the person is still being rung. It stops the moment they answer or decline, or the
+  // caller gives up.
+  if (ringing && sent) {
+    const again = (async () => {
+      for (let i = 0; i < 4; i++) {
+        await new Promise((r) => setTimeout(r, 9000));
+        const { data: p, error: e } = await supabase.from("call_participants").select("state").eq("call_id", callId).eq("user_id", n.user_id).maybeSingle<{ state: string }>();
+        if (e || p?.state !== "ringing") return;
+        await deliver();
+      }
+    })().catch((e) => console.error("Ring again failed", String(e)));
+    const rt = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(again);
+  }
 
   return json({ sent, removed, failed });
 });

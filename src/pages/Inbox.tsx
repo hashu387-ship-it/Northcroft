@@ -2,7 +2,7 @@ import "@/styles/comms.css";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { Archive, ArchiveRestore, ArrowUpRight, AtSign, Bell, BellRing, Building2, CalendarClock, CalendarDays, CalendarRange, CheckCheck, CircleCheck, ClipboardCheck, ClipboardList, Clock, ClockAlert, Coffee, FileClock, FileText, Hourglass, Inbox as InboxIcon, Layers, ListChecks, LogIn, LogOut, Mail, MailOpen, MapPin, Megaphone, MessageCircle, MessagesSquare, Pause, RotateCcw, Send, Sparkles, SquareCheckBig, TreePalm, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowUpRight, AtSign, Bell, BellRing, Building2, CalendarClock, CalendarDays, CalendarRange, CheckCheck, CircleCheck, ClipboardCheck, ClipboardList, Clock, ClockAlert, Coffee, FileClock, FileText, Hourglass, Inbox as InboxIcon, Layers, ListChecks, LogIn, LogOut, Mail, MailOpen, MapPin, Megaphone, MessageCircle, MessagesSquare, Pause, RotateCcw, Send, Sparkles, SquareCheckBig, TreePalm, TriangleAlert, type LucideIcon, NotebookPen, PhoneCall, PhoneMissed } from "lucide-react";
 import { PageHead } from "@/components/PageHead";
 import { SwipeRow } from "@/components/Swipe";
 import { MenuTarget } from "@/components/ContextMenu";
@@ -45,6 +45,9 @@ const TYPE_META: Record<string, { icon: LucideIcon; color: string; label: string
   due_today: { icon: Clock, color: "#FF9F0A", label: "Due today" },
   overdue: { icon: TriangleAlert, color: "#FF3B30", label: "Overdue" },
   review_digest: { icon: ClipboardList, color: "#BF5AF2", label: "Review" },
+  call: { icon: PhoneCall, color: "#30D158", label: "Call" },
+  missed_call: { icon: PhoneMissed, color: "#FF3B30", label: "Missed call" },
+  call_notes: { icon: NotebookPen, color: "#BF5AF2", label: "Call notes" },
   event: { icon: CalendarDays, color: "#0A84FF", label: "Calendar" },
   event_today: { icon: CalendarDays, color: "#0A84FF", label: "Today" },
   vo_assigned: { icon: FileText, color: "#BF5AF2", label: "Variation" },

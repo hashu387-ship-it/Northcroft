@@ -41,6 +41,12 @@ export function isChat(n: Pick<NotificationRow, "task_id" | "link" | "type">): b
   return /\/chat$/.test(n.link) || /^\/chats\/[0-9a-f-]{36}$/.test(n.link);
 }
 
+/** The call an "is calling" or "Missed call" notification is about. */
+export function callIdOf(n: Pick<NotificationRow, "type" | "link">): string | null {
+  if (n.type !== "call" && n.type !== "missed_call") return null;
+  return /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.exec(n.link ?? "")?.[0] ?? null;
+}
+
 /**
  * One notification per conversation: a new one replaces the last one with the same tag.
  * The app uses the same rule to clear a conversation's notifications when you open it.
@@ -48,6 +54,9 @@ export function isChat(n: Pick<NotificationRow, "task_id" | "link" | "type">): b
 export function tagFor(n: Pick<NotificationRow, "id" | "task_id" | "announcement_id" | "link" | "actor_id" | "type">): string {
   // The daily update reminders (every 30 minutes until it's sent) replace each other on the phone.
   if (n.type === "daily_update" && !n.actor_id) return "daily-update";
+  // A call and its "Missed call" share a tag: the missed notice takes the ringing one's place.
+  const call = callIdOf(n);
+  if (call) return `call-${call}`;
   if (n.task_id) return `task-${n.task_id}`;
   if (n.announcement_id) return `ann-${n.announcement_id}`;
   if (n.link && n.actor_id) return `l-${slug(n.link)}`;
@@ -71,9 +80,13 @@ export function compose(
   const count = opts.count ?? 1;
   const lines: string[] = [];
 
-  // Voice calls: "Saheeb" / "Calling you on Northcroft".
-  if (n.type === "call") return { title: name, body: "Calling you on Northcroft. Tap to answer." };
-  if (n.type === "missed_call") return { title: name, body: count > 1 ? `${count} missed voice calls` : "Missed voice call" };
+  // Calls: "Saheeb" / "Voice call on Northcroft" (or video, or a group call).
+  if (n.type === "call") {
+    const b = n.body ?? "";
+    const kind = `${/^group/i.test(b) ? "Group " : ""}${/video/i.test(b) ? "video" : "voice"} call`;
+    return { title: name, body: `${cap(kind)} on Northcroft. Tap to answer.` };
+  }
+  if (n.type === "missed_call") return { title: name, body: count > 1 ? `${count} missed calls` : "Missed call" };
 
   if (isChat(n) && opts.direct) {
     // One-to-one: the sender's name is the title, so the message stands on its own.

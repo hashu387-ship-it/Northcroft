@@ -21,7 +21,8 @@ function scriptIn(html: string): string | null {
 
 /** True when reloading now could lose something: a form, a dialog, a file being edited, typed text. */
 function busy(): boolean {
-  if (document.querySelector('.sheet, .file-screen, [role="dialog"], [aria-modal="true"]')) return true;
+  // (.call-mini: a call tucked away into its small bar is still a call.)
+  if (document.querySelector('.sheet, .file-screen, .call-mini, [role="dialog"], [aria-modal="true"]')) return true;
   const a = document.activeElement as HTMLElement | null;
   if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA" || a.tagName === "SELECT" || a.isContentEditable)) return true;
   for (const t of Array.from(document.querySelectorAll("textarea"))) if (t.value.trim()) return true;

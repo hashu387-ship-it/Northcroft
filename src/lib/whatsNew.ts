@@ -4,7 +4,10 @@
 import type { LucideIcon } from "lucide-react";
 import { isNativeApp } from "@/native/platform";
 import {
+  BellRing,
   Bookmark,
+  NotebookPen,
+  PhoneCall,
   CalendarRange,
   ClipboardList,
   FileSpreadsheet,
@@ -58,6 +61,42 @@ export interface Release {
 
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
+  {
+    id: "2026-12-03",
+    date: "2026-12-03",
+    items: [
+      {
+        id: "group-calls",
+        icon: PhoneCall,
+        color: "#30D158",
+        title: () => "Group calls, and video",
+        body: () =>
+          "Call several people at once from Calls > New call or from a group chat, and add people while you talk. Video works with up to 4 people; on a computer you can share your screen. The small arrow tucks the call away so you can use the app while you talk.",
+        to: "/calls?new=1",
+        cta: "Start a call",
+      },
+      {
+        id: "call-notes",
+        icon: NotebookPen,
+        color: "#BF5AF2",
+        title: () => "Notes of a call",
+        body: () =>
+          "Tap Notes during a call to type your own notes, or turn on Write up this call: the call is recorded, everyone on it sees that, and afterwards you get a summary, the decisions and who is to do what. Each action can become a task. The recording is deleted once it is written up.",
+        to: "/calls",
+        cta: "Open Calls",
+      },
+      {
+        id: "calls-ring",
+        icon: BellRing,
+        color: "#FF9F0A",
+        title: () => "Calls that reach people",
+        body: () =>
+          "A call now rings again every few seconds on the other person's phone until they answer, shows when they open the app, and leaves Missed call if you hang up first. Keep notifications turned on for Northcroft so calls can reach you.",
+        to: "/settings",
+        cta: "Check notifications",
+      },
+    ],
+  },
   {
     id: "2026-12-02",
     date: "2026-12-02",

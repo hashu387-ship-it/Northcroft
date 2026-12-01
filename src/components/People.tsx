@@ -4,7 +4,7 @@ import "@/styles/people.css";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import clsx from "clsx";
-import { Mail, MessageCircle, Phone, PhoneCall, UserPen } from "lucide-react";
+import { Mail, MessageCircle, Phone, PhoneCall, UserPen, Video } from "lucide-react";
 import { startDirectChat } from "@/lib/chats";
 import { errorMessage } from "@/lib/supabase";
 import { useMe } from "@/lib/auth";
@@ -191,9 +191,14 @@ export function PersonContact({ person }: { person: Profile }) {
         <MessageCircle /> Message
       </button>
       {person.active && (
-        <button className="btn" type="button" onClick={() => void startCall(person.id)}>
-          <PhoneCall /> Call
-        </button>
+        <>
+          <button className="btn" type="button" onClick={() => void startCall(person.id)}>
+            <PhoneCall /> Call
+          </button>
+          <button className="btn" type="button" onClick={() => void startCall(person.id, { video: true })}>
+            <Video /> Video
+          </button>
+        </>
       )}
       {person.phone ? (
         <>

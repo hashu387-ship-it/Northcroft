@@ -6,28 +6,12 @@ import "@/styles/chats.css";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import clsx from "clsx";
-import {
-  Check,
-  CheckCheck,
-  FolderKanban,
-  Info,
-  LockKeyhole,
-  LogOut,
-  MessageSquarePlus,
-  Mic,
-  Pencil,
-  PhoneCall,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  UserMinus,
-  UserPlus,
-  Users,
-} from "lucide-react";
+import { Check, CheckCheck, FolderKanban, Info, LockKeyhole, LogOut, MessageSquarePlus, Mic, Pencil, PhoneCall, Search, ShieldCheck, Sparkles, UserMinus, UserPlus, Users, Video } from "lucide-react";
 import { useInvalidate, usePeople, useProjectMap } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { useOnlineLine } from "@/lib/online";
 import { useStartCall } from "@/calls/CallScreen";
+import { VIDEO_MAX } from "@/calls/engine";
 import {
   addGroupMembers,
   createGroup,
@@ -331,12 +315,20 @@ function ChatPane({ sel, projects }: { sel: NonNullable<Selection>; projects: Ma
         <Info className="faint" size={18} />
       </button>
     );
-    if (direct && other?.active) {
+    // Call the person, or everyone in the group (video with up to four people on the call).
+    const callable = direct ? (other?.active ? [other.id] : []) : members.filter((x) => x !== me.id && people.get(x)?.active);
+    if (callable.length) {
       const callHead = head;
+      const whom = direct ? other!.short_name : title;
       head = (
         <>
           {callHead}
-          <button type="button" className="btn icon chat-call" onClick={() => void startCall(other.id)} aria-label={`Voice call ${other.short_name}`} title="Voice call">
+          {callable.length < VIDEO_MAX && (
+            <button type="button" className="btn icon chat-call" onClick={() => void startCall(callable, { video: true, conversationId: c.id })} aria-label={`Video call ${whom}`} title="Video call">
+              <Video size={18} />
+            </button>
+          )}
+          <button type="button" className="btn icon chat-call" onClick={() => void startCall(callable, { conversationId: c.id })} aria-label={`Voice call ${whom}`} title={direct ? "Voice call" : "Call the group"}>
             <PhoneCall size={18} />
           </button>
         </>

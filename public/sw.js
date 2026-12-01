@@ -430,6 +430,10 @@ self.addEventListener("push", (event) => {
   const show = async () => {
     // Never let a slow photo hold up the notification.
     const icon = (await withTimeout(roundAvatar(data.actor).catch(() => null), 2500)) || APP_ICON;
+    // An incoming call: stays on screen until dealt with, a long buzz, and Answer / Decline
+    // buttons where the phone or computer shows them. It is sent again every few seconds while
+    // the call rings, and "Missed call" (same tag) takes its place afterwards.
+    const call = data.type === "call" && data.call;
     return self.registration.showNotification(title, {
       body: n.body || "",
       icon,
@@ -437,7 +441,17 @@ self.addEventListener("push", (event) => {
       tag: n.tag,
       renotify: Boolean(n.tag),
       timestamp: Date.now(),
-      data: { url, tag: n.tag || null },
+      data: { url, tag: n.tag || null, type: data.type || null, call: data.call || null },
+      ...(call
+        ? {
+            requireInteraction: true,
+            vibrate: [500, 250, 500, 250, 500, 250, 500, 800, 500, 250, 500, 250, 500],
+            actions: [
+              { action: "answer", title: "Answer" },
+              { action: "decline", title: "Decline" },
+            ],
+          }
+        : {}),
     });
   };
 
@@ -458,8 +472,19 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const raw = new URL((event.notification.data && event.notification.data.url) || "/inbox", self.location.origin);
+  const d = event.notification.data || {};
+  const raw = new URL(d.url || "/inbox", self.location.origin);
   const target = self.location.origin + raw.pathname + raw.search;
+  // Decline on a call notification: tell the open app, which declines it. With no window open
+  // there is nobody signed in to decline with, so the call simply rings out as missed.
+  if (d.type === "call" && event.action === "decline") {
+    event.waitUntil(
+      self.clients
+        .matchAll({ type: "window", includeUncontrolled: true })
+        .then((list) => list.forEach((c) => c.postMessage({ type: "call-action", call: d.call, action: "decline" }))),
+    );
+    return;
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const client of list) {
