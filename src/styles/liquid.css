@@ -1,6 +1,6 @@
 /* Liquid Glass look (Settings > Appearance > Look), after Apple's own iOS 26 apps.
  *
- *   Wallpaper   a soft colour wash behind everything (plain when Reduce transparency is on)
+ *   Wallpaper   a soft colour wash behind everything, kept gentle (plain when Reduce transparency is on)
  *   Glass       the floating layer only: tab bar, top bar, sidebar, buttons, menus, sheets
  *   Content     cards stay clear and nearly solid, so text reads as well as on Calm
  *   Colour      section and card icons sit on coloured tiles, like iPhone Settings
@@ -12,11 +12,11 @@
 :root[data-look="liquid"] {
   --lq-base: #eef1f8;
   --lq-wash:
-    radial-gradient(60% 45% at 8% 4%, rgba(64, 125, 255, 0.5), transparent 70%),
-    radial-gradient(50% 40% at 96% 10%, rgba(190, 110, 255, 0.46), transparent 70%),
-    radial-gradient(55% 45% at 2% 62%, rgba(40, 200, 205, 0.4), transparent 70%),
-    radial-gradient(60% 50% at 100% 72%, rgba(255, 150, 90, 0.44), transparent 70%),
-    radial-gradient(55% 40% at 40% 104%, rgba(255, 100, 150, 0.36), transparent 70%);
+    radial-gradient(60% 45% at 8% 4%, rgba(64, 125, 255, 0.3), transparent 70%),
+    radial-gradient(50% 40% at 96% 10%, rgba(190, 110, 255, 0.26), transparent 70%),
+    radial-gradient(55% 45% at 2% 62%, rgba(40, 200, 205, 0.22), transparent 70%),
+    radial-gradient(60% 50% at 100% 72%, rgba(255, 150, 90, 0.25), transparent 70%),
+    radial-gradient(55% 40% at 40% 104%, rgba(255, 100, 150, 0.2), transparent 70%);
   /* Cards: clear and nearly solid. */
   --calm-card: rgba(255, 255, 255, 0.82);
   --calm-edge: rgba(255, 255, 255, 0.9);
@@ -33,11 +33,11 @@
 :root[data-look="liquid"][data-theme="dark"] {
   --lq-base: #06070d;
   --lq-wash:
-    radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.48), transparent 70%),
-    radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.40), transparent 70%),
-    radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.34), transparent 70%),
-    radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.30), transparent 70%),
-    radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.28), transparent 70%);
+    radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.32), transparent 70%),
+    radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.26), transparent 70%),
+    radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.22), transparent 70%),
+    radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.2), transparent 70%),
+    radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.18), transparent 70%);
   --calm-card: rgba(28, 28, 32, 0.86);
   --calm-edge: rgba(255, 255, 255, 0.1);
   --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
@@ -51,11 +51,11 @@
   :root[data-look="liquid"]:not([data-theme="light"]) {
     --lq-base: #06070d;
     --lq-wash:
-      radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.48), transparent 70%),
-      radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.40), transparent 70%),
-      radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.34), transparent 70%),
-      radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.30), transparent 70%),
-      radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.28), transparent 70%);
+      radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.32), transparent 70%),
+      radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.26), transparent 70%),
+      radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.22), transparent 70%),
+      radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.2), transparent 70%),
+      radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.18), transparent 70%);
     --calm-card: rgba(28, 28, 32, 0.86);
     --calm-edge: rgba(255, 255, 255, 0.1);
     --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
