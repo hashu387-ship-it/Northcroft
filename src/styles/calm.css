@@ -51,6 +51,10 @@
   background: var(--fill);
   box-shadow: none;
 }
+/* The chat composer is a glass box but works as a text field: it keeps the field edge (3:1), and the
+   accent ring while you type. The doubled class and its place after the card rules above let it win. */
+:root:not([data-solid="true"]) .composer.composer { box-shadow: 0 0 0 1px var(--field-edge); }
+:root:not([data-solid="true"]) .composer.composer:focus-within { box-shadow: 0 0 0 2px var(--accent); }
 
 /* ---------------------------------------------------------------- fold lists (Tasks > People, Projects) */
 .fold-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
