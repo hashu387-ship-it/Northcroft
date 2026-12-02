@@ -1,0 +1,154 @@
+/* Liquid Glass look (Settings > Appearance > Look), after Apple's own iOS 26 apps.
+ *
+ *   Wallpaper   a soft colour wash behind everything (plain when Reduce transparency is on)
+ *   Glass       the floating layer only: tab bar, top bar, sidebar, buttons, menus, sheets
+ *   Content     cards stay clear and nearly solid, so text reads as well as on Calm
+ *   Colour      section and card icons sit on coloured tiles, like iPhone Settings
+ *
+ * Everything here is scoped to :root[data-look="liquid"], so Calm is untouched. Loaded after
+ * calm.css; the :root[data-look] prefix also outranks the page styles that load later.
+ */
+
+:root[data-look="liquid"] {
+  --lq-base: #eef1f8;
+  --lq-wash:
+    radial-gradient(60% 45% at 8% 4%, rgba(64, 125, 255, 0.5), transparent 70%),
+    radial-gradient(50% 40% at 96% 10%, rgba(190, 110, 255, 0.46), transparent 70%),
+    radial-gradient(55% 45% at 2% 62%, rgba(40, 200, 205, 0.4), transparent 70%),
+    radial-gradient(60% 50% at 100% 72%, rgba(255, 150, 90, 0.44), transparent 70%),
+    radial-gradient(55% 40% at 40% 104%, rgba(255, 100, 150, 0.36), transparent 70%);
+  /* Cards: clear and nearly solid. */
+  --calm-card: rgba(255, 255, 255, 0.82);
+  --calm-edge: rgba(255, 255, 255, 0.9);
+  --lq-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 6px 20px -10px rgba(30, 40, 90, 0.22);
+  /* Glass for buttons and fields that sit on the wallpaper. */
+  --lq-glass: rgba(255, 255, 255, 0.52);
+  --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px -6px rgba(30, 40, 90, 0.18);
+  --lq-blur: blur(14px) saturate(170%);
+  /* Secondary text a step darker than Calm's: it sits on colour as well as on white. */
+  --text-2: rgba(40, 40, 48, 0.86);
+  --text-3: rgba(40, 40, 48, 0.76);
+}
+:root[data-look="liquid"][data-theme="dark"] {
+  --lq-base: #06070d;
+  --lq-wash:
+    radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.48), transparent 70%),
+    radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.40), transparent 70%),
+    radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.34), transparent 70%),
+    radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.30), transparent 70%),
+    radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.28), transparent 70%);
+  --calm-card: rgba(28, 28, 32, 0.86);
+  --calm-edge: rgba(255, 255, 255, 0.1);
+  --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+  --lq-glass: rgba(60, 60, 70, 0.45);
+  --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  --text-2: rgba(235, 235, 245, 0.8);
+  --text-3: rgba(235, 235, 245, 0.66);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="liquid"]:not([data-theme="light"]) {
+    --lq-base: #06070d;
+    --lq-wash:
+      radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.48), transparent 70%),
+      radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.40), transparent 70%),
+      radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.34), transparent 70%),
+      radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.30), transparent 70%),
+      radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.28), transparent 70%);
+    --calm-card: rgba(28, 28, 32, 0.86);
+    --calm-edge: rgba(255, 255, 255, 0.1);
+    --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
+    --lq-glass: rgba(60, 60, 70, 0.45);
+    --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+    --text-2: rgba(235, 235, 245, 0.8);
+    --text-3: rgba(235, 235, 245, 0.66);
+  }
+}
+
+/* ---------------------------------------------------------------- wallpaper */
+:root[data-look="liquid"]:not([data-solid="true"]) .wallpaper { background: var(--lq-wash), var(--lq-base); }
+/* The page itself takes the base colour, so the screen edges and overscroll match the wallpaper
+   (the body stays clear: painted, it would cover the wallpaper). */
+:root[data-look="liquid"]:not([data-solid="true"]) { background: var(--lq-base); }
+:root[data-look="liquid"]:not([data-solid="true"]) body { background: transparent; }
+
+/* ---------------------------------------------------------------- cards: clear, nearly solid */
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer) {
+  box-shadow: var(--lq-card-shadow);
+}
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group) :is(.glass, .glass-strong, .solid, .group):not(.composer) {
+  box-shadow: none;
+}
+
+/* ---------------------------------------------------------------- glass buttons and controls
+ * Grey buttons, segmented controls and search boxes become small panes of glass. Filled
+ * (primary) buttons keep their colour and gain the glass highlight along the top. */
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.btn:not(.primary, .brand, .success, .danger, .warn, .ghost, .plain, .on-dark, .glassy, .chat-call), .icon-btn:not(.plain), .bar-btn, .tabs, .seg, .view-switch, .search-field) {
+  background-color: var(--lq-glass);
+  -webkit-backdrop-filter: var(--lq-blur);
+  backdrop-filter: var(--lq-blur);
+  box-shadow: var(--lq-glass-rim), var(--lq-glass-lift);
+}
+:root[data-look="liquid"]:not([data-solid="true"]) .search-field { box-shadow: inset 0 0 0 1px var(--field-edge), var(--lq-glass-lift); }
+:root[data-look="liquid"]:not([data-solid="true"]) .search-field:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+:root[data-look="liquid"] :is(.btn.primary, .btn.brand) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px -6px color-mix(in srgb, var(--accent-fill, var(--accent)) 70%, transparent); }
+/* Inside a card the glass would be invisible: the usual quiet fill there. */
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .solid, .group, .card) :is(.btn:not(.primary, .brand, .success, .danger, .warn, .ghost, .plain, .on-dark, .glassy, .chat-call), .icon-btn:not(.plain), .tabs, .seg, .search-field) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--fill);
+  box-shadow: none;
+}
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .solid, .group, .card) .search-field { box-shadow: inset 0 0 0 1px var(--field-edge); }
+
+/* ---------------------------------------------------------------- coloured icon tiles */
+/* Card titles: the icon on a tile in the card's colour (blue unless the card has a tone). */
+:root[data-look="liquid"] .card-head :is(h2, h3) > svg:first-child {
+  width: 26px;
+  height: 26px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--tile-fg, var(--accent));
+  color: #fff;
+  stroke-width: 2.2;
+}
+:root[data-look="liquid"] .home-calm .card-head h2 svg { color: #fff; }
+
+/* Sidebar: every section on its own colour, like iPhone Settings. */
+:root[data-look="liquid"] .nav a svg {
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 7px;
+  background: var(--nav-tile, var(--accent));
+  color: #fff;
+  stroke-width: 2.1;
+}
+:root[data-look="liquid"] .nav a { gap: 11px; }
+:root[data-look="liquid"] .nav a[href="/"] { --nav-tile: #007aff; }
+:root[data-look="liquid"] .nav a[href="/my-tasks"] { --nav-tile: #ff9500; }
+:root[data-look="liquid"] .nav a[href="/projects"] { --nav-tile: #5856d6; }
+:root[data-look="liquid"] .nav a[href="/vo-log"] { --nav-tile: #34c759; }
+:root[data-look="liquid"] .nav a[href="/submissions"] { --nav-tile: #af52de; }
+:root[data-look="liquid"] .nav a[href="/updates"] { --nav-tile: #30b0c7; }
+:root[data-look="liquid"] .nav a[href="/team"] { --nav-tile: #ff2d55; }
+:root[data-look="liquid"] .nav a[href="/chats"] { --nav-tile: #34c759; }
+:root[data-look="liquid"] .nav a[href="/calls"] { --nav-tile: #34c759; }
+:root[data-look="liquid"] .nav a[href="/announcements"] { --nav-tile: #ff9500; }
+:root[data-look="liquid"] .nav a[href="/calendar"] { --nav-tile: #ff3b30; }
+:root[data-look="liquid"] .nav a[href="/inbox"] { --nav-tile: #007aff; }
+:root[data-look="liquid"] .nav a[href="/attendance"] { --nav-tile: #30b0c7; }
+:root[data-look="liquid"] .nav a[href="/week"] { --nav-tile: #af52de; }
+:root[data-look="liquid"] .nav a[href="/workload"] { --nav-tile: #ff9500; }
+:root[data-look="liquid"] .nav a[href="/time"] { --nav-tile: #5856d6; }
+:root[data-look="liquid"] .nav a[href="/settings"] { --nav-tile: #8e8e93; }
+
+/* ---------------------------------------------------------------- dark: accent words on glass
+ * The colour behind the glass lifts it, so the selected tab and the "on" chips use the lighter
+ * accent to stay above 4.5:1. */
+:root[data-look="liquid"][data-theme="dark"] :is(.tabbar a.active, .vl-chip.on) { color: var(--accent-press, #8aa8f5); }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="liquid"]:not([data-theme="light"]) :is(.tabbar a.active, .vl-chip.on) { color: var(--accent-press, #8aa8f5); }
+}
