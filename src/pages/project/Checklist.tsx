@@ -49,9 +49,9 @@ export function Checklist({ task }: { task: Task }) {
   return (
     <div className="glass card">
       <div className="card-head">
-        <h3>
+        <h2>
           <ListChecks /> Checklist
-        </h3>
+        </h2>
         {items.length > 0 && (
           <span className="muted small">
             {doneCount} of {items.length} done

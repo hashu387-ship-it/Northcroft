@@ -55,6 +55,8 @@
 .vl-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .select.vl-status { width: auto; min-width: 190px; max-width: 100%; height: 32px; padding-top: 0; padding-bottom: 0; font-size: var(--t-foot); margin-left: auto; }
 @media (max-width: 699px) { .select.vl-status { margin-left: 0; flex: 1 1 100%; } }
+/* Touch screens: 16 px so an iPhone doesn't zoom the page when the filter is tapped, and a full-size tap area. */
+@media (pointer: coarse) { .select.vl-status { font-size: 16px; height: 44px; } }
 
 /* ---- dates to check */
 .vl-checks { padding: 8px 14px; border-radius: 14px; background: var(--orange-soft); color: var(--text); font-size: var(--t-foot); }

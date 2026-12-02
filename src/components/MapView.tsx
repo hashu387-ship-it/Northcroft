@@ -3,6 +3,7 @@ import L from "leaflet";
 import { Circle, CircleMarker, MapContainer, Marker, TileLayer, Tooltip, useMap, useMapEvents } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
 import { inkOn } from "@/lib/color";
+import { openPersonCard } from "./People";
 
 export interface MapPoint {
   id: string;
@@ -14,6 +15,8 @@ export interface MapPoint {
   /** A person's photo: the pin shows it as a circle (initials if there's no photo). */
   photo?: string | null;
   initials?: string;
+  /** Whose pin this is: clicking it (or Enter on it) opens their card. */
+  personId?: string;
 }
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -28,7 +31,30 @@ function PersonPin({ p, showLabels }: { p: MapPoint; showLabels: boolean }) {
     return L.divIcon({ className: "map-pin", html: `<div class="pin-face" style="background:${bg};color:${inkOn(bg)}">${text}${img}</div>`, iconSize: [40, 40] });
   }, [p.photo, p.initials, p.color]);
   return (
-    <Marker position={[p.lat, p.lng]} icon={icon}>
+    // Leaflet gives a pin a button role and a Tab stop; with nothing behind it that was a button that did
+    // nothing, so it opens the person's card. A pin with no person stays out of the Tab order.
+    <Marker
+      position={[p.lat, p.lng]}
+      icon={icon}
+      keyboard={!!p.personId}
+      eventHandlers={
+        p.personId
+          ? {
+              click: () => openPersonCard(p.personId!),
+              // Leaflet 1.9 doesn't turn Enter into a click, so a keyboard user gets the same with Enter or Space.
+              keydown: (e) => {
+                const k = (e.originalEvent as KeyboardEvent).key;
+                if (k === "Enter" || k === " ") {
+                  e.originalEvent.preventDefault();
+                  openPersonCard(p.personId!);
+                }
+              },
+              // The pin's name for screen readers (it would otherwise read as just the initials).
+              add: (e) => e.target.getElement()?.setAttribute("aria-label", `${p.label}, open their card`),
+            }
+          : undefined
+      }
+    >
       <Tooltip direction="top" offset={[0, -22]} permanent={showLabels}>
         {p.label}
       </Tooltip>

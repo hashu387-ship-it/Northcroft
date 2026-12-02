@@ -87,10 +87,10 @@ export function ProjectTasks({ project }: { project: Project }) {
           <div className="board hide-mobile">
             {TASK_STATUS_ORDER.map((s) => (
               <div key={s} className="board-col glass">
-                <h3>
+                <h2>
                   <span className="col-dot" style={{ background: COL_COLOR[s] }} />
                   {TASK_STATUS[s].label} <span className="count">{byStatus[s].length}</span>
-                </h3>
+                </h2>
                 {(s === "done" ? byStatus[s].slice(0, 12) : byStatus[s]).map((t) => (
                   <Link key={t.id} to={`/tasks/${t.id}`} className={t.status === "done" ? "board-card done" : "board-card"}>
                     <div className="t">{t.title}</div>
@@ -126,9 +126,9 @@ export function ProjectTasks({ project }: { project: Project }) {
 
       <div className="glass card">
         <div className="card-head">
-          <h3>
+          <h2>
             <Repeat /> Repeating tasks
-          </h3>
+          </h2>
         </div>
         <RecurringList projectId={project.id} />
       </div>

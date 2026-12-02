@@ -16,6 +16,9 @@
 .pp-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; min-height: 22px; }
 /* The contact buttons: one row of tiles with the label under the symbol, like an iPhone contact. */
 .pp-hero .pc-actions { margin: 6px 0 0; display: flex; flex-wrap: nowrap; gap: 6px; justify-content: center; width: 100%; max-width: 420px; }
+/* Six tiles need about 380 px. On a narrower phone they used to run off both edges (Message and Email
+   cut off and out of reach); there they now go onto a second row. */
+@media (max-width: 419px) { .pp-hero .pc-actions { flex-wrap: wrap; row-gap: 6px; } }
 /* Wide enough for the longest labels ("Message", "WhatsApp"), which used to be cut at the tile's edge. */
 .pp-hero .pc-actions > :is(.btn, .wa.button) {
   flex: 1 1 58px;
@@ -106,7 +109,7 @@
   color: var(--c);
 }
 .pp-day .n { font-size: 15px; font-weight: 650; }
-.pp-day .t { font-size: 10.5px; font-weight: 600; opacity: 0.9; }
+.pp-day .t { font-size: 11px; font-weight: 600; opacity: 0.9; }
 .pp-day.s-in { --c: var(--green); }
 .pp-day.s-late { --c: var(--orange); }
 .pp-day.s-absent { --c: var(--red); }

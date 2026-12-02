@@ -51,6 +51,7 @@ export function TeamBoard() {
             // Show their photo on the map (or initials if the photo can't load).
             photo: p?.avatar_url ?? null,
             initials: p ? initials(p.full_name) : "?",
+            personId: r.user_id,
           };
         }),
     [rows, people],

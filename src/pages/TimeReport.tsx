@@ -127,7 +127,7 @@ export default function TimeReport() {
           {r.days.length > 1 && (
             <div className="glass card tr-days">
               <div className="card-head">
-                <h3 className="tone-teal">Hours per day</h3>
+                <h2 className="tone-teal">Hours per day</h2>
               </div>
               <div className="tr-bars" role="list">
                 {r.days.map((d, i) => {

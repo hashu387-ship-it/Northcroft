@@ -144,9 +144,9 @@ export default function Workload() {
       {unassigned.length > 0 && (
         <div className="glass card" style={{ marginBottom: 16 }}>
           <div className="card-head">
-            <h3>
+            <h2>
               <BarChart3 /> Not assigned to anyone
-            </h3>
+            </h2>
             <span className="muted small">{unassigned.length}</span>
           </div>
           {unassigned.map((t) => (
@@ -157,9 +157,9 @@ export default function Workload() {
 
       <div className="glass card">
         <div className="card-head">
-          <h3>
+          <h2>
             <Repeat /> All repeating tasks
-          </h3>
+          </h2>
         </div>
         <RecurringList showProject />
       </div>

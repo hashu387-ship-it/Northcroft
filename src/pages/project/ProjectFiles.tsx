@@ -197,9 +197,9 @@ export function ProjectFiles({ project }: { project: Project }) {
     <>
       <DropZone className="glass card stack project-folder" onFiles={(fs) => uploadRef.current?.(fs)} label={`Drop to add to ${current ? current.name : "the Project folder"}`}>
         <div className="card-head">
-          <h3>
+          <h2>
             <FolderOpen /> Project folder
-          </h3>
+          </h2>
         </div>
         <div className="row wrap pf-toolbar">
           <button className="btn small" type="button" onClick={() => setNaming({ mode: "new" })}>
@@ -326,9 +326,9 @@ export function ProjectFiles({ project }: { project: Project }) {
 
       <div className="glass card stack project-linked-files">
         <div className="card-head">
-          <h3>
+          <h2>
             <Layers /> From tasks and VOs
-          </h3>
+          </h2>
         </div>
         <span className="faint tiny">Files and links added on this project's tasks, VOs, announcements and chat. To change one, open it where it was added.</span>
         <Attachments projectId={project.id} canUpload={false} filter={linkedFile} fromLabel={fromLabel} hideWhenEmpty />

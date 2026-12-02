@@ -294,9 +294,9 @@ export function TrackedPanel({ task }: { task: Task }) {
   return (
     <div className="glass card trk-card">
       <div className="card-head">
-        <h3 className="tone-orange">
+        <h2 className="tone-orange">
           <Timer /> Countdown and steps
-        </h3>
+        </h2>
         {total > 0 && (
           <span className="muted small">
             {done} of {total} steps done
@@ -335,9 +335,9 @@ export function TaskTimeCard({ task }: { task: Task }) {
   return (
     <div className="glass card trk-timecard">
       <div className="card-head">
-        <h3 className="tone-teal">
+        <h2 className="tone-teal">
           <Timer /> Time on this task
-        </h3>
+        </h2>
       </div>
       <div className="trk-timelist">
         {ids.map((id) => {

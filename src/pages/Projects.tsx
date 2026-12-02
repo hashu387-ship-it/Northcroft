@@ -149,7 +149,7 @@ export default function Projects() {
                   {!p.cover_url && <ProjectTile project={p} />}
                   <div style={{ minWidth: 0, flex: 1 }}>
                     {p.code && p.cover_url && <div className="code">{p.code}</div>}
-                    <h3>{p.name}</h3>
+                    <h2>{p.name}</h2>
                     {(mine.has(p.id) || s.overdue > 0) && (
                       <div className="project-card-flags">
                         {mine.has(p.id) && <Pill tone="blue">Your project</Pill>}

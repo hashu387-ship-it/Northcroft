@@ -110,9 +110,9 @@ export function Overview({ project }: { project: Project }) {
       <div className="grid-2">
         <div className="glass card">
           <div className="card-head">
-            <h3>
+            <h2>
               <CalendarClock /> Deadlines
-            </h3>
+            </h2>
           </div>
           {deadlines.length === 0 ? (
             <Empty title="No deadlines in the next two weeks" />
@@ -149,7 +149,7 @@ export function Overview({ project }: { project: Project }) {
       {review.length > 0 && (
         <div className="glass card">
           <div className="card-head">
-            <h3>Waiting for review</h3>
+            <h2>Waiting for review</h2>
           </div>
           <div className="list">
             {review.map((t) => (
@@ -168,9 +168,9 @@ export function Overview({ project }: { project: Project }) {
 
       <div className="glass card">
         <div className="card-head">
-          <h3>
+          <h2>
             <History /> Recent activity
-          </h3>
+          </h2>
           <Link to={`/projects/${project.id}/activity`}>See all</Link>
         </div>
         {activity.isLoading ? <Loading /> : <ActivityFeed items={activity.data ?? []} taskTitles={titles} />}
@@ -211,9 +211,9 @@ function ProjectTeamCard({ project, workload }: { project: Project; workload: [s
   return (
     <div className="glass card project-team">
       <div className="card-head">
-        <h3>
+        <h2>
           <Users /> Project team
-        </h3>
+        </h2>
         {canAssign && (
           <button type="button" className="btn small" onClick={() => setEditing(true)}>
             <UserPen /> Edit team

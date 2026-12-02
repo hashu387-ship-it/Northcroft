@@ -204,7 +204,16 @@
    are set in their own files. */
 
 /* ---------------------------------------------------------------- easier to tap
- * On touch screens the small text links and round buttons keep their look but answer to a larger
+ * With a mouse, the same small text links answer to at least 24 x 24 px (WCAG 2.2 target size);
+ * several were 18 to 20 px tall. Nothing moves: the extra area is an invisible layer. */
+@media (pointer: fine) {
+  :is(a.link, button.link, .card-head > a, .hc-card > header a, .person-link, .tick, .wa.small, .btn.small, .section-title[type="button"], button.section-title, .td-crumb, .du-task-title) { position: relative; }
+  :is(a.link, button.link, .card-head > a, .hc-card > header a, .person-link, .tick, .wa.small, .btn.small, .section-title[type="button"], button.section-title, .td-crumb, .du-task-title)::after { content: ""; position: absolute; inset: -4px -2px; }
+  .tick.tick::after { inset: -6px; } /* doubled class: the shared rule above outranks a single one */
+  a.pill { position: relative; }
+  a.pill::after { content: ""; position: absolute; inset: -2px; }
+}
+/* On touch screens the small text links and round buttons keep their look but answer to a larger
  * area around them (at least about 40px), so a thumb doesn't miss. */
 @media (pointer: coarse) {
   :is(a.link, button.link, .card-head > a, .hc-card > header a, .person-link, .tick, .wa.small, .btn.small, .section-title[type="button"], button.section-title, .td-crumb, .du-task-title) { position: relative; }
@@ -213,7 +222,7 @@
     position: absolute;
     inset: -9px -6px;
   }
-  .tick::after { inset: -13px; }
+  .tick.tick::after { inset: -13px; }
   a.pill { position: relative; }
   a.pill::after { content: ""; position: absolute; inset: -9px -4px; }
   .du-quick button { min-height: 34px; padding-left: 12px; padding-right: 12px; }
@@ -244,7 +253,7 @@
 }
 .project-cover.card { height: 88px; margin: -16px -16px 2px; }
 .project-card-head { gap: 12px; }
-.project-card-head h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.project-card-head :is(h2, h3) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .project-card .figures { border-top-width: 0.5px; border-top-color: var(--calm-edge); }
 .project-hero-head h1 { margin: 0; }
 @media (max-width: 599px) {
@@ -282,3 +291,22 @@ button.view-chip.view-save svg { width: 14px; height: 14px; }
 button.view-chip.view-save:hover { background: var(--fill); }
 .views-row { margin: 8px 0 2px; }
 .vlog-page .views-row { margin: 0; }
+
+/* ---------------------------------------------------------------- skip to content
+ * The first thing Tab reaches on every page. Hidden until it has keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 10px;
+  z-index: 1000;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--accent-fill, var(--accent));
+  color: #fff;
+  font-weight: 600;
+  font-size: var(--t-foot);
+  text-decoration: none;
+  transform: translateY(calc(-100% - 20px));
+}
+.skip-link:focus-visible { transform: none; outline: 2px solid var(--text); outline-offset: 2px; }
+.main h1[tabindex="-1"]:focus, .main:focus { outline: none; }

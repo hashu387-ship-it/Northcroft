@@ -48,7 +48,7 @@
   line-height: 1.1;
 }
 .leave-date b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.leave-date small { font-size: 10.5px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
+.leave-date small { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.04em; }
 .leave-date.off { background: var(--fill); color: var(--text-3); }
 .leave-more { align-self: center; margin-top: 6px; }
 

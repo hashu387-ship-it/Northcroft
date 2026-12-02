@@ -703,10 +703,10 @@ function Register({ vos, packages, files, rowProps, onOpen }: { vos: Variation[]
       <div className="vlog-cards">
         {packages.map((p) => (
           <Fragment key={p.id}>
-            <h3 className="vl-pkg-h">
+            <h2 className="vl-pkg-h">
               <span className="vlog-dot" style={{ background: p.color ?? "var(--text-3)" }} />
               {p.name}
-            </h3>
+            </h2>
             {vos
               .filter((v) => v.project_id === p.id)
               .map((v) => {

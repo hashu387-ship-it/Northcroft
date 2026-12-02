@@ -132,7 +132,7 @@
   padding: 4px 0;
   line-height: 1.1;
 }
-.event-date small { display: block; font-size: 10.5px; font-weight: 650; text-transform: uppercase; color: var(--red); letter-spacing: 0.04em; }
+.event-date small { display: block; font-size: 11px; font-weight: 650; text-transform: uppercase; color: var(--red); letter-spacing: 0.04em; }
 .event-date b { font-size: 16px; }
 
 /* ---------------------------------------------------------------- inbox */

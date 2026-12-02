@@ -619,9 +619,9 @@ export default function TaskDetail() {
 
           <div className="glass card">
             <div className="card-head">
-              <h3>
+              <h2>
                 <Paperclip /> Files
-              </h3>
+              </h2>
             </div>
             <Attachments taskId={t.id} projectId={t.project_id} repeatOf={t.repeat_of ?? t.recurring_id} />
             <DriveLinks taskId={t.id} projectId={t.project_id} repeatOf={t.repeat_of ?? t.recurring_id} />
@@ -629,9 +629,9 @@ export default function TaskDetail() {
 
           <div className="glass card">
             <div className="card-head">
-              <h3>
+              <h2>
                 <MessageCircle /> Comments
-              </h3>
+              </h2>
               <button type="button" className="btn small glassy" onClick={() => setCatchUp(true)} title="A short summary of this task and its comments">
                 <Sparkles /> Summary
               </button>
@@ -661,9 +661,9 @@ export default function TaskDetail() {
 
           <div className="glass card">
             <div className="card-head">
-              <h3>
+              <h2>
                 <History /> History
-              </h3>
+              </h2>
             </div>
             {activity.isLoading ? <Loading /> : <ActivityFeed items={activity.data ?? []} />}
           </div>
@@ -775,9 +775,9 @@ export default function TaskDetail() {
     return (
       <div className="glass card">
         <div className="card-head">
-          <h3>
+          <h2>
             <FileText /> Details
-          </h3>
+          </h2>
         </div>
         <div className="kv">
           <Row label="Assigned to">

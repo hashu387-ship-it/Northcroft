@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
 import { isMorphing, morphBack } from "@/lib/morph";
 import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import {
@@ -154,6 +154,18 @@ export default function AppShell() {
   }, [shellShown]);
 
   const mainRef = useRef<HTMLElement>(null);
+  // Focus the page's title (or the page itself) without changing the address, so the router doesn't treat "#main" as a new page.
+  const skipToContent = (e: ReactMouseEvent) => {
+    e.preventDefault();
+    const main = mainRef.current;
+    if (!main) return;
+    const target = main.querySelector<HTMLElement>("h1") ?? main;
+    if (!target.hasAttribute("tabindex")) {
+      target.setAttribute("tabindex", "-1");
+      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
+    }
+    target.focus();
+  };
   const layerRef = useRef<HTMLDivElement>(null);
   const ptrRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -261,6 +273,10 @@ export default function AppShell() {
 
   return (
     <div className="app">
+      {/* Keyboard users land here first: one Tab, Enter, and they skip the sidebar's links. */}
+      <a className="skip-link" href="#main" onClick={skipToContent}>
+        Skip to content
+      </a>
       <Wallpaper />
 
       <aside className="sidebar glass">
@@ -323,7 +339,7 @@ export default function AppShell() {
       <OfflineBar />
       <OutboxRunner userId={me.id} />
 
-      <main className="main" ref={mainRef}>
+      <main className="main" id="main" ref={mainRef}>
         <div className="ptr" ref={ptrRef} aria-hidden>
           <RefreshCw />
         </div>
