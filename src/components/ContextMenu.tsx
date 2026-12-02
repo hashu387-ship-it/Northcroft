@@ -29,6 +29,8 @@ interface Open {
   clone: HTMLElement;
   items: MenuItem[][];
   title?: string;
+  /** Something above the actions, such as a row of reactions. It gets the close function. */
+  header?: (close: () => void) => ReactNode;
 }
 
 let setOpenGlobal: ((o: Open | null) => void) | null = null;
@@ -126,6 +128,7 @@ function MenuLayer({ open, onClose }: { open: Open; onClose: () => void }) {
         aria-label={open.title ?? "Actions"}
         style={{ top: pos?.top ?? -9999, left: pos?.left ?? 0, ["--ctx-origin" as string]: pos?.origin ?? "top left", visibility: pos ? "visible" : "hidden" }}
       >
+        {open.header && <div className="ctx-head">{open.header(onClose)}</div>}
         {open.title && <div className="ctx-title">{open.title}</div>}
         {open.items.map((group, gi) => (
           <div key={gi} className="ctx-group">
@@ -166,7 +169,7 @@ function groupsOf(items: MenuItems): MenuItem[][] {
 }
 
 /** Open a menu for an element straight away (from a ··· button, say). */
-export function openContextMenu(el: HTMLElement, items: MenuItems, title?: string) {
+export function openContextMenu(el: HTMLElement, items: MenuItems, title?: string, header?: Open["header"]) {
   const groups = groupsOf(items);
   if (!groups.length || !setOpenGlobal) return;
   const rect = el.getBoundingClientRect();
@@ -177,7 +180,7 @@ export function openContextMenu(el: HTMLElement, items: MenuItems, title?: strin
   clone.style.transform = "none";
   clone.removeAttribute("id");
   haptic("press");
-  setOpenGlobal({ rect, clone, items: groups, title });
+  setOpenGlobal({ rect, clone, items: groups, title, header });
 }
 
 /**

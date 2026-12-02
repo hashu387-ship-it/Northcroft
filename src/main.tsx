@@ -7,6 +7,7 @@ import { ConfirmProvider, ToastProvider } from "@/components/ui";
 import { startScrollHints } from "@/lib/scrollHints";
 import App from "./App";
 import { applyAppearance, migrateAppearance } from "@/lib/appearance";
+import { ensureLens } from "@/lib/lens";
 import { startChrome } from "@/lib/chrome";
 import "./styles/core.css";
 import "./styles/index.css";
@@ -26,6 +27,9 @@ try {
   /* storage can be blocked */
 }
 applyAppearance();
+// The glass lens edges (Chromium only; does nothing elsewhere).
+if (document.body) ensureLens();
+else document.addEventListener("DOMContentLoaded", ensureLens);
 
 startScrollHints();
 startChrome();

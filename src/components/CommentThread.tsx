@@ -3,6 +3,7 @@ import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, typ
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import clsx from "clsx";
+import { openContextMenu } from "./ContextMenu";
 import {
   ArrowDown,
   Check,
@@ -150,7 +151,6 @@ export function CommentThread({
   const direct = scope.kind === "conversation" && scope.direct;
   const chatKey = chatKeyOf(scope);
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
-  const [menuFor, setMenuFor] = useState<Comment | null>(null);
   const [seenFor, setSeenFor] = useState<Comment | null>(null);
   const [atBottom, setAtBottom] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
@@ -303,7 +303,6 @@ export function CommentThread({
   }
 
   async function remove(c: Comment) {
-    setMenuFor(null);
     const ok = await confirm({ title: "Delete message?", message: "It will be removed for everyone.", confirmLabel: "Delete", danger: true });
     if (!ok) return;
     try {
@@ -321,7 +320,6 @@ export function CommentThread({
   }
 
   async function react(c: Comment, kind: ReactionKind) {
-    setMenuFor(null);
     const mine = reactions.data?.get(c.id)?.find((r) => r.user_id === me.id)?.reaction ?? null;
     try {
       await setReaction(c.id, me.id, mine === kind ? null : kind);
@@ -332,7 +330,6 @@ export function CommentThread({
   }
 
   async function copy(c: Comment) {
-    setMenuFor(null);
     try {
       await navigator.clipboard.writeText(c.transcript && c.voice_path ? c.transcript : c.body);
       toast("Copied", "info");
@@ -342,17 +339,53 @@ export function CommentThread({
   }
 
   function reply(c: Comment) {
-    setMenuFor(null);
     setReplyTo(c);
   }
 
   function forward(c: Comment) {
-    setMenuFor(null);
     setForwardFor(c);
   }
 
+  /** The message's actions, in a floating glass menu at the message (press and hold, right-click or the ··· button). */
+  function openMessageMenu(c: Comment, el: HTMLElement) {
+    const mineMsg = reactions.data?.get(c.id)?.find((x) => x.user_id === me.id)?.reaction ?? null;
+    openContextMenu(
+      el,
+      [
+        { label: "Reply", icon: <CornerUpLeft />, run: () => reply(c) },
+        !polls.get(c.id) && { label: "Forward", icon: <Forward />, run: () => forward(c) },
+        canPin && (pinnedIds.has(c.id) ? { label: "Unpin", icon: <PinOff />, run: () => togglePin(c) } : { label: "Pin", icon: <Pin />, run: () => togglePin(c) }),
+        { label: "Copy text", icon: <Copy />, run: () => copy(c) },
+        null,
+        isChat && c.author_id === me.id && { label: "Seen by", icon: <Info />, run: () => setSeenFor(c) },
+        null,
+        (c.author_id === me.id || (scope.kind !== "conversation" && me.role === "manager")) && { label: "Delete", icon: <Trash2 />, danger: true, run: () => remove(c) },
+      ],
+      undefined,
+      (close) => (
+        <div className="react-row" role="group" aria-label="React">
+          {REACTIONS.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              className={clsx("react-btn", mineMsg === r.key && "on")}
+              style={{ ["--rx" as string]: r.color }}
+              onClick={() => {
+                close();
+                void react(c, r.key);
+              }}
+              aria-label={r.label}
+              title={r.label}
+            >
+              <r.icon />
+            </button>
+          ))}
+        </div>
+      ),
+    );
+  }
+
   async function togglePin(c: Comment) {
-    setMenuFor(null);
     const on = pinnedIds.has(c.id);
     try {
       await pinMessage(c.id, !on);
@@ -442,7 +475,7 @@ export function CommentThread({
                 author={author}
                 flash={flash === c.id}
                 onReply={() => reply(c)}
-                onMenu={() => setMenuFor(c)}
+                onMenu={(el) => openMessageMenu(c, el)}
               >
                 {!mine && !direct && !cont && (
                   <button type="button" className="who who-btn" onClick={() => author && openPersonCard(author.id)}>
@@ -587,65 +620,6 @@ export function CommentThread({
         dropFiles={dropFiles}
       />
 
-      <Sheet open={!!menuFor} onClose={() => setMenuFor(null)} title="Message">
-        {menuFor && (
-          <div className="stack" style={{ gap: 14 }}>
-            <div className="react-row" role="group" aria-label="React">
-              {REACTIONS.map((r) => {
-                const on = reactions.data?.get(menuFor.id)?.some((x) => x.user_id === me.id && x.reaction === r.key);
-                return (
-                  <button key={r.key} type="button" className={clsx("react-btn", on && "on")} style={{ ["--rx" as string]: r.color }} onClick={() => react(menuFor, r.key)} aria-label={r.label} title={r.label}>
-                    <r.icon />
-                  </button>
-                );
-              })}
-            </div>
-            <div className="menu-list">
-              <button type="button" onClick={() => reply(menuFor)}>
-                <CornerUpLeft /> Reply
-              </button>
-              {!polls.get(menuFor.id) && (
-                <button type="button" onClick={() => forward(menuFor)}>
-                  <Forward /> Forward
-                </button>
-              )}
-              {canPin && (
-                <button type="button" onClick={() => togglePin(menuFor)}>
-                  {pinnedIds.has(menuFor.id) ? (
-                    <>
-                      <PinOff /> Unpin
-                    </>
-                  ) : (
-                    <>
-                      <Pin /> Pin
-                    </>
-                  )}
-                </button>
-              )}
-              <button type="button" onClick={() => copy(menuFor)}>
-                <Copy /> Copy text
-              </button>
-              {isChat && menuFor.author_id === me.id && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSeenFor(menuFor);
-                    setMenuFor(null);
-                  }}
-                >
-                  <Info /> Seen by
-                </button>
-              )}
-              {(menuFor.author_id === me.id || (scope.kind !== "conversation" && me.role === "manager")) && (
-                <button type="button" className="danger" onClick={() => remove(menuFor)}>
-                  <Trash2 /> Delete
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-      </Sheet>
-
       <Sheet open={!!seenFor} onClose={() => setSeenFor(null)} title="Seen by">
         {seenFor && <SeenList c={seenFor} audience={audience} reads={reads.data ?? {}} />}
       </Sheet>
@@ -686,10 +660,12 @@ function Message({
   author: Profile | undefined;
   flash: boolean;
   onReply: () => void;
-  onMenu: () => void;
+  onMenu: (el: HTMLElement) => void;
   children: ReactNode;
 }) {
   const [dx, setDx] = useState(0);
+  const bubble = useRef<HTMLDivElement>(null);
+  const menu = () => bubble.current && onMenu(bubble.current);
   const start = useRef<{ x: number; y: number; t: number } | null>(null);
   const press = useRef<number>(0);
 
@@ -701,7 +677,7 @@ function Message({
       start.current = null;
       setDx(0);
       navigator.vibrate?.(10);
-      onMenu();
+      menu();
     }, 520);
   }
   function move(e: ReactPointerEvent) {
@@ -730,11 +706,12 @@ function Message({
       data-msg={c.id}
       onContextMenu={(e) => {
         e.preventDefault();
-        onMenu();
+        menu();
       }}
     >
       {showAuthor && (cont ? <span className="avatar-gap" /> : <PersonAvatar person={author} size={28} />)}
       <div
+        ref={bubble}
         className="bubble"
         style={dx ? { transform: `translateX(${dx}px)` } : undefined}
         onPointerDown={down}
@@ -753,10 +730,10 @@ function Message({
         <button type="button" className="icon-btn small plain" onClick={onReply} aria-label="Reply" title="Reply">
           <CornerUpLeft />
         </button>
-        <button type="button" className="icon-btn small plain" onClick={onMenu} aria-label="React and more" title="React and more">
+        <button type="button" className="icon-btn small plain" onClick={menu} aria-label="React and more" title="React and more">
           <SmilePlus />
         </button>
-        <button type="button" className="icon-btn small plain" onClick={onMenu} aria-label="More" title="More">
+        <button type="button" className="icon-btn small plain" onClick={menu} aria-label="More" title="More">
           <EllipsisVertical />
         </button>
       </div>

@@ -62,6 +62,31 @@ export interface Release {
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
   {
+    // Same day again: "2026-12-02-glass" sorts after "2026-12-02-calls", so it is shown as new.
+    id: "2026-12-02-glass",
+    date: "2026-12-02",
+    items: [
+      {
+        id: "qs-team-glass",
+        icon: Palette,
+        color: "#374865",
+        title: () => "A new look: QS Team Glass",
+        body: () =>
+          "The app now floats on a slow navy and red colour stage, with clear, thick glass for everything you read and tap. Your place in the app is in navy, the chosen tab or filter in red. Overdue stays red; done is teal and due soon amber. If the glass is hard to read for you, turn on Reduce transparency in Settings > Appearance.",
+        to: "/settings/appearance",
+        cta: "Appearance settings",
+      },
+      {
+        id: "message-menu",
+        icon: Sparkles,
+        color: "#9B1C22",
+        title: () => "Message actions, right at the message",
+        body: () =>
+          "Press and hold a message (or right-click it on a computer) and its actions open in a glass menu beside it: a reaction, Reply, Forward, Pin, Copy text, Seen by and Delete.",
+      },
+    ],
+  },
+  {
     // Same day as the release below: the id still sorts after it ("2026-12-02-calls" > "2026-12-02"),
     // so people who have seen that one are shown this one.
     id: "2026-12-02-calls",

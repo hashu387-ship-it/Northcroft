@@ -6,15 +6,14 @@
 //   density   list rows: Compact, Standard, Roomy                            data-density
 //   solid     Reduce transparency: the glass turns solid                      data-solid
 //   accent    Northcroft navy (standard) or Apple blue                          data-accent="apple"
-//   look      Calm (plain cards on a quiet background) or Liquid Glass (colour     data-look="liquid"
-//             wallpaper, coloured icon tiles, glass bars and buttons)
+// The look is always Liquid Glass (data-look="liquid", styles/liquid.css): a soft colour wallpaper,
+// coloured icon tiles and glass bars and buttons. It replaced the Calm look in December 2026.
 // The styles that read these are in styles/core.css.
 export type ThemePref = "system" | "light" | "dark";
 export type GlassPref = "clear" | "default" | "tinted";
 export type TextPref = "s" | "m" | "l" | "xl";
 export type DensityPref = "compact" | "standard" | "roomy";
 export type AccentPref = "northcroft" | "apple";
-export type LookPref = "calm" | "liquid";
 
 export interface Appearance {
   theme: ThemePref;
@@ -23,7 +22,6 @@ export interface Appearance {
   density: DensityPref;
   solid: boolean;
   accent: AccentPref;
-  look: LookPref;
 }
 
 const KEYS = {
@@ -33,7 +31,6 @@ const KEYS = {
   density: "nc-density",
   solid: "nc-solid-v2",
   accent: "nc-accent",
-  look: "nc-look",
 } as const;
 
 function get(key: string): string | null {
@@ -66,7 +63,6 @@ export function readAppearance(): Appearance {
     density: d === "compact" || d === "roomy" ? d : "standard",
     solid: get(KEYS.solid) === "true",
     accent: get(KEYS.accent) === "apple" ? "apple" : "northcroft",
-    look: get(KEYS.look) === "liquid" ? "liquid" : "calm",
   };
 }
 
@@ -83,10 +79,9 @@ export function applyAppearance(a: Appearance = readAppearance()) {
   else root.dataset.density = a.density;
   if (a.solid) root.dataset.solid = "true";
   else delete root.dataset.solid;
-  if (a.accent === "apple") root.dataset.accent = "apple";
-  else delete root.dataset.accent;
-  if (a.look === "liquid") root.dataset.look = "liquid";
-  else delete root.dataset.look;
+  // Buttons and links are the QS Team Glass navy for everyone now (the Apple blue choice is gone).
+  delete root.dataset.accent;
+  root.dataset.look = "liquid";
   // The colour background is gone: nothing left over from a phone that had it switched off.
   delete root.dataset.wash;
   window.dispatchEvent(new Event("nc-appearance"));
@@ -100,7 +95,6 @@ export function saveAppearance(patch: Partial<Appearance>) {
   put(KEYS.density, next.density === "standard" ? null : next.density);
   put(KEYS.solid, next.solid ? "true" : null);
   put(KEYS.accent, next.accent === "apple" ? "apple" : null);
-  put(KEYS.look, next.look === "liquid" ? "liquid" : null);
   put("nc-wash", null);
   applyAppearance(next);
   return next;

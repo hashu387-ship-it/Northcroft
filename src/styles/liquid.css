@@ -1,154 +1,677 @@
-/* Liquid Glass look (Settings > Appearance > Look), after Apple's own iOS 26 apps.
+/* QS Team Glass (December 2026): the app's only look, built to the team's own design system
+ * ("QS Team Glass", the zip of the design-system artifact). Three layers on every screen:
  *
- *   Wallpaper   a soft colour wash behind everything, kept gentle (plain when Reduce transparency is on)
- *   Glass       the floating layer only: tab bar, top bar, sidebar, buttons, menus, sheets
- *   Content     cards stay clear and nearly solid, so text reads as well as on Calm
- *   Colour      section and card icons sit on coloured tiles, like iPhone Settings
+ *   Stage     navy, red and mist colour fields on a light canvas, drifting slowly (still with Reduce
+ *             Motion). Colour only: no text sits straight on it.
+ *   Glass     very clear thick glass (about 50% in light, 40% in dark) for everything people read and
+ *             tap; text on it carries a soft frost halo so it reads over any part of the stage.
+ *   Navy      one navy glass hero per screen (the Home header, a project or person header).
  *
- * Everything here is scoped to :root[data-look="liquid"], so Calm is untouched. Loaded after
- * calm.css; the :root[data-look] prefix also outranks the page styles that load later.
+ * Buttons are puffy clay-soft glass capsules (navy for the main action), the selected tab is navy,
+ * the selected segment red; red is also unread counts and, by the team's choice, overdue and late.
+ * Done is teal and due soon amber. Menus and sheets use the deepest glass.
+ *
+ * Scoped to :root[data-look="liquid"], which appearance.ts always sets. Loaded after calm.css; the
+ * :root[data-look] prefix also outranks the page styles that load later. Reduce Transparency (the
+ * app's switch or the device's) turns every glass surface solid.
  */
 
+/* ================================================================ tokens (from tokens.css) */
 :root[data-look="liquid"] {
-  --lq-base: #eef1f8;
-  --lq-wash:
-    radial-gradient(60% 45% at 8% 4%, rgba(64, 125, 255, 0.3), transparent 70%),
-    radial-gradient(50% 40% at 96% 10%, rgba(190, 110, 255, 0.26), transparent 70%),
-    radial-gradient(55% 45% at 2% 62%, rgba(40, 200, 205, 0.22), transparent 70%),
-    radial-gradient(60% 50% at 100% 72%, rgba(255, 150, 90, 0.25), transparent 70%),
-    radial-gradient(55% 40% at 40% 104%, rgba(255, 100, 150, 0.2), transparent 70%);
-  /* Cards: clear and nearly solid. */
-  --calm-card: rgba(255, 255, 255, 0.82);
-  --calm-edge: rgba(255, 255, 255, 0.9);
-  --lq-card-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 6px 20px -10px rgba(30, 40, 90, 0.22);
-  /* Glass for buttons and fields that sit on the wallpaper. */
-  --lq-glass: rgba(255, 255, 255, 0.52);
-  --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px -6px rgba(30, 40, 90, 0.18);
-  --lq-blur: blur(14px) saturate(170%);
-  /* Secondary text a step darker than Calm's: it sits on colour as well as on white. */
-  --text-2: rgba(40, 40, 48, 0.86);
-  --text-3: rgba(40, 40, 48, 0.76);
+  --qg-canvas: #e9edf5;
+  --qg-backdrop-navy: #374865;
+  --qg-backdrop-red: #9b1c22;
+  --qg-backdrop-mist: #a9b8d4;
+  /* Clearer than the system's first cut (50%), at the team's request (2 Dec). */
+  --qg-glass-thick: #ffffff59;
+  --qg-glass-regular: #ffffff40;
+  --qg-glass-thin: #ffffff26;
+  --qg-glass-navy: #2f3e5ac7;
+  --qg-glass-solid: #f7f8fb;
+  --qg-glass-navy-solid: #2f3e5a;
+  --qg-glass-edge: #ffffffe6;
+  --qg-glass-stroke: #1f2a3d1f;
+  --qg-glass-rim: #fffffff2;
+  --qg-glass-rim-low: #ffffff8c;
+  --qg-glass-sheen: #ffffff73;
+  --qg-glass-frost: #fffffff2;
+  --qg-glass-frost-navy: #1f2a3dd9;
+  --qg-glass-primary: #2f3e5ae6;
+  --qg-glass-accent: #9b1c22d9;
+  --qg-ink: #1a2232;
+  /* A step darker than the system's #2f3647: on the clearer glass it holds 4.5:1 over the red. */
+  --qg-ink-muted: #232a39;
+  --qg-on-glass-navy: #ffffff;
+  --qg-on-glass-navy-muted: #e1e6f0;
+  --qg-primary: #374865;
+  --qg-on-primary: #ffffff;
+  --qg-primary-ink: #283550;
+  --qg-primary-soft: #dde4f0;
+  --qg-accent: #9b1c22;
+  --qg-on-accent: #ffffff;
+  --qg-accent-ink: #9b1c22;
+  --qg-accent-soft: #f8dcdc;
+  --qg-success: #0a6170;
+  --qg-success-soft: #d7eeef;
+  --qg-warning: #7a5800;
+  --qg-warning-soft: #f7ecc9;
+  --qg-danger: #922f00;
+  --qg-danger-soft: #fde4d2;
+  --qg-field-stroke: #66738c;
+  --qg-shadow-glass: 0 1px 2px #1f2a3d14, 0 8px 24px #1f2a3d1f, 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16);
+  --qg-shadow-float: 0 2px 6px #1f2a3d1a, 0 18px 40px #1f2a3d33, 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16);
+  --qg-glass-highlight: inset 0 1px 0 #ffffffe6, inset 0 0 0 1px #ffffff59, 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.16);
+  --qg-focus-dark: #1a2232;
+  --qg-focus-light: #ffffff;
+  --qg-glass-volume: inset 0 2px 1px #ffffffe6, inset 0 -10px 16px #ffffff4d, inset 0 -2px 4px #1f2a3d40, inset 8px 0 14px #ffffff1a, 0 12px 24px #1f2a3d40, 0 3px 6px #1f2a3d2e;
+  /* The same volume for filled glass (red and navy selections): its bottom glow is left out, so white words stay above 4.5:1. */
+  --qg-fill-volume: inset 0 2px 1px #ffffff99, inset 0 -2px 4px #1f2a3d40, 0 12px 24px #1f2a3d40, 0 3px 6px #1f2a3d2e;
+  /* Built from the tokens. The rim is thick glass (the team asked for thicker): a bright edge top-left, a
+     softer reflection bottom-right, a glow inside the thickness, light pooling along the bottom and a
+     shade under the top edge. Then the frost halo and the sheen. */
+  --qg-rim:
+    inset 2.5px 2.5px 1px -1.5px var(--qg-glass-rim),
+    inset -2.5px -2.5px 1px -1.5px var(--qg-glass-rim-low),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.5),
+    inset 0 0 7px 2px rgba(255, 255, 255, 0.3),
+    inset 0 -24px 30px -26px rgba(255, 255, 255, 0.85),
+    inset 0 22px 26px -26px rgba(15, 25, 45, 0.22);
+  /* Two tighter layers than the system's halo: the clearer glass needs them to keep words at 4.5:1. */
+  --qg-halo: 0 0 1px var(--qg-glass-frost), 0 0 3px var(--qg-glass-frost), 0 0 6px var(--qg-glass-frost), 0 0 12px var(--qg-glass-frost), 0 0 22px var(--qg-glass-frost);
+  --qg-halo-navy: 0 0 6px var(--qg-glass-frost-navy), 0 0 14px var(--qg-glass-frost-navy);
+  --qg-sheen: linear-gradient(180deg, var(--qg-glass-sheen) 0%, transparent 46%);
+  /* The deepest glass, for menus and sheets: a little more frost and a much stronger blur. */
+  --qg-glass-deep: #ffffffa6;
+  --qg-blur-deep: blur(30px) saturate(190%);
+  --qg-field-fill: rgba(255, 255, 255, 0.55);
+  --qg-inner: rgba(255, 255, 255, 0.34);
+  --qg-hero-btn: rgba(255, 255, 255, 0.92);
+  --qg-hero-btn-ink: #283550;
+  --qg-on-success: #ffffff;
+
+  /* The app's own names, pointed at the system. */
+  --bg: var(--qg-canvas);
+  --solid: var(--qg-glass-solid);
+  --solid-2: #eef1f7;
+  --text: var(--qg-ink);
+  --text-2: var(--qg-ink-muted);
+  --text-3: var(--qg-ink-muted);
+  --text-4: rgba(26, 34, 50, 0.4);
+  --separator: var(--qg-glass-stroke);
+  --fill: rgba(31, 42, 61, 0.07);
+  --fill-2: rgba(31, 42, 61, 0.11);
+  --fill-3: rgba(31, 42, 61, 0.16);
+  --accent: var(--qg-primary-ink);
+  --accent-ink: var(--qg-primary-ink);
+  --accent-press: #1f2a40;
+  --accent-soft: var(--qg-primary-soft);
+  --accent-fill: var(--qg-primary);
+  --accent-fill-press: #2b3a55;
+  --on-accent: var(--qg-on-primary);
+  --brand: var(--qg-primary);
+  --brand-ink: var(--qg-primary-ink);
+  --brand-soft: var(--qg-primary-soft);
+  --nav-active: var(--qg-primary);
+  /* Overdue and late stay red (the team's choice). As words they are a step deeper than the brand red,
+     so they hold 4.5:1 where the glass sits over the red part of the stage. */
+  --red: #5e0b10;
+  --red-fill: var(--qg-accent);
+  --red-soft: var(--qg-accent-soft);
+  --brand-red: var(--qg-accent);
+  --brand-red-2: var(--qg-accent);
+  --brand-red-soft: var(--qg-accent-soft);
+  --green: var(--qg-success);
+  --green-fill: var(--qg-success);
+  --green-soft: var(--qg-success-soft);
+  --teal: var(--qg-success);
+  --teal-soft: var(--qg-success-soft);
+  --orange: #5f4500;
+  --orange-fill: #b07c00;
+  --orange-soft: var(--qg-warning-soft);
+  --yellow: #5f4500;
+  --purple: #4a2361;
+  --yellow-soft: var(--qg-warning-soft);
+  --calm-card: var(--qg-glass-thick);
+  --calm-edge: var(--qg-glass-stroke);
+  --field-edge: var(--qg-field-stroke);
+  /* Shape: capsules and soft panels, concentric corners. */
+  --r-xl: 34px;
+  --r-lg: 26px;
+  --r: 18px;
+  --r-sm: 12px;
+  --r-xs: 8px;
+  /* Type: the system's sizes (tables on a computer stay compact, below). */
+  --t-large: 34px;
+  --t-title1: 28px;
+  --t-headline: 17px;
+  --t-body: 17px;
+  --t-sub: 15px;
+  --t-foot: 13px;
+  --t-cap: 12px;
+  --t-cap2: 12px;
 }
+
+/* ---- dark: the same names, the dark column of tokens.css */
 :root[data-look="liquid"][data-theme="dark"] {
-  --lq-base: #06070d;
-  --lq-wash:
-    radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.32), transparent 70%),
-    radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.26), transparent 70%),
-    radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.22), transparent 70%),
-    radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.2), transparent 70%),
-    radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.18), transparent 70%);
-  --calm-card: rgba(28, 28, 32, 0.86);
-  --calm-edge: rgba(255, 255, 255, 0.1);
-  --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
-  --lq-glass: rgba(60, 60, 70, 0.45);
-  --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
-  --text-2: rgba(235, 235, 245, 0.8);
-  --text-3: rgba(235, 235, 245, 0.66);
+  --qg-canvas: #0d1320;
+  --qg-backdrop-navy: #2e4570;
+  --qg-backdrop-red: #741419;
+  --qg-backdrop-mist: #1f2d4a;
+  --qg-glass-thick: #141c2d4d;
+  --qg-rim: inset 2.5px 2.5px 1px -1.5px var(--qg-glass-rim), inset -2.5px -2.5px 1px -1.5px var(--qg-glass-rim-low), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 7px 2px rgba(255, 255, 255, 0.06), inset 0 -24px 30px -26px rgba(255, 255, 255, 0.22), inset 0 22px 26px -26px rgba(0, 0, 0, 0.5);
+  --qg-glass-regular: #141c2d4d;
+  --qg-glass-thin: #ffffff0f;
+  --qg-glass-navy: #2b416a99;
+  --qg-glass-solid: #182032;
+  --qg-glass-navy-solid: #2b416a;
+  --qg-glass-edge: #ffffff33;
+  --qg-glass-stroke: #ffffff1f;
+  --qg-glass-rim: #ffffff99;
+  --qg-glass-rim-low: #ffffff33;
+  --qg-glass-sheen: #ffffff1f;
+  --qg-glass-frost: #0d1320e0;
+  --qg-glass-frost-navy: #141e33d9;
+  --qg-glass-primary: #b3c4e6e0;
+  --qg-glass-accent: #d03530e0;
+  --qg-ink: #f3f5f9;
+  --qg-ink-muted: #c3cad8;
+  --qg-on-glass-navy-muted: #c9d3e6;
+  --qg-primary: #b3c4e6;
+  --qg-on-primary: #121a2a;
+  --qg-primary-ink: #aabde2;
+  --qg-primary-soft: #25334f;
+  --qg-accent: #d03530;
+  --qg-accent-ink: #ff7a70;
+  --qg-accent-soft: #3f1416;
+  --qg-success: #6fd0da;
+  --qg-success-soft: #12333a;
+  --qg-warning: #f2c14e;
+  --qg-warning-soft: #3a2f10;
+  --qg-danger: #ff8c42;
+  --qg-danger-soft: #42200d;
+  --qg-field-stroke: #8794ab;
+  --qg-shadow-glass: 0 1px 2px #00000059, 0 10px 28px #00000073;
+  --qg-shadow-float: 0 2px 6px #00000066, 0 18px 44px #0000008c;
+  --qg-glass-highlight: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #ffffff14;
+  --qg-focus-dark: #f3f5f9;
+  --qg-focus-light: #0d1320;
+  --qg-glass-volume: inset 0 2px 1px #ffffff66, inset 0 -10px 16px #ffffff1f, inset 0 -2px 4px #00000073, inset 8px 0 14px #ffffff0d, 0 12px 26px #0000008c, 0 3px 6px #00000066;
+  --qg-fill-volume: inset 0 2px 1px #ffffff4d, inset 0 -2px 4px #00000073, 0 12px 26px #0000008c, 0 3px 6px #00000066;
+  --qg-glass-deep: #141c2db8;
+  --qg-field-fill: rgba(20, 28, 45, 0.55);
+  --qg-inner: rgba(255, 255, 255, 0.05);
+  --qg-hero-btn: #b3c4e6e0;
+  --qg-hero-btn-ink: #121a2a;
+  --qg-on-success: #0d1320;
+  --solid-2: #1f2a40;
+  --text-4: rgba(243, 245, 249, 0.38);
+  --fill: rgba(255, 255, 255, 0.08);
+  --fill-2: rgba(255, 255, 255, 0.12);
+  --fill-3: rgba(255, 255, 255, 0.18);
+  --accent-press: #c9d6f0;
+  --accent-fill-press: #c9d6f0;
+  --accent: #bccbea;
+  --accent-ink: #bccbea;
+  --accent-soft: var(--qg-primary-soft);
+  --accent-fill: var(--qg-primary);
+  --on-accent: var(--qg-on-primary);
+  --brand: var(--qg-primary);
+  --brand-ink: #bccbea;
+  --brand-soft: var(--qg-primary-soft);
+  --orange-fill: #f2c14e;
+  --red: var(--qg-accent-ink);
+  --orange: var(--qg-warning);
+  --yellow: var(--qg-warning);
+  --purple: #e2b8fa;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look="liquid"]:not([data-theme="light"]) {
-    --lq-base: #06070d;
-    --lq-wash:
-      radial-gradient(60% 45% at 8% 4%, rgba(40, 90, 230, 0.32), transparent 70%),
-      radial-gradient(50% 40% at 96% 10%, rgba(150, 60, 230, 0.26), transparent 70%),
-      radial-gradient(55% 45% at 2% 62%, rgba(0, 150, 160, 0.22), transparent 70%),
-      radial-gradient(60% 50% at 100% 72%, rgba(230, 100, 40, 0.2), transparent 70%),
-      radial-gradient(55% 40% at 40% 104%, rgba(220, 50, 110, 0.18), transparent 70%);
-    --calm-card: rgba(28, 28, 32, 0.86);
-    --calm-edge: rgba(255, 255, 255, 0.1);
-    --lq-card-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 8px 24px -12px rgba(0, 0, 0, 0.7);
-    --lq-glass: rgba(60, 60, 70, 0.45);
-    --lq-glass-rim: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    --lq-glass-lift: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
-    --text-2: rgba(235, 235, 245, 0.8);
-    --text-3: rgba(235, 235, 245, 0.66);
+    --qg-canvas: #0d1320;
+    --qg-backdrop-navy: #2e4570;
+    --qg-backdrop-red: #741419;
+    --qg-backdrop-mist: #1f2d4a;
+    --qg-glass-thick: #141c2d4d;
+    --qg-rim: inset 2.5px 2.5px 1px -1.5px var(--qg-glass-rim), inset -2.5px -2.5px 1px -1.5px var(--qg-glass-rim-low), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 7px 2px rgba(255, 255, 255, 0.06), inset 0 -24px 30px -26px rgba(255, 255, 255, 0.22), inset 0 22px 26px -26px rgba(0, 0, 0, 0.5);
+    --qg-glass-regular: #141c2d4d;
+    --qg-glass-thin: #ffffff0f;
+    --qg-glass-navy: #2b416a99;
+    --qg-glass-solid: #182032;
+    --qg-glass-navy-solid: #2b416a;
+    --qg-glass-edge: #ffffff33;
+    --qg-glass-stroke: #ffffff1f;
+    --qg-glass-rim: #ffffff99;
+    --qg-glass-rim-low: #ffffff33;
+    --qg-glass-sheen: #ffffff1f;
+    --qg-glass-frost: #0d1320e0;
+    --qg-glass-frost-navy: #141e33d9;
+    --qg-glass-primary: #b3c4e6e0;
+    --qg-glass-accent: #d03530e0;
+    --qg-ink: #f3f5f9;
+    --qg-ink-muted: #c3cad8;
+    --qg-on-glass-navy-muted: #c9d3e6;
+    --qg-primary: #b3c4e6;
+    --qg-on-primary: #121a2a;
+    --qg-primary-ink: #aabde2;
+    --qg-primary-soft: #25334f;
+    --qg-accent: #d03530;
+    --qg-accent-ink: #ff7a70;
+    --qg-accent-soft: #3f1416;
+    --qg-success: #6fd0da;
+    --qg-success-soft: #12333a;
+    --qg-warning: #f2c14e;
+    --qg-warning-soft: #3a2f10;
+    --qg-danger: #ff8c42;
+    --qg-danger-soft: #42200d;
+    --qg-field-stroke: #8794ab;
+    --qg-shadow-glass: 0 1px 2px #00000059, 0 10px 28px #00000073;
+    --qg-shadow-float: 0 2px 6px #00000066, 0 18px 44px #0000008c;
+    --qg-glass-highlight: inset 0 1px 0 #ffffff33, inset 0 0 0 1px #ffffff14;
+    --qg-focus-dark: #f3f5f9;
+    --qg-focus-light: #0d1320;
+    --qg-glass-volume: inset 0 2px 1px #ffffff66, inset 0 -10px 16px #ffffff1f, inset 0 -2px 4px #00000073, inset 8px 0 14px #ffffff0d, 0 12px 26px #0000008c, 0 3px 6px #00000066;
+    --qg-fill-volume: inset 0 2px 1px #ffffff4d, inset 0 -2px 4px #00000073, 0 12px 26px #0000008c, 0 3px 6px #00000066;
+    --qg-glass-deep: #141c2db8;
+    --qg-field-fill: rgba(20, 28, 45, 0.55);
+    --qg-inner: rgba(255, 255, 255, 0.05);
+    --qg-hero-btn: #b3c4e6e0;
+    --qg-hero-btn-ink: #121a2a;
+    --qg-on-success: #0d1320;
+    --solid-2: #1f2a40;
+    --text-4: rgba(243, 245, 249, 0.38);
+    --fill: rgba(255, 255, 255, 0.08);
+    --fill-2: rgba(255, 255, 255, 0.12);
+    --fill-3: rgba(255, 255, 255, 0.18);
+    --accent-press: #c9d6f0;
+    --accent-fill-press: #c9d6f0;
+    --accent: #bccbea;
+    --accent-ink: #bccbea;
+    --accent-soft: var(--qg-primary-soft);
+    --accent-fill: var(--qg-primary);
+    --on-accent: var(--qg-on-primary);
+    --brand: var(--qg-primary);
+    --brand-ink: #bccbea;
+    --brand-soft: var(--qg-primary-soft);
+    --orange-fill: #f2c14e;
+    --red: var(--qg-accent-ink);
+    --orange: var(--qg-warning);
+    --yellow: var(--qg-warning);
+    --purple: #e2b8fa;
   }
 }
 
-/* ---------------------------------------------------------------- wallpaper */
-:root[data-look="liquid"]:not([data-solid="true"]) .wallpaper { background: var(--lq-wash), var(--lq-base); }
-/* The page itself takes the base colour, so the screen edges and overscroll match the wallpaper
-   (the body stays clear: painted, it would cover the wallpaper). */
-:root[data-look="liquid"]:not([data-solid="true"]) { background: var(--lq-base); }
-:root[data-look="liquid"]:not([data-solid="true"]) body { background: transparent; }
-
-/* ---------------------------------------------------------------- cards: clear, nearly solid */
-:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer) {
-  box-shadow: var(--lq-card-shadow);
-}
-:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group) :is(.glass, .glass-strong, .solid, .group):not(.composer) {
-  box-shadow: none;
+/* Settings > Appearance > Glass: Clear lets more colour through, Tinted is frostier. */
+:root[data-look="liquid"][data-glass="clear"] { --qg-glass-thick: #ffffff40; }
+:root[data-look="liquid"][data-glass="tinted"] { --qg-glass-thick: #ffffff8c; }
+:root[data-look="liquid"][data-theme="dark"][data-glass="clear"] { --qg-glass-thick: #141c2d33; }
+:root[data-look="liquid"][data-theme="dark"][data-glass="tinted"] { --qg-glass-thick: #141c2d73; }
+@media (prefers-color-scheme: dark) {
+  :root[data-look="liquid"]:not([data-theme="light"])[data-glass="clear"] { --qg-glass-thick: #141c2d33; }
+  :root[data-look="liquid"]:not([data-theme="light"])[data-glass="tinted"] { --qg-glass-thick: #141c2d73; }
 }
 
-/* ---------------------------------------------------------------- glass buttons and controls
- * Grey buttons, segmented controls and search boxes become small panes of glass. Filled
- * (primary) buttons keep their colour and gain the glass highlight along the top. */
-:root[data-look="liquid"]:not([data-solid="true"]) :is(.btn:not(.primary, .brand, .success, .danger, .warn, .ghost, .plain, .on-dark, .glassy, .chat-call), .icon-btn:not(.plain), .bar-btn, .tabs, .seg, .view-switch, .search-field) {
-  background-color: var(--lq-glass);
-  -webkit-backdrop-filter: var(--lq-blur);
-  backdrop-filter: var(--lq-blur);
-  box-shadow: var(--lq-glass-rim), var(--lq-glass-lift);
+/* ================================================================ the stage */
+:root[data-look="liquid"] { background: var(--qg-canvas); }
+:root[data-look="liquid"] body { background: transparent; }
+:root[data-look="liquid"] .wallpaper { background: var(--qg-canvas); overflow: hidden; }
+:root[data-look="liquid"] :is(.wallpaper, .auth-photo)::before,
+:root[data-look="liquid"] :is(.wallpaper, .auth-photo)::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  will-change: transform;
 }
-:root[data-look="liquid"]:not([data-solid="true"]) .search-field { box-shadow: inset 0 0 0 1px var(--field-edge), var(--lq-glass-lift); }
-:root[data-look="liquid"]:not([data-solid="true"]) .search-field:focus-within { box-shadow: 0 0 0 2px var(--accent); }
-:root[data-look="liquid"] :is(.btn.primary, .btn.brand) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px -6px color-mix(in srgb, var(--accent-fill, var(--accent)) 70%, transparent); }
-/* Inside a card the glass would be invisible: the usual quiet fill there. */
-:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .solid, .group, .card) :is(.btn:not(.primary, .brand, .success, .danger, .warn, .ghost, .plain, .on-dark, .glassy, .chat-call), .icon-btn:not(.plain), .tabs, .seg, .search-field) {
+:root[data-look="liquid"] :is(.wallpaper, .auth-photo)::before {
+  background:
+    radial-gradient(42% 60% at 15% 15%, var(--qg-backdrop-navy) 0 38%, transparent 76%),
+    radial-gradient(42% 45% at 64% 92%, var(--qg-backdrop-mist) 0 32%, transparent 74%);
+  animation: qg-drift-a 38s ease-in-out infinite alternate;
+}
+:root[data-look="liquid"] :is(.wallpaper, .auth-photo)::after {
+  background:
+    radial-gradient(35% 51% at 87% 19%, var(--qg-backdrop-red) 0 32%, transparent 74%),
+    radial-gradient(23% 35% at 27% 87%, var(--qg-backdrop-red) 0 22%, transparent 72%);
+  animation: qg-drift-b 52s ease-in-out infinite alternate;
+}
+@keyframes qg-drift-a {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(5%, 4%, 0) rotate(7deg) scale(1.07); }
+  100% { transform: translate3d(-4%, 6%, 0) rotate(-5deg) scale(1.03); }
+}
+@keyframes qg-drift-b {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate3d(-6%, -3%, 0) rotate(-9deg) scale(1.08); }
+  100% { transform: translate3d(4%, -5%, 0) rotate(6deg) scale(1.02); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-look="liquid"] :is(.wallpaper, .auth-photo)::before,
+  :root[data-look="liquid"] :is(.wallpaper, .auth-photo)::after { animation: none; }
+}
+/* The sign-in screen stands on the same stage: the system keeps photos off it. */
+:root[data-look="liquid"] .auth-photo { background: var(--qg-canvas); }
+:root[data-look="liquid"] .auth-photo :is(.img, .shade) { display: none; }
+
+/* ================================================================ thick glass: everything people read */
+:root[data-look="liquid"] :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card, .page-head, .section-title, .chat-day, .page > .empty, .fold, .td-crumb, .group-title, .du-section-head, .page .du-none, .group-foot, .empty:not(:is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .card, .page-head) .empty)):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer, .home-title, .pp-hero, .project-hero) {
+  background-color: var(--qg-glass-thick);
+  background-image: var(--qg-sheen);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
+  border-color: transparent;
+  color: var(--qg-ink);
+  text-shadow: var(--qg-halo);
+}
+/* Never glass on glass: a panel inside a card is a quiet tint of the card. */
+:root[data-look="liquid"] :is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .page-head) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .tb-card, .fold):not(.chat-pane, .table-wrap, .composer) {
+  background-color: var(--qg-inner);
+  background-image: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--qg-glass-stroke);
+}
+/* Long tables and the chat pane stay on solid glass: faster to scroll, and the figures stay crisp. */
+:root[data-look="liquid"] :is(.chat-pane, .table-wrap) { background-color: var(--qg-glass-solid); text-shadow: none; }
+
+/* Page titles and the labels between cards sit on glass too, never straight on the stage. */
+:root[data-look="liquid"] .page-head { padding: 14px 16px; border-radius: var(--r-xl); margin: 2px 0 16px; }
+:root[data-look="liquid"] .section-title { width: fit-content; padding: 4px 12px; border-radius: 999px; margin-left: 4px; color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .chat-day { border-radius: 999px; color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .group-title { width: fit-content; padding: 4px 12px; border-radius: 999px; color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .group-foot { padding: 8px 14px; border-radius: var(--r); color: var(--qg-ink-muted); }
+/* Settings > Appearance: the glass preview shows the same navy and red stage. */
+:root[data-look="liquid"] .ap-glass-art {
+  background:
+    radial-gradient(70% 120% at 12% 10%, var(--qg-backdrop-navy) 0 40%, transparent 80%),
+    radial-gradient(60% 110% at 88% 20%, var(--qg-backdrop-red) 0 35%, transparent 78%),
+    radial-gradient(60% 90% at 55% 115%, var(--qg-backdrop-mist) 0 30%, transparent 75%),
+    var(--qg-canvas);
+}
+:root[data-look="liquid"] .ap-glass-art::after { content: "QS Team · Northcroft"; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 8px rgba(13, 19, 32, 0.45); }
+:root[data-look="liquid"] .du-section-head { padding: 8px 14px; border-radius: var(--r); }
+:root[data-look="liquid"] .page .du-none { width: fit-content; padding: 6px 12px; border-radius: 999px; }
+:root[data-look="liquid"] .td-crumb { padding: 4px 12px; border-radius: 999px; color: var(--qg-ink-muted); width: fit-content; }
+:root[data-look="liquid"] .empty:not(:is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .card, .page-head) .empty) { border-radius: var(--r-lg); }
+:root[data-look="liquid"] .page-head :is(p, .sub, .muted) { color: var(--qg-ink-muted); }
+
+/* ================================================================ the navy hero: one per screen */
+/* :not(.qg-x) lifts it level with the card rules in calm.css and depth.css (it comes later, so it wins). */
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero):not(.qg-x) {
+  background-color: var(--qg-glass-navy);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 46%);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
+  color: var(--qg-on-glass-navy);
+  text-shadow: var(--qg-halo-navy);
+  border-radius: var(--r-xl);
+}
+:root[data-look="liquid"] .home-title { padding: 18px 18px 18px 20px; }
+/* Inside the hero the app's text tokens point at the navy-glass colours, so every word follows. */
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) {
+  --text: var(--qg-on-glass-navy);
+  --text-2: var(--qg-on-glass-navy-muted);
+  --text-3: var(--qg-on-glass-navy-muted);
+  --accent: var(--qg-on-glass-navy);
+  --accent-ink: var(--qg-on-glass-navy);
+}
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :is(h1, h2, h3, .hc-date) { color: var(--qg-on-glass-navy); }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :is(.hc-line, .pp-who > p, .pp-who > span, .facts) { color: var(--qg-on-glass-navy-muted); }
+/* WhatsApp keeps its own green with dark words. */
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) .wa.button,
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) .wa.button * { color: #062b1d; text-shadow: none; }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :is(.pill, .btn, .icon-btn, .avatar, img) { text-shadow: none; }
+/* On the navy hero the main button is light glass, so it still stands out from the navy. */
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) .btn.primary { background-color: var(--qg-hero-btn); color: var(--qg-hero-btn-ink); }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) .btn.primary :is(svg, span) { color: var(--qg-hero-btn-ink); }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :is(.btn:not(.primary), .icon-btn) { background-color: rgba(8, 14, 28, 0.34); color: #fff; box-shadow: var(--qg-fill-volume); }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :is(.btn:not(.primary), .icon-btn) :is(svg, span) { color: #fff; }
+
+/* Lens edges (Chrome, Edge, Android): the colours behind bend near the edges, like light through a thick
+   lens (lib/lens.ts adds the filter). Safari and the iPhone keep the same glass without the bending. */
+:root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card, .page-head):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer),
+:root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.sidebar, .tabbar, .tab-search) {
+  -webkit-backdrop-filter: url(#qg-lens) blur(16px) saturate(190%);
+  backdrop-filter: url(#qg-lens) blur(16px) saturate(190%);
+}
+:root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .page-head) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .tb-card) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ================================================================ floating glass: bars */
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.sidebar, .tabbar, .tab-search, .topbar-glass, .toast, .update-bar, .mention-menu, .search-panel, .lg) {
+  background-color: var(--qg-glass-thick);
+  background-image: var(--qg-sheen);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-float);
+  border-color: transparent;
+  text-shadow: var(--qg-halo);
+}
+/* ---- menus and sheets: the deepest glass */
+:root[data-look="liquid"]:not([data-solid="true"]) :is(.ctx-menu, .sheet) {
+  background-color: var(--qg-glass-deep);
+  background-image: var(--qg-sheen);
+  -webkit-backdrop-filter: var(--qg-blur-deep);
+  backdrop-filter: var(--qg-blur-deep);
+  box-shadow: inset 2px 2px 1px -1px var(--qg-glass-rim), inset -2px -2px 1px -1px var(--qg-glass-rim-low), var(--qg-glass-highlight), var(--qg-shadow-float);
+  border-color: transparent;
+  color: var(--qg-ink);
+  text-shadow: var(--qg-halo);
+}
+:root[data-look="liquid"] .sheet { border-radius: var(--r-xl); }
+:root[data-look="liquid"] .ctx-menu { border-radius: 22px; padding: 6px; min-width: 220px; }
+:root[data-look="liquid"] .ctx-menu button { border-radius: 12px; font-size: var(--t-body); color: var(--qg-ink); min-height: 44px; }
+:root[data-look="liquid"] .ctx-menu button svg { color: var(--qg-ink); }
+:root[data-look="liquid"] .ctx-menu button.danger,
+:root[data-look="liquid"] .ctx-menu button.danger svg { color: var(--qg-accent-ink); }
+:root[data-look="liquid"] .ctx-menu button:is(:hover, :focus-visible) { background: var(--fill-2); }
+:root[data-look="liquid"] .ctx-menu .ctx-sep { height: 1px; margin: 5px 8px; background: var(--qg-glass-stroke); }
+:root[data-look="liquid"] .ctx-menu .ctx-head { padding: 4px 4px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--qg-glass-stroke); }
+:root[data-look="liquid"] .ctx-menu .ctx-head .react-row { justify-content: space-between; gap: 4px; }
+:root[data-look="liquid"] .ctx-layer {
+  background: rgba(13, 19, 32, 0.18);
+  -webkit-backdrop-filter: blur(8px) saturate(140%);
+  backdrop-filter: blur(8px) saturate(140%);
+}
+
+/* ---- sidebar (computer): the selected section is navy glass, like the selected tab */
+:root[data-look="liquid"] .nav a { color: var(--qg-ink); border-radius: 999px; }
+:root[data-look="liquid"] .nav a svg { color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .nav a:hover { background: var(--fill); }
+:root[data-look="liquid"] .nav a.active {
+  background-color: var(--qg-glass-primary);
+  box-shadow: var(--qg-glass-volume);
+  color: var(--qg-on-primary);
+  text-shadow: none;
+}
+:root[data-look="liquid"] .nav a.active svg { color: var(--qg-on-primary); }
+:root[data-look="liquid"] :is(.nav-label, .sidebar-user .meta span, .brand small) { color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .nav-search { background-color: var(--qg-field-fill); box-shadow: inset 0 0 0 1.5px var(--qg-field-stroke); border-radius: 999px; color: var(--qg-ink-muted); }
+
+/* ---- tab bar: the selected tab is navy glass; search is a round button of clear glass */
+:root[data-look="liquid"] .tabbar a { color: var(--qg-ink-muted); font-size: 12px; font-weight: 500; }
+:root[data-look="liquid"] .tabbar a.active {
+  background-color: var(--qg-glass-primary);
+  box-shadow: var(--qg-glass-volume);
+  color: var(--qg-on-primary);
+  font-weight: 700;
+  text-shadow: none;
+}
+:root[data-look="liquid"] :is(.tabbar .dot, .nav .count, .bar-dot) { background: var(--qg-accent); color: var(--qg-on-accent); text-shadow: none; }
+:root[data-look="liquid"]:not([data-solid="true"]) .tab-search { box-shadow: var(--qg-glass-volume), var(--qg-shadow-float); color: var(--qg-ink); }
+
+/* ================================================================ buttons: puffy clay-soft glass capsules */
+:root[data-look="liquid"] .btn {
+  border-radius: 999px;
+  background-color: var(--qg-glass-thick);
+  -webkit-backdrop-filter: blur(12px) saturate(200%);
+  backdrop-filter: blur(12px) saturate(200%);
+  box-shadow: var(--qg-glass-volume);
+  color: var(--qg-ink);
+  font-weight: 600;
+  transition: transform 0.32s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.16s ease;
+}
+:root[data-look="liquid"] .btn svg { color: currentColor; }
+:root[data-look="liquid"] .btn:hover:not(:disabled) { filter: brightness(1.05); }
+:root[data-look="liquid"] .btn:active:not(:disabled) { transform: scale(1.04, 0.94); transition-duration: 0.12s; }
+:root[data-look="liquid"] :is(.btn.primary, .btn.brand) { background-color: var(--qg-glass-primary); color: var(--qg-on-primary); text-shadow: none; box-shadow: var(--qg-fill-volume); }
+:root[data-look="liquid"] :is(.btn.primary, .btn.brand):hover:not(:disabled) { background-color: var(--qg-glass-primary); }
+:root[data-look="liquid"] .btn.success { background-color: var(--qg-success); color: var(--qg-on-success); text-shadow: none; }
+:root[data-look="liquid"] .btn.danger { background-color: var(--qg-accent-soft); color: var(--qg-accent-ink); }
+:root[data-look="liquid"] .btn.warn { background-color: var(--qg-warning-soft); color: var(--qg-warning); }
+:root[data-look="liquid"] :is(.btn.ghost, .btn.plain) {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  color: var(--qg-primary-ink);
+}
+@media (pointer: coarse) {
+  :root[data-look="liquid"] .btn { height: 44px; padding: 0 20px; }
+  :root[data-look="liquid"] .btn.small { height: 36px; padding: 0 16px; }
+  :root[data-look="liquid"] .btn.large { height: 50px; padding: 0 24px; }
+}
+@media (pointer: fine) {
+  :root[data-look="liquid"] .btn { height: 38px; padding: 0 18px; }
+  :root[data-look="liquid"] .btn.small { height: 32px; padding: 0 14px; }
+  :root[data-look="liquid"] .btn.large { height: 46px; padding: 0 22px; }
+}
+/* Round icon buttons: clear glass. */
+:root[data-look="liquid"] :is(.icon-btn:not(.plain), .bar-btn) {
+  background-color: var(--qg-glass-thick);
+  -webkit-backdrop-filter: blur(12px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(190%);
+  box-shadow: var(--qg-glass-volume);
+  color: var(--qg-ink);
+}
+:root[data-look="liquid"] .fab { background-color: var(--qg-glass-primary); color: var(--qg-on-primary); box-shadow: var(--qg-glass-volume), var(--qg-shadow-float); text-shadow: none; }
+:root[data-look="liquid"] .fab svg { color: var(--qg-on-primary); }
+
+/* ================================================================ segmented controls: the chosen one in red glass */
+:root[data-look="liquid"] :is(.tabs, .segmented, .view-toggle) {
+  background-color: var(--qg-glass-thick);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
+  padding: 4px;
+  gap: 4px;
+  text-shadow: var(--qg-halo);
+}
+:root[data-look="liquid"] :is(.tabs, .segmented, .view-toggle) :is(a, button) { color: var(--qg-ink); font-weight: 600; font-size: var(--t-sub); }
+:root[data-look="liquid"] :is(.tabs, .segmented, .view-toggle) :is(a, button):is(.active, [aria-selected="true"], [aria-pressed="true"]) {
+  background-color: var(--qg-accent);
+  box-shadow: var(--qg-fill-volume);
+  color: var(--qg-on-accent);
+  text-shadow: none;
+}
+:root[data-look="liquid"] :is(.tabs, .segmented, .view-toggle) :is(a, button):is(.active, [aria-selected="true"], [aria-pressed="true"]) :is(em, .count, span, svg) { color: var(--qg-on-accent); }
+/* Inside a card the track is a quiet tint, not a second pane of glass. */
+:root[data-look="liquid"] :is(.glass, .solid, .group, .sheet, .page-head) :is(.tabs, .segmented, .view-toggle) {
   background-color: var(--fill);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: none;
 }
-:root[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .solid, .group, .card) .search-field { box-shadow: inset 0 0 0 1px var(--field-edge); }
 
-/* ---------------------------------------------------------------- coloured icon tiles */
-/* Card titles: the icon on a tile in the card's colour (blue unless the card has a tone). */
-:root[data-look="liquid"] .card-head :is(h2, h3) > svg:first-child {
-  width: 26px;
-  height: 26px;
-  padding: 5px;
-  border-radius: 7px;
-  background: var(--tile-fg, var(--accent));
-  color: #fff;
-  stroke-width: 2.2;
+/* ================================================================ fields: capsules with a visible edge */
+:root[data-look="liquid"] :is(.input, .select) { border-radius: 999px; }
+:root[data-look="liquid"] .textarea { border-radius: var(--r); }
+:root[data-look="liquid"] :is(.input, .select, .textarea, .search-field) {
+  background-color: var(--qg-field-fill);
+  box-shadow: inset 0 0 0 1.5px var(--qg-field-stroke), 0 0 0 1px var(--qg-glass-edge);
+  color: var(--qg-ink);
+  text-shadow: none;
 }
-:root[data-look="liquid"] .home-calm .card-head h2 svg { color: #fff; }
-
-/* Sidebar: every section on its own colour, like iPhone Settings. */
-:root[data-look="liquid"] .nav a svg {
-  width: 28px;
-  height: 28px;
-  padding: 5px;
-  border-radius: 7px;
-  background: var(--nav-tile, var(--accent));
-  color: #fff;
-  stroke-width: 2.1;
+:root[data-look="liquid"] .search-field { height: 44px; }
+:root[data-look="liquid"] .search-field > svg { color: var(--qg-ink-muted); }
+:root[data-look="liquid"] ::placeholder { color: var(--qg-ink-muted); }
+:root[data-look="liquid"] :is(.input, .select, .textarea):focus,
+:root[data-look="liquid"] .search-field:focus-within {
+  box-shadow: inset 0 0 0 1.5px var(--qg-field-stroke), 0 0 0 2px var(--qg-focus-light), 0 0 0 4px var(--qg-focus-dark);
 }
-:root[data-look="liquid"] .nav a { gap: 11px; }
-:root[data-look="liquid"] .nav a[href="/"] { --nav-tile: #007aff; }
-:root[data-look="liquid"] .nav a[href="/my-tasks"] { --nav-tile: #ff9500; }
-:root[data-look="liquid"] .nav a[href="/projects"] { --nav-tile: #5856d6; }
-:root[data-look="liquid"] .nav a[href="/vo-log"] { --nav-tile: #34c759; }
-:root[data-look="liquid"] .nav a[href="/submissions"] { --nav-tile: #af52de; }
-:root[data-look="liquid"] .nav a[href="/updates"] { --nav-tile: #30b0c7; }
-:root[data-look="liquid"] .nav a[href="/team"] { --nav-tile: #ff2d55; }
-:root[data-look="liquid"] .nav a[href="/chats"] { --nav-tile: #34c759; }
-:root[data-look="liquid"] .nav a[href="/calls"] { --nav-tile: #34c759; }
-:root[data-look="liquid"] .nav a[href="/announcements"] { --nav-tile: #ff9500; }
-:root[data-look="liquid"] .nav a[href="/calendar"] { --nav-tile: #ff3b30; }
-:root[data-look="liquid"] .nav a[href="/inbox"] { --nav-tile: #007aff; }
-:root[data-look="liquid"] .nav a[href="/attendance"] { --nav-tile: #30b0c7; }
-:root[data-look="liquid"] .nav a[href="/week"] { --nav-tile: #af52de; }
-:root[data-look="liquid"] .nav a[href="/workload"] { --nav-tile: #ff9500; }
-:root[data-look="liquid"] .nav a[href="/time"] { --nav-tile: #5856d6; }
-:root[data-look="liquid"] .nav a[href="/settings"] { --nav-tile: #8e8e93; }
+:root[data-look="liquid"]:not([data-solid="true"]) .composer.composer {
+  background-color: var(--qg-field-fill);
+  box-shadow: inset 0 0 0 1.5px var(--qg-field-stroke), 0 0 0 1px var(--qg-glass-edge);
+  border-radius: 26px;
+}
+:root[data-look="liquid"]:not([data-solid="true"]) .composer.composer:focus-within { box-shadow: inset 0 0 0 1.5px var(--qg-field-stroke), 0 0 0 2px var(--qg-focus-light), 0 0 0 4px var(--qg-focus-dark); }
 
-/* ---------------------------------------------------------------- dark: accent words on glass
- * The colour behind the glass lifts it, so the selected tab and the "on" chips use the lighter
- * accent to stay above 4.5:1. */
-:root[data-look="liquid"][data-theme="dark"] :is(.tabbar a.active, .vl-chip.on) { color: var(--accent-press, #8aa8f5); }
-@media (prefers-color-scheme: dark) {
-  :root[data-look="liquid"]:not([data-theme="light"]) :is(.tabbar a.active, .vl-chip.on) { color: var(--accent-press, #8aa8f5); }
+/* ================================================================ badges and pills: no frost inside a fill */
+/* Browsers give buttons no text shadow of their own; on glass they take the frost like everything else
+   (the filled ones turn it off again below). */
+:root[data-look="liquid"] :is(button, a) { text-shadow: inherit; }
+:root[data-look="liquid"] :is(.pill, .prio, .badge, .chip, .count, .dot, .avatar, .proj-tile, .tr-flag, .vl-chip, .early-badge, .react-btn, .rx-chip) { text-shadow: none; }
+/* Table headers (some are coloured bands with white words) and anything with its own painted fill keep
+   crisp text: the white frost would haze white words on a dark fill. */
+:root[data-look="liquid"] :is(th, [style*="background"]) { text-shadow: none; }
+:root[data-look="liquid"] .pill { height: 24px; padding: 0 10px; font-size: 12px; font-weight: 500; }
+:root[data-look="liquid"] .pill.blue { background: var(--qg-primary-soft); color: var(--qg-primary-ink); }
+:root[data-look="liquid"] .pill.gray { background: var(--qg-primary-soft); color: var(--qg-ink); }
+:root[data-look="liquid"] :is(.pill.green, .pill.teal) { background: var(--qg-success-soft); color: var(--qg-success); }
+:root[data-look="liquid"] :is(.pill.orange, .pill.yellow) { background: var(--qg-warning-soft); color: var(--qg-warning); }
+:root[data-look="liquid"] .pill.red { background: var(--qg-accent-soft); color: var(--qg-accent-ink); }
+:root[data-look="liquid"] .vl-chip { border-radius: 999px; }
+:root[data-look="liquid"] .vl-chip.on { background: var(--qg-accent); color: var(--qg-on-accent); box-shadow: var(--qg-fill-volume); }
+:root[data-look="liquid"] .vl-chip.on :is(em, span) { color: var(--qg-on-accent); }
+:root[data-look="liquid"] .wk-chip.on { background: var(--qg-accent); color: var(--qg-on-accent); box-shadow: var(--qg-fill-volume); text-shadow: none; }
+
+/* Days from the next or last month: quieter, still readable. */
+:root[data-look="liquid"] .cal .day.other { opacity: 1; }
+:root[data-look="liquid"] .cal .day.other .d { color: var(--qg-ink-muted); font-weight: 400; }
+
+/* My own bubbles are the navy fill: their words follow its label colour (dark words on the light navy in dark mode). */
+:root[data-look="liquid"] .msg.mine .bubble { color: var(--on-accent); text-shadow: none; }
+:root[data-look="liquid"] .msg.mine .bubble :is(.mention, .quote b, .who, .fwd-label) { color: inherit; }
+:root[data-look="liquid"] .msg.mine .bubble .quote { background: color-mix(in srgb, currentColor 14%, transparent); border-left-color: currentColor; }
+/* Times in chat bubbles and the chat list at full strength (they were faded to 62%). */
+:root[data-look="liquid"] .bubble .when { opacity: 1; color: var(--qg-ink-muted); }
+:root[data-look="liquid"] .bubble.mine .when, :root[data-look="liquid"] .msg.mine .bubble .when { color: inherit; opacity: 0.9; }
+:root[data-look="liquid"] .chat-item .time { color: var(--qg-ink-muted); }
+
+:root[data-look="liquid"] .du-quick button { color: var(--qg-ink); }
+
+/* ================================================================ type: the system's sizes, compact tables on a computer */
+:root[data-look="liquid"] .card-head :is(h2, h3) { font-size: 17px; font-weight: 600; }
+:root[data-look="liquid"] .card-head :is(h2, h3) > svg:first-child { color: var(--qg-primary-ink); }
+:root[data-look="liquid"] :is(.page-head, .home-title) h1 { font-size: 34px; line-height: 41px; letter-spacing: -0.01em; }
+:root[data-look="liquid"] .task-row .t { font-size: 17px; }
+@media (pointer: fine) and (min-width: 900px) {
+  :root[data-look="liquid"] :is(.table, .table-wrap) { font-size: 13.5px; }
+}
+:root[data-look="liquid"] svg.lucide { stroke-width: 1.75; }
+
+/* ================================================================ keyboard focus: two tones, one always 3:1
+   (the outer ring is dark on light glass and light on dark glass; fields add the inner one) */
+:root[data-look="liquid"] :focus-visible { outline: 2px solid var(--qg-focus-dark); outline-offset: 2px; }
+:root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) :focus-visible { outline-color: #fff; }
+
+/* ================================================================ Reduce Transparency: every glass surface goes solid */
+:root[data-look="liquid"][data-solid="true"] :is(.wallpaper, .auth-photo)::before,
+:root[data-look="liquid"][data-solid="true"] :is(.wallpaper, .auth-photo)::after { display: none; }
+:root[data-look="liquid"][data-solid="true"] :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card, .page-head, .section-title, .chat-day, .page > .empty, .fold, .sidebar, .tabbar, .tab-search, .topbar-glass, .toast, .update-bar, .mention-menu, .search-panel, .lg, .ctx-menu, .sheet, .tabs, .seg, .view-switch, .btn:not(.primary, .brand, .success, .danger, .warn, .ghost, .plain), .icon-btn:not(.plain), .bar-btn) {
+  background-color: var(--qg-glass-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+:root[data-look="liquid"][data-solid="true"] :is(.home-title, .pp-hero, .project-hero):not(.qg-x) {
+  background-color: var(--qg-glass-navy-solid);
+  background-image: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  text-shadow: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-look="liquid"] :is(.wallpaper, .auth-photo)::before,
+  :root[data-look="liquid"] :is(.wallpaper, .auth-photo)::after { display: none; }
+  :root[data-look="liquid"] :is(.glass, .glass-strong, .solid, .group, .page-head, .section-title, .chat-day, .sidebar, .tabbar, .tab-search, .ctx-menu, .sheet, .tabs, .seg, .btn:not(.primary, .brand), .icon-btn:not(.plain), .bar-btn) {
+    background-color: var(--qg-glass-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    text-shadow: none !important;
+  }
+  :root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero) { background-color: var(--qg-glass-navy-solid) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; text-shadow: none !important; }
 }

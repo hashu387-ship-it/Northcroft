@@ -13,7 +13,7 @@ import { Link } from "react-router-dom";
 import { Check, ChevronRight, Palette } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { chime, extrasOn, setExtrasOn } from "@/lib/celebrate";
-import { readAppearance, saveAppearance, type AccentPref, type Appearance, type DensityPref, type GlassPref, type TextPref, type ThemePref } from "@/lib/appearance";
+import { readAppearance, saveAppearance, type Appearance, type DensityPref, type GlassPref, type TextPref, type ThemePref } from "@/lib/appearance";
 import { Segmented, Switch, useToast } from "@/components/ui";
 import { isNativeApp } from "@/native/platform";
 import { NorthcroftNative } from "@/native/plugin";
@@ -30,11 +30,6 @@ const GLASS: { value: GlassPref; label: string }[] = [
   { value: "clear", label: "Clear" },
   { value: "default", label: "Default" },
   { value: "tinted", label: "Tinted" },
-];
-
-const ACCENTS: { value: AccentPref; label: string }[] = [
-  { value: "northcroft", label: "Northcroft" },
-  { value: "apple", label: "Apple blue" },
 ];
 
 const TEXT: TextPref[] = ["s", "m", "l", "xl"];
@@ -118,15 +113,6 @@ export function AppearanceSection() {
         </div>
       </div>
       <div className="group-foot">Automatic follows your phone or computer, so the app turns dark at night if you've set it up that way.</div>
-
-      <div className="group-title">Colour</div>
-      <div className="group">
-        <div className="group-row no-tile static">
-          <span className="label">Buttons and links</span>
-          <Segmented<AccentPref> value={a.accent} onChange={(v) => set({ accent: v })} options={ACCENTS} />
-        </div>
-      </div>
-      <div className="group-foot">Northcroft is the company navy. Apple blue is the iPhone's standard blue.</div>
 
       <div className="group-title">Liquid Glass</div>
       <div className="group">
