@@ -72,6 +72,48 @@ function Picture({ stream, mirror, whole }: { stream: MediaStream | null; mirror
   return <video ref={ref} className={clsx("call-video", mirror && "mirror", whole && "whole")} autoPlay playsInline muted />;
 }
 
+const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * Keeps keyboard focus inside `ref` while `active`: moves it in on open, wraps Tab at either end,
+ * and hands it back to whatever had it before on close. Stands aside while a panel inside
+ * (matching `inner`) is open, which keeps focus itself.
+ */
+function useFocusTrap(ref: React.RefObject<HTMLElement>, active: boolean, inner?: string) {
+  useEffect(() => {
+    if (!active) return;
+    const root = ref.current;
+    if (!root) return;
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    if (!root.contains(document.activeElement)) root.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || (inner && root.querySelector(inner))) return;
+      const list = [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
+      if (!list.length) return;
+      const first = list[0];
+      const last = list[list.length - 1];
+      const at = document.activeElement;
+      if (!at || !root.contains(at)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (!e.shiftKey && at === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (at === first || at === root)) {
+        e.preventDefault();
+        last.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("keydown", onKey, true);
+      // Give focus back, unless the person has already put it somewhere else on purpose.
+      const now = document.activeElement;
+      if (before?.isConnected && (!now || now === document.body || !now.isConnected || root.contains(now))) before.focus({ preventScroll: true });
+    };
+  }, [active, ref, inner]);
+}
+
 function tileNote(p: Peer, onCall: boolean) {
   if (p.state === "ringing") return "Ringing…";
   // Before I've answered, the others are simply on the call.
@@ -111,6 +153,9 @@ function CallScreen() {
   const [now, setNow] = useState(Date.now());
   const [panel, setPanel] = useState<null | "people" | "notes">(null);
   const live = s.phase === "outgoing" || s.phase === "connecting" || s.phase === "active";
+  const screenRef = useRef<HTMLDivElement>(null);
+  // While the full screen is up, keyboard focus stays on the call (it's a modal dialog).
+  useFocusTrap(screenRef, s.phase !== "idle" && !(s.minimized && live), ".call-panel");
 
   useEffect(() => {
     if (s.phase !== "active") return;
@@ -151,6 +196,17 @@ function CallScreen() {
           : s.phase === "active"
             ? timer
             : (s.note ?? "Call ended");
+  // What a screen reader says as the call moves on: once per change, never the ticking timer.
+  const spoken =
+    s.phase === "incoming"
+      ? `${status}${s.group ? "" : ` from ${names}`}`
+      : s.phase === "outgoing"
+        ? `Calling ${names}`
+        : s.phase === "connecting"
+          ? "Connecting"
+          : s.phase === "active"
+            ? "Connected"
+            : status;
   const noteTaker = s.notesBy ? (s.notesBy === me.id ? "you" : (people.get(s.notesBy)?.short_name ?? "someone")) : null;
   const sounds = s.peers.map((p) => <Sound key={p.id} stream={p.stream} />);
 
@@ -191,6 +247,8 @@ function CallScreen() {
       role="dialog"
       aria-modal="true"
       aria-label={s.group ? "Group call" : `Call with ${names}`}
+      ref={screenRef}
+      tabIndex={-1}
       // The screen itself never scrolls (a focused field or a keyboard can nudge it on older phones).
       onScroll={(e) => {
         if (e.target === e.currentTarget) e.currentTarget.scrollTo(0, 0);
@@ -198,6 +256,9 @@ function CallScreen() {
     >
       {sounds}
       <div className="call-glow" aria-hidden="true" />
+      <div className="call-sr" role="status">
+        {spoken}
+      </div>
 
       {live && (
         <button type="button" className="call-tuck" onClick={() => calls.minimize(true)} aria-label="Use the app during the call" title="Use the app during the call">
@@ -217,9 +278,7 @@ function CallScreen() {
           </div>
           <div className="call-name">{names}</div>
           {peer?.title && s.phase !== "ended" && <div className="call-title">{peer.title}</div>}
-          <div className="call-status num" aria-live="polite">
-            {status}
-          </div>
+          <div className="call-status num">{status}</div>
           {s.phase === "active" && s.peers[0] && !s.peers[0].audio && (
             <div className="call-route">
               <MicOff size={14} /> {peer?.short_name ?? "They"} muted
@@ -236,9 +295,7 @@ function CallScreen() {
         <>
           <div className="call-head">
             <div className="call-head-name ellipsis">{s.group ? names : (peer?.short_name ?? "Team member")}</div>
-            <div className="call-status num" aria-live="polite">
-              {status}
-            </div>
+            <div className="call-status num">{status}</div>
           </div>
           <div className="call-grid" data-count={Math.min(s.peers.length, 9)}>
             {s.peers.map((p) => (
@@ -313,11 +370,11 @@ function CallScreen() {
               <span>{s.sharing ? "Stop" : "Share"}</span>
             </button>
           )}
-          <button type="button" className="call-btn" onClick={() => setPanel("people")} aria-label="Add people to the call">
+          <button type="button" className="call-btn" onClick={() => setPanel("people")} aria-label="Add people to the call" aria-haspopup="dialog" aria-expanded={panel === "people"}>
             <UserPlus />
             <span>Add</span>
           </button>
-          <button type="button" className={clsx("call-btn", !!s.notesBy && "on")} onClick={() => setPanel("notes")} aria-label="Call notes">
+          <button type="button" className={clsx("call-btn", !!s.notesBy && "on")} onClick={() => setPanel("notes")} aria-label="Call notes" aria-haspopup="dialog" aria-expanded={panel === "notes"}>
             <NotebookPen />
             <span>Notes</span>
           </button>
@@ -337,12 +394,14 @@ function CallScreen() {
 /* ------------------------------------------------------------------ panels inside the call screen */
 function Panel({ title, onClose, children, footer }: { title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useFocusTrap(ref, true);
   useEffect(() => {
-    ref.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && close.current();
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [onClose]);
+  }, []);
   return (
     <div className="call-panel-wrap" onClick={onClose}>
       <div className="call-panel" role="dialog" aria-label={title} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>

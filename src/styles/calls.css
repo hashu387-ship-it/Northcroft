@@ -832,3 +832,143 @@ details.cn-more > summary {
   flex: 1;
   min-width: 0;
 }
+
+/* ---- Checked against UI UX Pro Max (touch targets, focus, landscape) */
+/* Read out by screen readers, not shown. */
+.call-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.call-screen:focus {
+  outline: none;
+}
+/* A white ring: the app's blue one can't be seen on the dark call screen. */
+.call-screen :focus-visible,
+.call-mini :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.call-btn:focus-visible {
+  outline: none;
+}
+.call-btn:focus-visible svg {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.call-panel .switch input:focus-visible + .track {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.call-panel:focus {
+  outline: none;
+}
+/* Everything you tap is at least 44 x 44, even where the drawing is smaller. */
+.call-tuck {
+  width: 44px;
+  height: 44px;
+}
+.call-panel-x,
+.call-mini-btn,
+.call-mini-main,
+.call-notes-auto .switch {
+  position: relative;
+}
+.call-panel-x::after,
+.call-mini-btn::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.call-mini-main::after {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
+.call-notes-auto .switch::after {
+  content: "";
+  position: absolute;
+  inset: -7px -3px;
+}
+.call-mini {
+  gap: 8px;
+}
+
+/* A phone on its side: who you're talking to on the left, the buttons on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .call-screen {
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 24px) calc(env(safe-area-inset-bottom, 0px) + 12px)
+      calc(env(safe-area-inset-left, 0px) + 24px);
+  }
+  .call-screen:not(.call-many) {
+    flex-direction: row;
+    justify-content: space-evenly;
+  }
+  .call-screen:not(.call-many) .call-avatar {
+    zoom: 0.62;
+    margin-bottom: 8px;
+  }
+  .call-name {
+    font-size: 24px;
+  }
+  .call-title {
+    font-size: 14px;
+  }
+  .call-status {
+    margin-top: 0;
+  }
+  .call-screen:not(.call-many) .call-controls {
+    width: min(360px, 52%);
+  }
+  .call-controls {
+    gap: 10px 12px;
+  }
+  .call-controls .call-btn {
+    gap: 4px;
+  }
+  .call-controls .call-btn svg {
+    padding: 13px;
+  }
+  .call-actions {
+    width: min(320px, 50%);
+    gap: 20px;
+  }
+  .call-btn svg {
+    padding: 18px;
+  }
+  .call-screen.call-many {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 10px);
+  }
+  .call-screen.call-many .call-controls {
+    width: 100%;
+    max-width: 720px;
+  }
+  .call-head {
+    flex-direction: row;
+    gap: 10px;
+    align-items: baseline;
+    max-width: calc(100% - 120px);
+  }
+  .call-head-name {
+    font-size: 17px;
+  }
+  .call-grid {
+    margin: 8px 0;
+  }
+  .call-tuck {
+    top: calc(env(safe-area-inset-top, 0px) + 6px);
+    left: calc(env(safe-area-inset-left, 0px) + 8px);
+  }
+  .call-rec {
+    top: calc(env(safe-area-inset-top, 0px) + 12px);
+  }
+  .call-panel {
+    max-height: calc(100% - 16px);
+  }
+  .call-notes-pad textarea {
+    min-height: 84px;
+  }
+}
