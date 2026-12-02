@@ -62,8 +62,10 @@ export interface Release {
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
   {
-    id: "2026-12-03",
-    date: "2026-12-03",
+    // Same day as the release below: the id still sorts after it ("2026-12-02-calls" > "2026-12-02"),
+    // so people who have seen that one are shown this one.
+    id: "2026-12-02-calls",
+    date: "2026-12-02",
     items: [
       {
         id: "group-calls",
