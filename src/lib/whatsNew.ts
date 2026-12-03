@@ -18,6 +18,7 @@ import {
   ClipboardCheck,
   ClockAlert,
   Megaphone,
+  Moon,
   Palette,
   Smartphone,
   Sparkles,
@@ -61,6 +62,30 @@ export interface Release {
 
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
+  {
+    id: "2026-12-03",
+    date: "2026-12-03",
+    items: [
+      {
+        id: "dark-standard",
+        icon: Moon,
+        color: "#374865",
+        title: () => "Dark is now the standard look",
+        body: () =>
+          "The app now opens in Dark for the whole team. If you prefer Light, or want it to follow your phone or computer, choose it in Settings > Appearance and it stays that way.",
+        to: "/settings/appearance",
+        cta: "Appearance settings",
+      },
+      {
+        id: "sharper-text",
+        icon: Sparkles,
+        color: "#9B1C22",
+        title: () => "Sharper text on the glass",
+        body: () =>
+          "The white glow behind text is gone. The glass is a little more frosted instead, so everything stays easy to read. Light mode now has navy and red across the whole screen, with no white background.",
+      },
+    ],
+  },
   {
     // Same day again: "2026-12-02-glass" sorts after "2026-12-02-calls", so it is shown as new.
     id: "2026-12-02-glass",

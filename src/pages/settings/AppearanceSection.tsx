@@ -137,7 +137,7 @@ export function AppearanceSection() {
           <Switch checked={a.solid} onChange={(v) => set({ solid: v })} label="Reduce transparency" />
         </div>
       </div>
-      <div className="group-foot">Clear lets more colour show through the bars, menus and cards; Tinted makes them frostier and easier to read.</div>
+      <div className="group-foot">Clear lets the most colour show through the bars, menus and cards, though small grey text is harder to read in Light. Default and Tinted keep everything easy to read.</div>
 
       <div className="group-title">Text and lists</div>
       <div className="group">

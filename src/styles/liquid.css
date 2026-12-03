@@ -18,18 +18,19 @@
 
 /* ================================================================ tokens (from tokens.css) */
 :root[data-look="liquid"] {
-  /* Light mode has no white canvas (the team's choice, 3 Dec): navy and red fill the screen over a
-     blue-grey ground. Dark keeps the system's stage. */
+  /* Light mode has no white canvas (the team's choice, 3 Dec): navy fills the screen over a
+     blue-grey ground, with red only as a small accent in two corners (navy leads, in both modes). */
   --qg-canvas: #7f8fae;
   --qg-desk: #c3cbdb;
   --qg-backdrop-navy: #374865;
   --qg-backdrop-red: #9b1c22;
   --qg-backdrop-mist: #a9b8d4;
-  --qg-stage-a: radial-gradient(75% 85% at 8% 18%, var(--qg-backdrop-navy) 0 46%, transparent 88%), radial-gradient(70% 55% at 55% 100%, var(--qg-backdrop-navy) 0 30%, transparent 80%);
-  --qg-stage-b: radial-gradient(60% 75% at 96% 22%, var(--qg-backdrop-red) 0 40%, transparent 82%), radial-gradient(45% 50% at 20% 92%, var(--qg-backdrop-red) 0 30%, transparent 78%);
-  /* Clearer than the system's first cut (50%), at the team's request (2 Dec); 45% since the stage
-     went navy and red (3 Dec), so text on the glass still reads at 4.5:1 over the red. */
-  --qg-glass-thick: #ffffff73;
+  --qg-stage-a: radial-gradient(85% 95% at 12% 20%, var(--qg-backdrop-navy) 0 55%, transparent 92%), radial-gradient(85% 70% at 60% 108%, var(--qg-backdrop-navy) 0 45%, transparent 88%);
+  --qg-stage-b: radial-gradient(32% 40% at 90% 12%, var(--qg-backdrop-red) 0 26%, transparent 76%), radial-gradient(20% 24% at 12% 90%, var(--qg-backdrop-red) 0 18%, transparent 72%);
+  /* Frosted enough that text reads at 4.5:1 over navy and red without any glow behind it (3 Dec). */
+  --qg-glass-thick: #ffffff8c;
+  /* What the glass does to the stage behind it: blur and colour lift. */
+  --qg-glass-filter: blur(16px) saturate(190%);
   --qg-glass-regular: #ffffff40;
   --qg-glass-thin: #ffffff26;
   --qg-glass-navy: #2f3e5ac7;
@@ -84,8 +85,10 @@
     inset 0 -24px 30px -26px rgba(255, 255, 255, 0.85),
     inset 0 22px 26px -26px rgba(15, 25, 45, 0.22);
   /* Two tighter layers than the system's halo: the clearer glass needs them to keep words at 4.5:1. */
-  --qg-halo: 0 0 1px var(--qg-glass-frost), 0 0 3px var(--qg-glass-frost), 0 0 6px var(--qg-glass-frost), 0 0 12px var(--qg-glass-frost), 0 0 22px var(--qg-glass-frost);
-  --qg-halo-navy: 0 0 6px var(--qg-glass-frost-navy), 0 0 14px var(--qg-glass-frost-navy);
+  /* No glow behind text (the team found it heavy, 3 Dec): the glass itself is frosted enough that
+     text reads at 4.5:1 on its own. */
+  --qg-halo: none;
+  --qg-halo-navy: none;
   --qg-sheen: linear-gradient(180deg, var(--qg-glass-sheen) 0%, transparent 46%);
   /* The deepest glass, for menus and sheets: a little more frost and a much stronger blur. */
   --qg-glass-deep: #ffffffa6;
@@ -167,8 +170,8 @@
   --qg-backdrop-navy: #2e4570;
   --qg-backdrop-red: #741419;
   --qg-backdrop-mist: #1f2d4a;
-  --qg-stage-a: radial-gradient(42% 60% at 15% 15%, var(--qg-backdrop-navy) 0 38%, transparent 76%), radial-gradient(42% 45% at 64% 92%, var(--qg-backdrop-mist) 0 32%, transparent 74%);
-  --qg-stage-b: radial-gradient(35% 51% at 87% 19%, var(--qg-backdrop-red) 0 32%, transparent 74%), radial-gradient(23% 35% at 27% 87%, var(--qg-backdrop-red) 0 22%, transparent 72%);
+  --qg-stage-a: radial-gradient(70% 80% at 15% 15%, var(--qg-backdrop-navy) 0 50%, transparent 88%), radial-gradient(60% 55% at 64% 98%, var(--qg-backdrop-navy) 0 38%, transparent 82%);
+  --qg-stage-b: radial-gradient(30% 38% at 90% 12%, var(--qg-backdrop-red) 0 24%, transparent 74%), radial-gradient(18% 22% at 12% 90%, var(--qg-backdrop-red) 0 16%, transparent 70%);
   --qg-glass-thick: #141c2d4d;
   --qg-rim: inset 2.5px 2.5px 1px -1.5px var(--qg-glass-rim), inset -2.5px -2.5px 1px -1.5px var(--qg-glass-rim-low), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 7px 2px rgba(255, 255, 255, 0.06), inset 0 -24px 30px -26px rgba(255, 255, 255, 0.22), inset 0 22px 26px -26px rgba(0, 0, 0, 0.5);
   --qg-glass-regular: #141c2d4d;
@@ -186,11 +189,11 @@
   --qg-glass-primary: #b3c4e6e0;
   --qg-glass-accent: #d03530e0;
   --qg-ink: #f3f5f9;
-  --qg-ink-muted: #c3cad8;
+  --qg-ink-muted: #cdd3df;
   --qg-on-glass-navy-muted: #c9d3e6;
   --qg-primary: #b3c4e6;
   --qg-on-primary: #121a2a;
-  --qg-primary-ink: #aabde2;
+  --qg-primary-ink: #bccbea;
   --qg-primary-soft: #25334f;
   --qg-accent: #d03530;
   --qg-accent-ink: #ff7a70;
@@ -232,7 +235,7 @@
   --brand-ink: #bccbea;
   --brand-soft: var(--qg-primary-soft);
   --orange-fill: #f2c14e;
-  --red: var(--qg-accent-ink);
+  --red: #ff9a92; /* overdue and late as words: holds 4.5:1 on dark glass over the red */
   --orange: var(--qg-warning);
   --yellow: var(--qg-warning);
   --purple: #e2b8fa;
@@ -244,8 +247,8 @@
     --qg-backdrop-navy: #2e4570;
     --qg-backdrop-red: #741419;
     --qg-backdrop-mist: #1f2d4a;
-    --qg-stage-a: radial-gradient(42% 60% at 15% 15%, var(--qg-backdrop-navy) 0 38%, transparent 76%), radial-gradient(42% 45% at 64% 92%, var(--qg-backdrop-mist) 0 32%, transparent 74%);
-    --qg-stage-b: radial-gradient(35% 51% at 87% 19%, var(--qg-backdrop-red) 0 32%, transparent 74%), radial-gradient(23% 35% at 27% 87%, var(--qg-backdrop-red) 0 22%, transparent 72%);
+    --qg-stage-a: radial-gradient(70% 80% at 15% 15%, var(--qg-backdrop-navy) 0 50%, transparent 88%), radial-gradient(60% 55% at 64% 98%, var(--qg-backdrop-navy) 0 38%, transparent 82%);
+    --qg-stage-b: radial-gradient(30% 38% at 90% 12%, var(--qg-backdrop-red) 0 24%, transparent 74%), radial-gradient(18% 22% at 12% 90%, var(--qg-backdrop-red) 0 16%, transparent 70%);
     --qg-glass-thick: #141c2d4d;
     --qg-rim: inset 2.5px 2.5px 1px -1.5px var(--qg-glass-rim), inset -2.5px -2.5px 1px -1.5px var(--qg-glass-rim-low), inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 0 7px 2px rgba(255, 255, 255, 0.06), inset 0 -24px 30px -26px rgba(255, 255, 255, 0.22), inset 0 22px 26px -26px rgba(0, 0, 0, 0.5);
     --qg-glass-regular: #141c2d4d;
@@ -263,11 +266,11 @@
     --qg-glass-primary: #b3c4e6e0;
     --qg-glass-accent: #d03530e0;
     --qg-ink: #f3f5f9;
-    --qg-ink-muted: #c3cad8;
+    --qg-ink-muted: #cdd3df;
     --qg-on-glass-navy-muted: #c9d3e6;
     --qg-primary: #b3c4e6;
     --qg-on-primary: #121a2a;
-    --qg-primary-ink: #aabde2;
+    --qg-primary-ink: #bccbea;
     --qg-primary-soft: #25334f;
     --qg-accent: #d03530;
     --qg-accent-ink: #ff7a70;
@@ -309,7 +312,7 @@
     --brand-ink: #bccbea;
     --brand-soft: var(--qg-primary-soft);
     --orange-fill: #f2c14e;
-    --red: var(--qg-accent-ink);
+    --red: #ff9a92; /* overdue and late as words: holds 4.5:1 on dark glass over the red */
     --orange: var(--qg-warning);
     --yellow: var(--qg-warning);
     --purple: #e2b8fa;
@@ -317,8 +320,10 @@
 }
 
 /* Settings > Appearance > Glass: Clear lets more colour through, Tinted is frostier. */
-:root[data-look="liquid"][data-glass="clear"] { --qg-glass-thick: #ffffff66; }
-:root[data-look="liquid"][data-glass="tinted"] { --qg-glass-thick: #ffffffa6; }
+/* Clear is truly clear (the team's choice, 3 Dec): more colour through, some small grey text reads
+   less easily. Default and Tinted keep every text at 4.5:1. */
+:root[data-look="liquid"][data-glass="clear"] { --qg-glass-thick: #ffffff59; }
+:root[data-look="liquid"][data-glass="tinted"] { --qg-glass-thick: #ffffffb8; }
 :root[data-look="liquid"][data-theme="dark"][data-glass="clear"] { --qg-glass-thick: #141c2d33; }
 :root[data-look="liquid"][data-theme="dark"][data-glass="tinted"] { --qg-glass-thick: #141c2d73; }
 @media (prefers-color-scheme: dark) {
@@ -368,8 +373,8 @@
 :root[data-look="liquid"] :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card, .page-head, .section-title, .chat-day, .page > .empty, .fold, .td-crumb, .group-title, .du-section-head, .page .du-none, .group-foot, .vl-pkg-h, .view-head > .faint, .empty:not(:is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .card, .page-head) .empty)):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer, .home-title, .pp-hero, .project-hero) {
   background-color: var(--qg-glass-thick);
   background-image: var(--qg-sheen);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: var(--qg-glass-filter);
+  backdrop-filter: var(--qg-glass-filter);
   box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
   border-color: transparent;
   color: var(--qg-ink);
@@ -403,9 +408,9 @@
 /* Settings > Appearance: the glass preview shows the same navy and red stage. */
 :root[data-look="liquid"] .ap-glass-art {
   background:
-    radial-gradient(70% 120% at 12% 10%, var(--qg-backdrop-navy) 0 40%, transparent 80%),
-    radial-gradient(60% 110% at 88% 20%, var(--qg-backdrop-red) 0 35%, transparent 78%),
-    radial-gradient(60% 90% at 55% 115%, var(--qg-backdrop-mist) 0 30%, transparent 75%),
+    radial-gradient(35% 70% at 100% 0%, var(--qg-backdrop-red) 0 28%, transparent 76%),
+    radial-gradient(90% 140% at 15% 15%, var(--qg-backdrop-navy) 0 50%, transparent 88%),
+    radial-gradient(80% 100% at 55% 115%, var(--qg-backdrop-navy) 0 35%, transparent 80%),
     var(--qg-canvas);
 }
 :root[data-look="liquid"] .ap-glass-art::after { content: "QS Team · Northcroft"; color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 8px rgba(13, 19, 32, 0.45); }
@@ -420,8 +425,8 @@
 :root[data-look="liquid"] :is(.home-title, .pp-hero, .project-hero):not(.qg-x) {
   background-color: var(--qg-glass-navy);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 46%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: var(--qg-glass-filter);
+  backdrop-filter: var(--qg-glass-filter);
   box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
   color: var(--qg-on-glass-navy);
   text-shadow: var(--qg-halo-navy);
@@ -452,8 +457,8 @@
    lens (lib/lens.ts adds the filter). Safari and the iPhone keep the same glass without the bending. */
 :root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .trk-home-link, .reg-cat, .tb-card, .page-head):not(.lg, .sheet, .ctx-menu, .chat-pane, .table-wrap, .tabbar, .topbar-glass, .composer),
 :root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.sidebar, .tabbar, .tab-search) {
-  -webkit-backdrop-filter: url(#qg-lens) blur(16px) saturate(190%);
-  backdrop-filter: url(#qg-lens) blur(16px) saturate(190%);
+  -webkit-backdrop-filter: url(#qg-lens) var(--qg-glass-filter);
+  backdrop-filter: url(#qg-lens) var(--qg-glass-filter);
 }
 :root.qg-lens[data-look="liquid"]:not([data-solid="true"]) :is(.glass, .glass-strong, .solid, .group, .sheet, .ctx-menu, .page-head) :is(.glass, .glass-strong, .solid, .group, .banner, .board-card, .files, .dl-card, .hs-tile, .vo-card, .boq-card, .du-task, .tb-card) {
   -webkit-backdrop-filter: none;
@@ -464,8 +469,8 @@
 :root[data-look="liquid"]:not([data-solid="true"]) :is(.sidebar, .tabbar, .tab-search, .topbar-glass, .toast, .update-bar, .mention-menu, .search-panel, .lg) {
   background-color: var(--qg-glass-thick);
   background-image: var(--qg-sheen);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: var(--qg-glass-filter);
+  backdrop-filter: var(--qg-glass-filter);
   box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-float);
   border-color: transparent;
   text-shadow: var(--qg-halo);
@@ -573,8 +578,8 @@
 /* ================================================================ segmented controls: the chosen one in red glass */
 :root[data-look="liquid"] :is(.tabs, .segmented, .view-toggle) {
   background-color: var(--qg-glass-thick);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  backdrop-filter: blur(16px) saturate(190%);
+  -webkit-backdrop-filter: var(--qg-glass-filter);
+  backdrop-filter: var(--qg-glass-filter);
   box-shadow: var(--qg-rim), var(--qg-glass-highlight), var(--qg-shadow-glass);
   padding: 4px;
   gap: 4px;

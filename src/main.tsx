@@ -20,7 +20,7 @@ import "./styles/liquid.css";
 
 // Appearance (Settings > Appearance) is per device: Automatic, Light or Dark, how see-through the
 // glass is, text size and list density. The new Apple-standard design replaced the eight older
-// looks; every device moves to Automatic once (migrateAppearance).
+// looks; every device moves to Dark once, the team's standard (migrateAppearance).
 try {
   migrateAppearance();
 } catch {

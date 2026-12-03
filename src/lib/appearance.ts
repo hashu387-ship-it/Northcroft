@@ -100,11 +100,18 @@ export function saveAppearance(patch: Partial<Appearance>) {
   return next;
 }
 
-/** Once, when the new design arrives: every device starts on Automatic with the default glass. */
+/** Once, when the new design arrives: every device starts with the default glass. */
 export function migrateAppearance() {
-  if (get("nc-look-apple")) return;
-  put("nc-look-apple", "1");
-  put(KEYS.theme, "system");
-  put(KEYS.solid, null);
-  for (const old of ["nc-look-navy", "nc-look-onyx", "nc-look-liquid", "nc-solid"]) put(old, null);
+  if (!get("nc-look-apple")) {
+    put("nc-look-apple", "1");
+    put(KEYS.theme, "system");
+    put(KEYS.solid, null);
+    for (const old of ["nc-look-navy", "nc-look-onyx", "nc-look-liquid", "nc-solid"]) put(old, null);
+  }
+  // Dark became the team's standard look (3 Dec 2026): every device, new or old, switches to Dark
+  // once. Anyone can then pick Light or Automatic in Settings > Appearance and it stays.
+  if (!get("nc-dark-standard")) {
+    put("nc-dark-standard", "1");
+    put(KEYS.theme, "dark");
+  }
 }

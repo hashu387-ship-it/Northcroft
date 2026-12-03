@@ -171,7 +171,7 @@ function ListView({
       )}
       {byStatus.done.length > 0 && (
         <section>
-          <button className="section-title" style={{ border: 0, background: "none", padding: 0, cursor: "pointer" }} onClick={() => setShowDone(!showDone)}>
+          <button type="button" className="section-title" style={{ border: 0, cursor: "pointer" }} onClick={() => setShowDone(!showDone)}>
             {showDone ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
             Done <span className="n">{byStatus.done.length}</span>
           </button>
