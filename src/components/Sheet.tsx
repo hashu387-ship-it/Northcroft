@@ -39,7 +39,7 @@ function scrolledToTop(target: EventTarget | null, stop: HTMLElement) {
 
 // A glass dropdown list or "Are you sure?" question (src/glass) sits outside the panel's stack:
 // keys pressed in one are its own.
-const overPanel = (t: EventTarget | null) => t instanceof Element && !!t.closest("[role='alertdialog'], [data-glass-popup]");
+const overPanel = (t: EventTarget | null) => t instanceof Element && !!t.closest(".gl-confirm, [data-glass-popup]");
 
 // The last few things focused or pressed, newest last: where focus goes back to when a panel closes.
 // (The panel's own first field often takes focus before the panel can look at what opened it.)
@@ -244,7 +244,7 @@ export function Sheet({
 
     const onKey = (e: KeyboardEvent) => {
       // A glass list or question open over the panel takes its own Escape; the panel stays.
-      if (e.key === "Escape" && stack[stack.length - 1] === st.id && !e.defaultPrevented && !overPanel(e.target)) requestClose();
+      if (e.key === "Escape" && stack[stack.length - 1] === st.id && !overPanel(e.target)) requestClose();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
