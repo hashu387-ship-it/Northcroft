@@ -86,6 +86,18 @@
 /* A dropdown fills its field. */
 .gl-select { display: block; width: 100%; }
 
+/* Long names (projects, people): the box shows one line ending in "...", and in the list a long
+   name wraps onto more lines and its row grows, instead of running over the next one. */
+.gl-select [data-slot="select-trigger"] { gap: 8px; }
+.gl-select [data-slot="select-value"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gl-select [data-glass-popup] [role="option"] { height: auto; min-height: 2.5rem; padding-block: 0.5rem; line-height: 1.3; }
+
+/* A long list: the first eight options come in one after another and the rest arrive with the
+   eighth, and the list scrolls straight away rather than once every option has come in
+   (about three seconds with forty projects). */
+.gl-select [data-glass-popup] [role="option"]:nth-child(n + 9) { --glass-i: 8 !important; }
+.gl-select [data-glass-popup][data-glass-arriving] [role="listbox"]:has(> [role="option"]:nth-child(9)) { overflow-y: auto; }
+
 /* Main actions: the label and its icon sit together, icons the app's size. */
 .gl-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .gl-label svg, .gl-main svg, .gl-go svg { width: 20px; height: 20px; }
