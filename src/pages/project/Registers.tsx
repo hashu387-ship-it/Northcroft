@@ -39,6 +39,7 @@ import type { Profile, Project, RegisterCategory, RegisterItem, RegisterStatus, 
 import { Attachments } from "@/components/Attachments";
 import { DriveLinks } from "@/components/DriveLinks";
 import { Empty, Field, Loading, PeopleSelect, PersonSelect, Pill, Segmented, Sheet, useConfirm, useToast, PersonName, PersonNames, AvatarStack } from "@/components/ui";
+import { GlassDropdown } from "@/glass/controls";
 
 type View = "open" | "mine" | "closed" | "all";
 
@@ -458,13 +459,13 @@ function ItemSheet({
             <input className="input" value={f.ref} onChange={(e) => set("ref", e.target.value)} placeholder={category.prefix ? `${category.prefix}-242` : "Reference"} maxLength={40} />
           </Field>
           <Field label="Status">
-            <select className="select" value={f.status} onChange={(e) => set("status", e.target.value as RegisterStatus)}>
-              {(upgraded ? REGISTER_STATUSES : REGISTER_STATUSES.filter((s) => FIRST_STATUSES.includes(s) || s === f.status)).map((s) => (
-                <option key={s} value={s}>
-                  {REGISTER_STATUS[s].label}
-                </option>
-              ))}
-            </select>
+            <GlassDropdown
+              label="Status"
+              value={f.status}
+              onChange={(v) => set("status", v as RegisterStatus)}
+              options={(upgraded ? REGISTER_STATUSES : REGISTER_STATUSES.filter((s) => FIRST_STATUSES.includes(s) || s === f.status)).map((s) => ({ value: s, label: REGISTER_STATUS[s].label }))}
+              className="select"
+            />
           </Field>
           <Field label="Title" className="full">
             <input className="input" value={f.title} onChange={(e) => set("title", e.target.value)} placeholder={category.builtin ? "Hardscaping take-off" : "What it's about"} maxLength={300} />

@@ -1,3 +1,7 @@
+import { GlassDropdown, GlassSegmented, GlassSwitch } from "@/glass/controls";
+import { GlassFab } from "@/glass/buttons";
+import { glassToast, GlassToasts, useGlassConfirm } from "@/glass/popups";
+import { glassOn, useGlassOn } from "@/glass/useGlass";
 import {
   createContext,
   useCallback,
@@ -335,6 +339,9 @@ export function Progress({ value, color }: { value: number; color?: string }) {
 }
 
 export function Switch({ checked, onChange, disabled, label }: { checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; label?: string }) {
+  // Liquid Glass: the knob swells into clear glass as it crosses (the app's own switch with Reduce transparency on).
+  const glass = useGlassOn();
+  if (glass) return <GlassSwitch checked={checked} onChange={onChange} disabled={disabled} label={label} />;
   return (
     <label className="switch" aria-label={label}>
       <input type="checkbox" role="switch" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
@@ -352,6 +359,9 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
   options: { value: T; label: ReactNode; count?: number }[];
 }) {
+  // Liquid Glass: the selection travels as a lens (the app's own control with Reduce transparency on).
+  const glass = useGlassOn();
+  if (glass) return <GlassSegmented value={value} onChange={onChange} options={options} />;
   return (
     <div className="segmented" role="tablist">
       {options.map((o) => (
@@ -402,6 +412,19 @@ export function PersonSelect({
   placeholder?: string;
   allowEmpty?: boolean;
 } & Omit<SelectHTMLAttributes<HTMLSelectElement>, "value" | "onChange">) {
+  // Liquid Glass: the list swells out of the field as one body of glass.
+  const glass = useGlassOn();
+  if (glass)
+    return (
+      <GlassDropdown
+        label={rest["aria-label"] ?? "Person"}
+        value={value ?? ""}
+        onChange={(v) => onChange(v || null)}
+        disabled={rest.disabled}
+        placeholder={allowEmpty ? placeholder : undefined}
+        options={people.map((p) => ({ value: p.id, label: `${p.short_name}${p.title ? ` · ${p.title}` : ""}` }))}
+      />
+    );
   return (
     <select className="select" value={value ?? ""} onChange={(e) => onChange(e.target.value || null)} {...rest}>
       {allowEmpty && <option value="">{placeholder}</option>}
@@ -503,6 +526,17 @@ export function ProjectSelect({
   allowEmpty?: boolean;
   emptyLabel?: string;
 }) {
+  const glass = useGlassOn();
+  if (glass)
+    return (
+      <GlassDropdown
+        label="Project"
+        value={value ?? ""}
+        onChange={(v) => onChange(v || null)}
+        placeholder={allowEmpty ? emptyLabel : undefined}
+        options={projects.filter((p) => p.status !== "completed" || p.id === value).map((p) => ({ value: p.id, label: `${p.code ? `${p.code} · ` : ""}${p.name}` }))}
+      />
+    );
   return (
     <select className="select" value={value ?? ""} onChange={(e) => onChange(e.target.value || null)}>
       {allowEmpty && <option value="">{emptyLabel}</option>}
@@ -527,6 +561,8 @@ export { Sheet };
  * so it stays put while a page slides in, is swiped back from the edge or is pulled down to refresh.
  */
 export function Fab({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
+  const glass = useGlassOn();
+  if (glass) return <GlassFab label={label} onClick={onClick}>{children}</GlassFab>;
   return createPortal(
     <button type="button" className="fab" onClick={onClick} aria-label={label}>
       {children}
@@ -547,7 +583,10 @@ const ToastContext = createContext<(text: string, kind?: ToastKind) => void>(() 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const idRef = useRef(0);
+  const glass = useGlassOn();
   const push = useCallback((text: string, kind: ToastKind = "success") => {
+    // Liquid Glass: frosted messages that rise out of the top of the screen.
+    if (glassOn()) return glassToast(text, kind);
     const id = ++idRef.current;
     setItems((xs) => [...xs.slice(-2), { id, kind, text }]);
     window.setTimeout(() => setItems((xs) => xs.filter((t) => t.id !== id)), kind === "error" ? 5200 : 3200);
@@ -555,6 +594,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={push}>
       {children}
+      {glass && <GlassToasts />}
       {createPortal(
         <div className="toasts" aria-live="polite">
           {items.map((t) => (
@@ -583,7 +623,11 @@ const ConfirmContext = createContext<(o: ConfirmOptions) => Promise<boolean>>(as
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<(ConfirmOptions & { resolve: (v: boolean) => void }) | null>(null);
-  const ask = useCallback((o: ConfirmOptions) => new Promise<boolean>((resolve) => setState({ ...o, resolve })), []);
+  // Liquid Glass: the question rises as a pane of glass over the dimmed page.
+  const glassAsk = useGlassConfirm();
+  const glassConfirm = useRef(glassAsk.confirm);
+  glassConfirm.current = glassAsk.confirm;
+  const ask = useCallback((o: ConfirmOptions) => (glassOn() ? glassConfirm.current(o) : new Promise<boolean>((resolve) => setState({ ...o, resolve }))), []);
   const close = (v: boolean) => {
     state?.resolve(v);
     setState(null);
@@ -595,6 +639,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={ask}>
       {children}
+      {glassAsk.dialog}
       <Sheet
         open={!!state}
         onClose={() => close(false)}

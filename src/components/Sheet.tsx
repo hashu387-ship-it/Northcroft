@@ -37,6 +37,10 @@ function scrolledToTop(target: EventTarget | null, stop: HTMLElement) {
   return true;
 }
 
+// A glass dropdown list or "Are you sure?" question (src/glass) sits outside the panel's stack:
+// keys pressed in one are its own.
+const overPanel = (t: EventTarget | null) => t instanceof Element && !!t.closest("[role='alertdialog'], [data-glass-popup]");
+
 // The last few things focused or pressed, newest last: where focus goes back to when a panel closes.
 // (The panel's own first field often takes focus before the panel can look at what opened it.)
 const recentFocus: HTMLElement[] = [];
@@ -239,7 +243,8 @@ export function Sheet({
     stackListeners.add(onStack);
 
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && stack[stack.length - 1] === st.id) requestClose();
+      // A glass list or question open over the panel takes its own Escape; the panel stays.
+      if (e.key === "Escape" && stack[stack.length - 1] === st.id && !e.defaultPrevented && !overPanel(e.target)) requestClose();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -273,7 +278,7 @@ export function Sheet({
       if (e.key !== "Tab" || !onTop()) return;
       const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       // A menu or picker opened from the panel lives outside it: leave Tab alone there.
-      if (active && !panel.contains(active) && active.closest(".ctx-menu, [role='menu'], [role='listbox'], .toast")) return;
+      if (active && !panel.contains(active) && active.closest(".ctx-menu, [role='menu'], [role='listbox'], [role='alertdialog'], [data-glass-popup], .toast")) return;
       const items = Array.from(
         panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'),
       ).filter((el) => el.getClientRects().length > 0);

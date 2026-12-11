@@ -33,6 +33,9 @@ import { addDays, dateOf, fmtClock, fmtTime12, todayISO } from "@/lib/time";
 import type { Attendance, CheckinRequest } from "@/lib/types";
 import { Avatar, Field, Loading, Pill, Sheet, useConfirm, useToast } from "@/components/ui";
 import { useMyAttendance } from "./shared";
+import { GlassCheck } from "@/glass/controls";
+import { SlideToApprove } from "@/glass/buttons";
+import { useGlassOn } from "@/glass/useGlass";
 
 /* ---------------------------------------------------------------- my side */
 
@@ -364,14 +367,14 @@ export function CheckinFixForm({ open, onClose, day: startDay }: { open: boolean
         <div className="fix-times">
           <label className={clsx("fix-time", wantIn && "on")}>
             <span className="fix-time-head">
-              <input type="checkbox" className="fix-check" checked={wantIn} onChange={(e) => setWantIn(e.target.checked)} />
+              <GlassCheck checked={wantIn} onChange={setWantIn} label="Change my check-in or set the time I came in" />
               <span>{row ? "Change my check-in" : "I came in at"}</span>
             </span>
             <input className="input" type="time" value={inTime} disabled={!wantIn} onChange={(e) => setInTime(e.target.value)} aria-label="Time you came in" />
           </label>
           <label className={clsx("fix-time", wantOut && "on")}>
             <span className="fix-time-head">
-              <input type="checkbox" className="fix-check" checked={wantOut} onChange={(e) => setWantOut(e.target.checked)} />
+              <GlassCheck checked={wantOut} onChange={setWantOut} label="Change my check-out or set the time I left" />
               <span>{row?.check_out_at ? "Change my check-out" : "I left at"}</span>
             </span>
             <input className="input" type="time" value={outTime} disabled={!wantOut} onChange={(e) => setOutTime(e.target.value)} aria-label="Time you left" />
@@ -408,17 +411,24 @@ export function FixAnswer({ r, onDone }: { r: CheckinRequest; onDone?: () => voi
   const [busy, setBusy] = useState<"approve" | "decline" | null>(null);
   const name = people.get(r.user_id)?.short_name ?? "them";
 
-  async function answer(approve: boolean) {
-    setBusy(approve ? "approve" : "decline");
+  const glass = useGlassOn();
+  /** `slid`: approved with the glass slide, which shows Approved for a moment before the request leaves the list. */
+  async function answer(approve: boolean, slid = false) {
+    if (!slid) setBusy(approve ? "approve" : "decline");
     try {
       await decideCheckinFix(r.id, approve, approve ? undefined : note);
-      await invalidate("checkin_requests", "attendance");
       toast(approve ? `Approved. ${fixDay(r.work_date)} is recorded for ${name}.` : `Declined. ${name} will be told.`);
-      onDone?.();
+      const finish = async () => {
+        await invalidate("checkin_requests", "attendance");
+        onDone?.();
+      };
+      if (slid) window.setTimeout(() => void finish(), 1100);
+      else await finish();
     } catch (e) {
       toast(errorMessage(e), "error");
+      if (slid) throw e;
     } finally {
-      setBusy(null);
+      if (!slid) setBusy(null);
     }
   }
 
@@ -446,6 +456,16 @@ export function FixAnswer({ r, onDone }: { r: CheckinRequest; onDone?: () => voi
       </div>
     );
   }
+  // Liquid Glass: approving is a slide of the glass thumb, so a stray tap never approves anything.
+  if (glass)
+    return (
+      <div className="fix-actions gl-fix-actions">
+        <SlideToApprove onConfirm={() => answer(true, true)}>{`Slide to approve ${name}`}</SlideToApprove>
+        <button className="btn small" type="button" onClick={() => setDeclining(true)} disabled={!!busy}>
+          <X /> Decline
+        </button>
+      </div>
+    );
   return (
     <div className="fix-actions">
       <button className="btn small" type="button" onClick={() => setDeclining(true)} disabled={!!busy}>

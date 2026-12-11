@@ -19,6 +19,7 @@ import type { Priority, Task } from "@/lib/types";
 import { Field, PeopleSelect, PersonSelect, PriorityPicker, ProjectSelect, Segmented, Sheet, useToast } from "./ui";
 import { RecorderBar, VoicePlayer } from "./Voice";
 import { CheckWording } from "@/components/CheckWording";
+import { GlassDropdown } from "@/glass/controls";
 
 /** A voice note recorded in the form: its English text goes into Details, the recording onto the task. */
 interface FormVoice {
@@ -700,37 +701,31 @@ export function TaskForm({
               <div className="form-grid">
                 {repeat === "weekly" && (
                   <Field label="Every">
-                    <select className="select" value={weekday} onChange={(e) => setWeekday(Number(e.target.value))}>
-                      {DOW_LONG.map((d, i) => (
-                        <option key={d} value={i}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
+                    <GlassDropdown label="Every" value={String(weekday)} onChange={(v) => setWeekday(Number(v))} options={DOW_LONG.map((d, i) => ({ value: String(i), label: d }))} className="select" />
                   </Field>
                 )}
                 {repeat === "monthly" && (
                   <Field label="On day of month">
-                    <select className="select" value={monthDay} onChange={(e) => setMonthDay(Number(e.target.value))}>
-                      {Array.from({ length: 28 }, (_, i) => i + 1).map((d) => (
-                        <option key={d} value={d}>
-                          {d}
-                        </option>
-                      ))}
-                    </select>
+                    <GlassDropdown label="On day of month" value={String(monthDay)} onChange={(v) => setMonthDay(Number(v))} options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} className="select" />
                   </Field>
                 )}
                 {repeat === "daily" && <p className="muted small full">A new task appears every working day, Sunday to Thursday.</p>}
                 <Field label="Due" hint="Counted from the day it appears">
-                  <select className="select" value={offset} onChange={(e) => setOffset(Number(e.target.value))}>
-                    <option value={0}>Same day</option>
-                    <option value={1}>Next day</option>
-                    <option value={2}>2 days later</option>
-                    <option value={3}>3 days later</option>
-                    <option value={5}>5 days later</option>
-                    <option value={7}>A week later</option>
-                    <option value={14}>2 weeks later</option>
-                  </select>
+                  <GlassDropdown
+                    label="Due"
+                    value={String(offset)}
+                    onChange={(v) => setOffset(Number(v))}
+                    options={[
+                      { value: "0", label: "Same day" },
+                      { value: "1", label: "Next day" },
+                      { value: "2", label: "2 days later" },
+                      { value: "3", label: "3 days later" },
+                      { value: "5", label: "5 days later" },
+                      { value: "7", label: "A week later" },
+                      { value: "14", label: "2 weeks later" },
+                    ]}
+                    className="select"
+                  />
                 </Field>
               </div>
             )}

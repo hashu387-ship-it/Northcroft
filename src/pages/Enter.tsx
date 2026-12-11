@@ -5,12 +5,13 @@
 // later), we send them straight in anyway, so a used or old link only shows the friendly "ask for a
 // new one" notice when there's no session at all.
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { CircleAlert } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { PhotoBackground } from "@/layout/AppShell";
 import { QsLogo } from "@/components/Brand";
 import { Spinner } from "@/components/ui";
+import { MainLink } from "@/glass/buttons";
 
 /** Only ever send someone to a page inside the app. */
 function safeTo(v: string | null): string {
@@ -70,9 +71,9 @@ export default function Enter() {
               <p className="muted small" style={{ margin: 0 }}>
                 Ask Hassan to send you a new one, or sign in with your email and password.
               </p>
-              <Link className="btn primary large btn-wide" to="/login">
+              <MainLink wide to="/login">
                 Go to sign in
-              </Link>
+              </MainLink>
             </div>
           ) : (
             <div className="stack" style={{ gap: 14, alignItems: "center" }}>

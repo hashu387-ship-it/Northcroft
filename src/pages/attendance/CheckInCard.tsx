@@ -13,6 +13,8 @@ import { Pill, Sheet, useToast } from "@/components/ui";
 import { UpdateForm } from "../updates/UpdateForm";
 import { MapBox, PlacePill, clockParts, useNow, usePlaces } from "./shared";
 import { SentLater } from "./SentLater";
+import { CheckInAction } from "@/glass/buttons";
+import { useGlassOn } from "@/glass/useGlass";
 
 type Phase = "idle" | "locating" | "saving";
 
@@ -55,6 +57,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
   const asksUpdate = mode === "out" && sendsDailyUpdate(me);
   const todayUpdate = useMyDailyUpdate(me.id, date, asksUpdate);
   const [updateSheet, setUpdateSheet] = useState(false);
+  const glass = useGlassOn();
   // Check in and out only at the office (Settings > Places), unless a manager has switched it off.
   const officeOnly = settings?.office_only_checkin !== false;
   const office = (places.data ?? []).find((p) => p.active && p.kind === "office");
@@ -68,7 +71,9 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
     void record(true);
   }
 
-  async function record(withLocation: boolean) {
+  /** Records the check-in or check-out. Resolves true once it's saved (or kept on the phone with no signal). `holdRefresh` waits a moment before the card moves on, so the glass Check in button can show Checked in first. */
+  async function record(withLocation: boolean, holdRefresh = false): Promise<boolean> {
+    let saved = false;
     setLocError(null);
     setPlaceError(null);
     const verb = mode === "in" ? "check in" : "check out";
@@ -85,7 +90,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
       } catch (e) {
         setLocError(errorMessage(e));
         setPhase("idle");
-        return;
+        return false;
       }
       // Not at the office: say so straight away (with no signal too), rather than saving it to be refused later.
       const near = officeOnly ? nearestOffice(fix, places.data ?? []) : null;
@@ -95,7 +100,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
             (fix.accuracy > near.place.radius_m ? ` Your location was only accurate to about ${Math.round(fix.accuracy)} m, so step near a window and try again.` : ""),
         );
         setPhase("idle");
-        return;
+        return false;
       }
       setPhase("saving");
       if (!offline) address = await withTimeout(reverseGeocode(fix.lat, fix.lng), 4500, null);
@@ -118,7 +123,9 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
       toast(`${mode === "in" ? "Checked in" : "Checked out"} at ${fmtTime12(mode === "in" ? rec.check_in_at : rec.check_out_at)}${where ? `, ${where}` : ""}`);
       setNote("");
       setShowNote(false);
-      await invalidate("attendance");
+      saved = true;
+      if (holdRefresh) window.setTimeout(() => void invalidate("attendance"), 1600);
+      else await invalidate("attendance");
       // In before 8:00 am: confetti and a "Great job" card with this week's early starts.
       if (mode === "in") void celebrateEarlyStart(me.id, me.short_name, rec.check_in_at);
     } catch (e) {
@@ -139,6 +146,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
           toast(`${mode === "in" ? "Checked in" : "Checked out"} at ${fmtTime12(tappedAt)}. There's no signal, so it's saved on this phone and goes out when you're back online.`);
           setNote("");
           setShowNote(false);
+          saved = true;
           if (mode === "in") void celebrateEarlyStart(me.id, me.short_name, tappedAt);
         } catch {
           toast("There's no signal and this phone couldn't save it. Try again when you're back online.", "error");
@@ -152,6 +160,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
     } finally {
       setPhase("idle");
     }
+    return saved;
   }
 
   const points = useMemo(() => {
@@ -207,6 +216,19 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
 
         {mode !== "done" ? (
           <div className="stack" style={{ gap: 10 }}>
+            {glass && mode === "in" ? (
+              <CheckInAction
+                icon={<LogIn />}
+                pendingLabel="Checking in"
+                successLabel="Checked in"
+                errorLabel="Not checked in"
+                onAction={async () => {
+                  if (!(await record(true, true))) throw new Error("not saved");
+                }}
+              >
+                Check in
+              </CheckInAction>
+            ) : (
             <button
               className={`btn large btn-wide checkin-btn ${mode === "in" ? "success" : "primary"}`}
               onClick={tapMain}
@@ -227,6 +249,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
                 </>
               )}
             </button>
+            )}
             {showNote ? (
               <input
                 className="input"

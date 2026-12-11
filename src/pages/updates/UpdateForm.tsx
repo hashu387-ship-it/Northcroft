@@ -17,6 +17,7 @@ import { burst, haptic } from "@/lib/motion";
 import type { ChecklistItem, Task } from "@/lib/types";
 import { DueLabel, Field, Loading, ProjectTag, useToast } from "@/components/ui";
 import { CheckWording } from "@/components/CheckWording";
+import { MainButton } from "@/glass/buttons";
 
 interface Line {
   progress: number;
@@ -342,9 +343,9 @@ export function UpdateForm({ existing, onSent, footer }: UpdateFormProps) {
       {footer ? (
         footer(send, busy)
       ) : (
-        <button className="btn primary large btn-wide" type="button" onClick={() => void send()} disabled={busy}>
+        <MainButton wide onClick={() => void send()} disabled={busy}>
           <Send /> {busy ? "Sending..." : existing ? "Send the changes" : "Send today's update"}
-        </button>
+        </MainButton>
       )}
     </div>
   );

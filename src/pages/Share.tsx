@@ -21,6 +21,7 @@ import { fmtDue } from "@/lib/time";
 import type { Task } from "@/lib/types";
 import { PageHead } from "@/components/PageHead";
 import { Avatar, Empty, Loading, Segmented, useToast } from "@/components/ui";
+import { MainButton } from "@/glass/buttons";
 
 type Dest =
   | { kind: "chat"; chat: ChatItem }
@@ -309,10 +310,10 @@ export default function Share() {
             <span className="small bold">Message (optional)</span>
             <textarea className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Add a message" />
           </label>
-          <button className="btn primary large btn-wide" type="button" onClick={send} disabled={!dest || sending}>
+          <MainButton wide onClick={() => void send()} disabled={!dest || sending}>
             <SendHorizontal />
             {dest ? `Send to ${dest.kind === "task" ? dest.task.title : dest.chat.title}` : "Pick a chat or task"}
-          </button>
+          </MainButton>
         </div>
       </div>
     </div>

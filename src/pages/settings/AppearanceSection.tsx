@@ -141,7 +141,7 @@ export function AppearanceSection() {
 
       <div className="group-title">Text and lists</div>
       <div className="group">
-        <div className="group-row no-tile static column">
+        <div className="group-row no-tile still column">
           <span className="label">
             Text size <span className="ap-value">{TEXT_LABEL[a.text]}</span>
           </span>

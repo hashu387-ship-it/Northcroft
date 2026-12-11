@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth";
 import { errorMessage } from "@/lib/supabase";
 import { PhotoBackground } from "@/layout/AppShell";
 import { QsLogo } from "@/components/Brand";
+import { SignInAction } from "@/glass/buttons";
+import { useGlassOn } from "@/glass/useGlass";
 
 export default function Login() {
   const { signIn } = useAuth();
@@ -16,8 +18,29 @@ export default function Login() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  // Liquid Glass: the button signs in itself (Signing in, then Signed in), and a band of navy and
+  // red turns the page to Home behind it. The form only stops the browser's own submit.
+  const glass = useGlassOn();
+  const goOn = () => {
+    const from = (location.state as { from?: string } | null)?.from;
+    navigate(from && from !== "/login" ? from : "/", { replace: true });
+  };
+  async function glassSignIn() {
+    setError("");
+    if (!email.trim() || !password) {
+      setError("Type your work email or username and your password.");
+      throw new Error("missing");
+    }
+    try {
+      await signIn(email, password);
+    } catch (err) {
+      setError(errorMessage(err));
+      throw err;
+    }
+  }
   async function submit(e: FormEvent) {
     e.preventDefault();
+    if (glass) return;
     setError("");
     setBusy(true);
     try {
@@ -85,9 +108,15 @@ export default function Login() {
                 {error}
               </div>
             )}
-            <button className="btn primary large btn-wide" disabled={busy} type="submit">
-              <LogIn /> {busy ? "Signing in..." : "Sign in"}
-            </button>
+            {glass ? (
+              <SignInAction onAction={glassSignIn} change={goOn} icon={<LogIn />}>
+                Sign in
+              </SignInAction>
+            ) : (
+              <button className="btn primary large btn-wide" disabled={busy} type="submit">
+                <LogIn /> {busy ? "Signing in..." : "Sign in"}
+              </button>
+            )}
             <p className="muted small" style={{ textAlign: "center" }}>
               Forgot your password? Ask Hassan to reset it for you.
             </p>

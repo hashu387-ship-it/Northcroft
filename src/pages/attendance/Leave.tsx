@@ -40,6 +40,8 @@ import { uploadFile } from "@/lib/files";
 import { fileSize } from "@/lib/format";
 import { DropZone } from "@/components/DropZone";
 import { useOpenFromLink } from "@/lib/useOpenFromLink";
+import { SlideToApprove } from "@/glass/buttons";
+import { useGlassOn } from "@/glass/useGlass";
 
 const thisYear = () => Number(todayISO().slice(0, 4));
 
@@ -557,6 +559,7 @@ export function LeaveDetail({ id, initial, onClose }: { id: string; initial?: Le
   const balances = useLeaveBalances(year, !!r && r.kind === "annual");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
+  const glass = useGlassOn();
 
   if (!r) {
     return (
@@ -588,13 +591,15 @@ export function LeaveDetail({ id, initial, onClose }: { id: string; initial?: Le
   const name = (pid: string | null) => (pid ? people.get(pid)?.short_name ?? "Someone" : "Someone");
   const when = (ts: string | null) => (ts ? fmtLeaveDay(dateOf(ts)) : "");
 
-  async function act(status: "approved" | "declined" | "cancelled", ask?: { title: string; message: string; label: string; danger?: boolean }) {
+  /** `slid`: approved with the glass slide. It shows Approved for a moment, then the sheet closes; a failure springs the thumb back. */
+  async function act(status: "approved" | "declined" | "cancelled", ask?: { title: string; message: string; label: string; danger?: boolean }, slid = false) {
     if (ask && !(await confirm({ title: ask.title, message: ask.message, confirmLabel: ask.label, danger: ask.danger }))) return;
-    setBusy(true);
+    setBusy(!slid);
     try {
       // A note goes with a decline, a final approval, or a manager's cancel; an OK that passes it on carries none.
       const withNote = status === "declined" || (status === "approved" && !passes) || (status === "cancelled" && !mine);
       const after = await setLeaveStatus(r!.id, status, withNote ? note : undefined);
+      if (slid) await new Promise((r) => window.setTimeout(r, 1000));
       await invalidate("leave_requests");
       if (status === "approved") {
         toast(after.status === "pending" ? `Approved. It's now with ${signoff.final?.short_name ?? "the final checker"} for the final OK.` : `${person ? `${person.short_name}'s` : "Their"} leave is approved`);
@@ -606,6 +611,7 @@ export function LeaveDetail({ id, initial, onClose }: { id: string; initial?: Le
       onClose();
     } catch (e) {
       toast(errorMessage(e), "error");
+      if (slid) throw e;
     } finally {
       setBusy(false);
     }
@@ -647,11 +653,17 @@ export function LeaveDetail({ id, initial, onClose }: { id: string; initial?: Le
             Decline
           </button>
         )}
-        {myTurn && (
-          <button className="btn primary" disabled={busy} onClick={() => act("approved")} type="button">
-            {approveLabel}
-          </button>
-        )}
+        {myTurn &&
+          (glass ? (
+            // Liquid Glass: approving is a slide of the glass thumb, so a stray tap never approves leave.
+            <span className="gl-foot-slide">
+              <SlideToApprove onConfirm={() => act("approved", undefined, true)}>{`Slide: ${approveLabel}`}</SlideToApprove>
+            </span>
+          ) : (
+            <button className="btn primary" disabled={busy} onClick={() => act("approved")} type="button">
+              {approveLabel}
+            </button>
+          ))}
       </>
     ) : undefined;
 

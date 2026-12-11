@@ -13,6 +13,7 @@ import {
   FileSpreadsheet,
   AlarmClock,
   Hand,
+  MousePointerClick,
   Search,
   SlidersHorizontal,
   ClipboardCheck,
@@ -62,6 +63,41 @@ export interface Release {
 
 /** Newest first. Add a release at the top when something new ships. */
 export const RELEASES: Release[] = [
+  {
+    id: "2026-12-11",
+    date: "2026-12-11",
+    items: [
+      {
+        id: "liquid-glass-controls",
+        icon: Sparkles,
+        color: "#374865",
+        title: () => "Liquid glass you can touch",
+        body: () =>
+          "Switches, tabs, tick boxes and dropdowns are now made of real liquid glass that bends the light behind it. The main buttons (Save, Sign in, the + button) are glass too, and \"Saved\" messages and \"Are you sure?\" questions rise as glass panes. If you'd rather have plain controls, turn on Reduce transparency in Settings > Appearance.",
+        to: "/settings/appearance",
+        cta: "Appearance settings",
+      },
+      {
+        id: "glass-check-in",
+        icon: MousePointerClick,
+        color: "#1F8A5B",
+        title: () => "Check in with one press",
+        body: () => "The Check in button now shows you what's happening: it says Checking in while it records you, then Checked in once it's done.",
+        to: "/attendance",
+        cta: "Open Check in",
+        for: (c) => c.checksIn,
+      },
+      {
+        id: "slide-to-approve",
+        icon: Hand,
+        color: "#9B1C22",
+        title: () => "Slide to approve",
+        body: () =>
+          "Approving a missed check-in or a leave request is now a slide, so nothing gets approved by an accidental tap. Decline is still a button next to it.",
+        for: (c) => c.approves,
+      },
+    ],
+  },
   {
     id: "2026-12-03",
     date: "2026-12-03",

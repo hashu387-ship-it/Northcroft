@@ -5,6 +5,7 @@ import { errorMessage, supabase } from "@/lib/supabase";
 import { PhotoBackground } from "@/layout/AppShell";
 import { QsLogo } from "@/components/Brand";
 import { useToast } from "@/components/ui";
+import { MainButton } from "@/glass/buttons";
 
 /** Change your own password. Shown full screen on first sign-in, and inside Settings later. */
 export default function ChangePassword({ forced = false, onDone }: { forced?: boolean; onDone?: () => void }) {
@@ -55,9 +56,9 @@ export default function ChangePassword({ forced = false, onDone }: { forced?: bo
           {error}
         </div>
       )}
-      <button className="btn primary large btn-wide" disabled={busy} type="submit">
+      <MainButton wide disabled={busy} type="submit">
         <KeyRound /> {busy ? "Saving..." : "Save password"}
-      </button>
+      </MainButton>
     </form>
   );
 

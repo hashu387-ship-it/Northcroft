@@ -9,6 +9,7 @@ import { parseMoney } from "@/lib/format";
 import { errorMessage, supabase } from "@/lib/supabase";
 import type { Project } from "@/lib/types";
 import { Field, Sheet, useConfirm, useToast } from "@/components/ui";
+import { GlassDropdown } from "@/glass/controls";
 
 export function ProjectForm({ open, onClose, project }: { open: boolean; onClose: () => void; project?: Project | null }) {
   const me = useMe();
@@ -134,11 +135,17 @@ export function ProjectForm({ open, onClose, project }: { open: boolean; onClose
           <input className="input" value={code} onChange={(e) => setCode(e.target.value)} />
         </Field>
         <Field label="Status">
-          <select className="select" value={status} onChange={(e) => setStatus(e.target.value as Project["status"])}>
-            <option value="active">Active</option>
-            <option value="on_hold">On hold</option>
-            <option value="completed">Completed</option>
-          </select>
+          <GlassDropdown
+            label="Status"
+            value={status}
+            onChange={(v) => setStatus(v as Project["status"])}
+            options={[
+              { value: "active", label: "Active" },
+              { value: "on_hold", label: "On hold" },
+              { value: "completed", label: "Completed" },
+            ]}
+            className="select"
+          />
         </Field>
         <Field label="Client">
           <input className="input" value={client} onChange={(e) => setClient(e.target.value)} />

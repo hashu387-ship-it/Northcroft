@@ -11,6 +11,7 @@ import type { BoqPackage, BoqStatus, Priority, Project } from "@/lib/types";
 import { Avatar, AvatarStack, Empty, Field, Loading, PeopleSelect, Pill, PriorityFlag, PriorityPicker, Sheet, useConfirm, useToast } from "@/components/ui";
 import { dueInline, useBoq } from "./api";
 import { nameList, ownersOf } from "@/lib/people";
+import { GlassDropdown } from "@/glass/controls";
 
 const TRADES = ["Civil", "Structure", "Envelope", "Finishes", "MEP", "External works", "Preliminaries", "Other"];
 
@@ -211,20 +212,10 @@ function BoqSheet({ open, onClose, project, pkg, position }: { open: boolean; on
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field label="Trade">
-          <select className="select" value={trade} onChange={(e) => setTrade(e.target.value)}>
-            {TRADES.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
+          <GlassDropdown label="Trade" value={trade} onChange={setTrade} options={TRADES.map((t) => ({ value: t, label: t }))} className="select" />
         </Field>
         <Field label="Stage">
-          <select className="select" value={status} onChange={(e) => setStatus(e.target.value as BoqStatus)}>
-            {BOQ_STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>
-                {BOQ_STATUS[s].label}
-              </option>
-            ))}
-          </select>
+          <GlassDropdown label="Stage" value={status} onChange={(v) => setStatus(v as BoqStatus)} options={BOQ_STATUS_ORDER.map((s) => ({ value: s, label: BOQ_STATUS[s].label }))} className="select" />
         </Field>
         <Field label="Priority" className="full" group>
           <PriorityPicker value={priority} onChange={setPriority} />

@@ -16,6 +16,7 @@ import { ActivityFeed } from "./ActivityFeed";
 import { VoMeter } from "./Variations";
 import { VO_PENDING, useActivity, useBoq, useVariations, voTotals } from "./api";
 import { peopleOn } from "@/lib/people";
+import { GlassCheck } from "@/glass/controls";
 
 interface Deadline {
   key: string;
@@ -288,7 +289,7 @@ function TeamEditor({ open, onClose, project, current }: { open: boolean; onClos
           const on = picked.includes(p.id);
           return (
             <label key={p.id} className={clsx("list-item team-pick-row", on && "on")}>
-              <input type="checkbox" checked={on} onChange={() => setPicked((xs) => (on ? xs.filter((x) => x !== p.id) : [...xs, p.id]))} />
+              <GlassCheck checked={on} onChange={() => setPicked((xs) => (on ? xs.filter((x) => x !== p.id) : [...xs, p.id]))} label={p.short_name} />
               <Avatar person={p} size={30} />
               <div className="grow">
                 <div className="title">{p.short_name}</div>

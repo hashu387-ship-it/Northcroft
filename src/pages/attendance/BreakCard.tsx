@@ -13,6 +13,7 @@ import type { Attendance, LunchBreak } from "@/lib/types";
 import { Pill, useToast } from "@/components/ui";
 import { PlacePill, useNow } from "./shared";
 import { breakLength, followsBreakRules, lunchClock, lunchRules, minutesClock, roughDistance, teamMinutes, useMyLunch, watcherNames } from "./lunch";
+import { MainButton } from "@/glass/buttons";
 
 type Action = "start" | "close" | "confirm";
 const RPC: Record<Action, string> = { start: "start_break", close: "close_break", confirm: "confirm_in_office" };
@@ -173,9 +174,9 @@ export function BreakCard({ today, slot }: { today: Attendance | undefined; slot
             </div>
           )}
           {over && <div className="small danger-text">Your break is over. Tap Close break as soon as you're back in the office.</div>}
-          <button className="btn large btn-wide primary" type="button" onClick={() => act("close")} disabled={!!busy}>
+          <MainButton wide onClick={() => act("close")} disabled={!!busy}>
             {busy ? <LocateFixed /> : <LogIn />} {busyText("close", "Close break")}
-          </button>
+          </MainButton>
           <div className="tiny faint" style={{ textAlign: "center" }}>
             Tap it when you're back in the office. It takes your location once.
           </div>

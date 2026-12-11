@@ -31,6 +31,7 @@ import { useProjectTeams } from "@/lib/projectTeam";
 import { SUBMISSION_COLOR, SUBMISSION_KIND, isMySubmission, submissionDue, submissionLabel, useSubmissions } from "@/lib/submissions";
 import { useVariations } from "./project/api";
 import { useOpenFromLink } from "@/lib/useOpenFromLink";
+import { GlassDropdown } from "@/glass/controls";
 
 type View = "month" | "agenda";
 type Scope = "all" | "mine";
@@ -612,13 +613,7 @@ function EventForm({
           <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus={!event} />
         </Field>
         <Field label="Type">
-          <select className="select" value={kind} onChange={(e) => setKind(e.target.value as EventKind)}>
-            {(Object.keys(EVENT_KIND) as EventKind[]).map((k) => (
-              <option key={k} value={k}>
-                {EVENT_KIND[k].label}
-              </option>
-            ))}
-          </select>
+          <GlassDropdown label="Type" value={kind} onChange={(v) => setKind(v as EventKind)} options={(Object.keys(EVENT_KIND) as EventKind[]).map((k) => ({ value: k, label: EVENT_KIND[k].label }))} className="select" />
         </Field>
         <Field label="Date">
           <input className="input" type="date" value={day} onChange={(e) => setDay(e.target.value)} />

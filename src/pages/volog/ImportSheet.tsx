@@ -14,6 +14,7 @@ import { applyTracker, readTracker, type TrackerPlan } from "@/lib/vologImport";
 import { DropZone } from "@/components/DropZone";
 import { Sheet } from "@/components/Sheet";
 import { useConfirm, useToast } from "@/components/ui";
+import { GlassCheck } from "@/glass/controls";
 
 export function VoImportSheet({ open, onClose, projects, existing }: { open: boolean; onClose: () => void; projects: Project[]; existing: Variation[] }) {
   const me = useMe();
@@ -196,7 +197,7 @@ export function VoImportSheet({ open, onClose, projects, existing }: { open: boo
                 ))}
               </ul>
               <label className="vl-plan-remove">
-                <input type="checkbox" checked={remove} onChange={(e) => setRemove(e.target.checked)} />
+                <GlassCheck checked={remove} onChange={setRemove} label="Remove them from the VO log" />
                 <span>
                   Remove {plan.missing.length === 1 ? "it" : `these ${plan.missing.length}`} from the VO log
                   <small>Left unticked, they stay as they are.</small>

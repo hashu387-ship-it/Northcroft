@@ -24,3 +24,96 @@
     }
   }
 }
+
+/* The kit is drawn for Tailwind's reset, which stays off for the app as a whole. Inside the glass
+   pieces only, the browser's own button and list styling (grey fill, raised border, padding) is
+   cleared the way that reset clears it. It sits in a cascade layer, so every class the kit or the
+   app sets on an element still wins over it. */
+@layer glass-reset {
+  :where([data-glass-host], [data-glass-popup], [data-glass-toast], [data-slot^="toast-"], .gl-tabs, .gl-select, .gl-switch, .gl-check, .gl-toasts),
+  :where([data-glass-host], [data-glass-popup], [data-glass-toast], [data-slot^="toast-"], .gl-tabs, .gl-select, .gl-switch, .gl-check, .gl-toasts) *,
+  :where([data-glass-host], [data-glass-popup], [data-glass-toast], [data-slot^="toast-"], .gl-tabs, .gl-select, .gl-switch, .gl-check, .gl-toasts) ::before,
+  :where([data-glass-host], [data-glass-popup], [data-glass-toast], [data-slot^="toast-"], .gl-tabs, .gl-select, .gl-switch, .gl-check, .gl-toasts) ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  :where([data-glass-host], [data-glass-popup], [data-glass-toast], [data-slot^="toast-"], .gl-tabs, .gl-select, .gl-switch, .gl-check, .gl-toasts)
+    :where(button, input, select, textarea),
+  :where(button, input)[data-glass-host] {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where([data-glass-host], [data-glass-popup], .gl-select) :where(ul, ol, menu) { list-style: none; }
+}
+
+/* ---------------------------------------------------------------- the app around the glass
+   Plain CSS for where the kit's pieces sit in the app (src/glass). The kit's own files are
+   untouched. */
+
+/* A switch or tick box keeps the kit's label for screen readers only: the row says what it is. */
+.gl-quiet-label label > span:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* A dropdown keeps its own label for screen readers too: the form's label above already names it.
+   (Only the label: the open list is a div in the same span.) */
+.gl-select.gl-quiet-label [data-slot="select-label"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.gl-quiet-label > div:not([data-glass-popup]) { gap: 0 !important; }
+.gl-switch, .gl-check { display: inline-flex; flex: none; align-items: center; }
+
+/* Tabs above a list scroll sideways on a narrow phone rather than squeezing. */
+.gl-tabs { overflow-x: auto; scrollbar-width: none; }
+.gl-tabs::-webkit-scrollbar { display: none; }
+.gl-count { font-size: 0.85em; }
+
+/* A dropdown fills its field. */
+.gl-select { display: block; width: 100%; }
+
+/* Main actions: the label and its icon sit together, icons the app's size. */
+.gl-label { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.gl-label svg, .gl-main svg, .gl-go svg { width: 20px; height: 20px; }
+
+/* The + button on a phone, where the app's own one sits. */
+.gl-fab {
+  position: fixed;
+  right: 18px;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 20px);
+  z-index: 35;
+  display: none;
+  transition: bottom 0.45s var(--spring-soft);
+}
+:root[data-scroll-down="true"] .gl-fab { bottom: calc(var(--safe-bottom) + 84px); }
+.gl-fab svg { width: 26px; height: 26px; stroke-width: 2.2; }
+@media (max-width: 899px) { .gl-fab { display: block; } }
+
+/* Slide to approve spans its card. */
+.gl-slide { display: block; width: 100%; }
+
+/* Messages sit above the app's bars and sheets. */
+.gl-toasts { position: relative; z-index: 300; }
+/* The "Are you sure?" question and its dim cover an open sheet and the press-and-hold menu
+   (100 to 152), and stay under the celebration and the messages. */
+.gl-confirm, [data-slot="alert-dialog-backdrop"], [data-slot="dialog-backdrop"] { z-index: 160; }
+.gl-confirm-body { margin-top: 4px; }
+.gl-fix-actions { flex-direction: column; align-items: stretch; gap: 10px; }
+.gl-fix-actions > .btn { align-self: center; }
+/* In a sheet's footer, the slide takes its own row above the other answers. */
+.sheet-foot:has(.gl-foot-slide) { flex-wrap: wrap; }
+.gl-foot-slide { flex: 1 1 100%; order: -1; display: block; }
