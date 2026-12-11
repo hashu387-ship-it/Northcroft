@@ -85,7 +85,7 @@ export default function Login() {
                 {error}
               </div>
             )}
-            <button className="btn primary large block" disabled={busy} type="submit">
+            <button className="btn primary large btn-wide" disabled={busy} type="submit">
               <LogIn /> {busy ? "Signing in..." : "Sign in"}
             </button>
             <p className="muted small" style={{ textAlign: "center" }}>

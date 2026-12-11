@@ -208,7 +208,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
         {mode !== "done" ? (
           <div className="stack" style={{ gap: 10 }}>
             <button
-              className={`btn large block checkin-btn ${mode === "in" ? "success" : "primary"}`}
+              className={`btn large btn-wide checkin-btn ${mode === "in" ? "success" : "primary"}`}
               onClick={tapMain}
               disabled={phase !== "idle"}
               type="button"
@@ -303,7 +303,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
           footer={(send, busy) => (
             <div className="stack" style={{ gap: 8 }}>
               <button
-                className="btn primary large block"
+                className="btn primary large btn-wide"
                 type="button"
                 disabled={busy || phase !== "idle"}
                 onClick={async () => {
@@ -316,7 +316,7 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
                 <Send /> {busy ? "Sending..." : "Send update and check out"}
               </button>
               <button
-                className="btn ghost block"
+                className="btn ghost btn-wide"
                 type="button"
                 disabled={busy || phase !== "idle"}
                 onClick={() => {

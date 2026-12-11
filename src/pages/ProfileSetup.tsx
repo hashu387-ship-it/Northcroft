@@ -115,10 +115,10 @@ export default function ProfileSetup() {
             </div>
           )}
 
-          <button className="btn primary large block" style={{ marginTop: 16 }} disabled={saving || photoBusy} type="submit">
+          <button className="btn primary large btn-wide" style={{ marginTop: 16 }} disabled={saving || photoBusy} type="submit">
             {saving ? "Saving..." : "Continue"} {!saving && <ArrowRight />}
           </button>
-          <button className="btn ghost block" style={{ marginTop: 10 }} onClick={() => signOut()} type="button">
+          <button className="btn ghost btn-wide" style={{ marginTop: 10 }} onClick={() => signOut()} type="button">
             Sign out
           </button>
         </form>

@@ -173,7 +173,7 @@ export function BreakCard({ today, slot }: { today: Attendance | undefined; slot
             </div>
           )}
           {over && <div className="small danger-text">Your break is over. Tap Close break as soon as you're back in the office.</div>}
-          <button className="btn large block primary" type="button" onClick={() => act("close")} disabled={!!busy}>
+          <button className="btn large btn-wide primary" type="button" onClick={() => act("close")} disabled={!!busy}>
             {busy ? <LocateFixed /> : <LogIn />} {busyText("close", "Close break")}
           </button>
           <div className="tiny faint" style={{ textAlign: "center" }}>

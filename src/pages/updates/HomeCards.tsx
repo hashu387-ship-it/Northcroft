@@ -1,6 +1,6 @@
 // Daily update cards for Home: your own (from 2:00 pm, or once sent) and, for managers and
 // seniors, how many of the team have sent theirs today.
-import { useMemo } from "react";
+import { useMemo, type JSX } from "react";
 import { Link } from "react-router-dom";
 import { CircleCheck, ClipboardList, Users } from "lucide-react";
 import { usePeople, useSettings } from "@/lib/api";

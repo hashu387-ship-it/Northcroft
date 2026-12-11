@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 import { fileURLToPath, URL } from "node:url";
 import { createReadStream, readFileSync } from "node:fs";
 
@@ -78,7 +79,7 @@ function offlineAssets(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), offlineAssets(), cadAssets()],
+  plugins: [react(), tailwindcss(), offlineAssets(), cadAssets()],
   define: { __CAD_BASE__: JSON.stringify(`/${CAD_DIR}/`) },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },

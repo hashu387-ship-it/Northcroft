@@ -79,7 +79,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]):not([t
  * and hands it back to whatever had it before on close. Stands aside while a panel inside
  * (matching `inner`) is open, which keeps focus itself.
  */
-function useFocusTrap(ref: React.RefObject<HTMLElement>, active: boolean, inner?: string) {
+function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: boolean, inner?: string) {
   useEffect(() => {
     if (!active) return;
     const root = ref.current;

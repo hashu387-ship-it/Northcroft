@@ -227,7 +227,7 @@ function StepRow({ item, canTick, canName, finishing }: { item: ChecklistItem; c
           {unnamed ? <em>Tap to name it</em> : <Pencil aria-hidden />}
         </button>
       ) : (
-        <span className={clsx("trk-step-label static", unnamed && "unnamed")}>
+        <span className={clsx("trk-step-label still", unnamed && "unnamed")}>
           <span>{item.text}</span>
         </span>
       )}

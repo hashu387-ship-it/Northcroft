@@ -309,7 +309,7 @@ export default function Share() {
             <span className="small bold">Message (optional)</span>
             <textarea className="input" rows={3} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Add a message" />
           </label>
-          <button className="btn primary large block" type="button" onClick={send} disabled={!dest || sending}>
+          <button className="btn primary large btn-wide" type="button" onClick={send} disabled={!dest || sending}>
             <SendHorizontal />
             {dest ? `Send to ${dest.kind === "task" ? dest.task.title : dest.chat.title}` : "Pick a chat or task"}
           </button>

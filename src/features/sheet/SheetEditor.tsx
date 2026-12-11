@@ -850,7 +850,7 @@ export default function SheetEditor({ attachment, data, saveVersion, setDirty }:
               <Underline />
             </button>
             <span className="xpop-wrap">
-              <button className="icon-btn small plain xswatch-btn" type="button" ref={(el) => (anchors.current.fill = el)} onClick={() => setMenu(menu === "fill" ? null : "fill")} disabled={isCsv} aria-label="Fill colour" aria-haspopup="menu" aria-expanded={menu === "fill"} title="Fill colour">
+              <button className="icon-btn small plain xswatch-btn" type="button" ref={(el) => { anchors.current.fill = el; }} onClick={() => setMenu(menu === "fill" ? null : "fill")} disabled={isCsv} aria-label="Fill colour" aria-haspopup="menu" aria-expanded={menu === "fill"} title="Fill colour">
                 <PaintBucket />
                 <i style={{ background: fillColor ?? "transparent" }} />
               </button>
@@ -866,7 +866,7 @@ export default function SheetEditor({ attachment, data, saveVersion, setDirty }:
               </Pop>
             </span>
             <span className="xpop-wrap">
-              <button className="icon-btn small plain xswatch-btn" type="button" ref={(el) => (anchors.current.color = el)} onClick={() => setMenu(menu === "color" ? null : "color")} disabled={isCsv} aria-label="Text colour" aria-haspopup="menu" aria-expanded={menu === "color"} title="Text colour">
+              <button className="icon-btn small plain xswatch-btn" type="button" ref={(el) => { anchors.current.color = el; }} onClick={() => setMenu(menu === "color" ? null : "color")} disabled={isCsv} aria-label="Text colour" aria-haspopup="menu" aria-expanded={menu === "color"} title="Text colour">
                 <Baseline />
                 <i style={{ background: fontColor ?? "currentColor" }} />
               </button>
@@ -884,7 +884,7 @@ export default function SheetEditor({ attachment, data, saveVersion, setDirty }:
           </div>
           <div className="xgroup">
             <span className="xpop-wrap">
-              <button className="btn small ghost xfmt-btn" type="button" ref={(el) => (anchors.current.format = el)} onClick={() => setMenu(menu === "format" ? null : "format")} disabled={isCsv} aria-haspopup="menu" aria-expanded={menu === "format"} title="Number format">
+              <button className="btn small ghost xfmt-btn" type="button" ref={(el) => { anchors.current.format = el; }} onClick={() => setMenu(menu === "format" ? null : "format")} disabled={isCsv} aria-haspopup="menu" aria-expanded={menu === "format"} title="Number format">
                 {fmtLabel} <ChevronDown />
               </button>
               <Pop open={menu === "format"} anchor={anchors.current.format} onClose={() => setMenu(null)}>
@@ -911,7 +911,7 @@ export default function SheetEditor({ attachment, data, saveVersion, setDirty }:
           </div>
           <div className="xgroup">
             <span className="xpop-wrap">
-              <button className="btn small ghost" type="button" ref={(el) => (anchors.current.rows = el)} onClick={() => setMenu(menu === "rows" ? null : "rows")} aria-haspopup="menu" aria-expanded={menu === "rows"} title="Insert or remove rows and columns">
+              <button className="btn small ghost" type="button" ref={(el) => { anchors.current.rows = el; }} onClick={() => setMenu(menu === "rows" ? null : "rows")} aria-haspopup="menu" aria-expanded={menu === "rows"} title="Insert or remove rows and columns">
                 <Rows3 /> Rows and columns <ChevronDown />
               </button>
               <Pop open={menu === "rows"} anchor={anchors.current.rows} onClose={() => setMenu(null)}>

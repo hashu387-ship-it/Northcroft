@@ -125,11 +125,11 @@ export function AppearanceSection() {
             <span />
           </span>
         </div>
-        <div className="group-row no-tile static">
+        <div className="group-row no-tile still">
           <span className="label">Glass</span>
           <Segmented<GlassPref> value={a.glass} onChange={(v) => set({ glass: v })} options={GLASS} />
         </div>
-        <div className="group-row no-tile static">
+        <div className="group-row no-tile still">
           <span className="label">
             Reduce transparency
             <small>The bars, menus, panels and cards turn solid.</small>
@@ -161,7 +161,7 @@ export function AppearanceSection() {
             <span className="ap-a large">A</span>
           </div>
         </div>
-        <div className="group-row no-tile static">
+        <div className="group-row no-tile still">
           <span className="label">List spacing</span>
           <Segmented<DensityPref>
             value={a.density}
@@ -209,7 +209,7 @@ export function AppearanceSection() {
 
       <div className="group-title">Celebrations</div>
       <div className="group">
-        <div className="group-row no-tile static">
+        <div className="group-row no-tile still">
           <span className="label">
             Sound and buzz
             <small>A short chime and a small buzz with the confetti when work is approved or handed in early.</small>

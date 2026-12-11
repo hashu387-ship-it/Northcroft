@@ -56,7 +56,7 @@ export function Ring({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   return (
-    <span className="ring" style={{ ["--size" as string]: `${size}px`, ["--ring" as string]: color } as CSSProperties} role="img" aria-label={label ?? `${Math.round(pct)}%`}>
+    <span className="prog-ring" style={{ ["--size" as string]: `${size}px`, ["--ring" as string]: color } as CSSProperties} role="img" aria-label={label ?? `${Math.round(pct)}%`}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
         <circle className="ring-track" cx={size / 2} cy={size / 2} r={r} strokeWidth={stroke} fill="none" />
         <circle

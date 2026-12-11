@@ -1,0 +1,26 @@
+/* Liquid Glass UI (src/components/liquid-glass: bilalgursen/liquid-glass, MIT) is laid out with
+   Tailwind CSS v4 classes. Only the classes those files and the app's glass wrappers (src/glass)
+   use are generated:
+   - no reset (preflight), so the app's own styles are untouched;
+   - the class scan is limited to those two folders, so the app's own class names never turn
+     into Tailwind rules;
+   - theme values are written straight into each rule, so no --color-* or --radius-* variables
+     are added that could clash with the app's;
+   - the utilities sit outside any cascade layer, so the app's plain element rules (button,
+     input, svg) can't override the kit's layout. */
+@import "tailwindcss/theme.css" theme(inline);
+@import "tailwindcss/utilities.css" source(none);
+@source "../components/liquid-glass";
+@source "../glass";
+
+/* dark: follows Settings > Appearance (data-theme on <html>), or the phone when it's Automatic. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]), :root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}

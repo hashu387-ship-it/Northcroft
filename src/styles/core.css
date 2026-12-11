@@ -897,7 +897,7 @@ p {
 .btn.small svg { width: 15px; height: 15px; }
 .btn.large { height: 50px; padding: 0 24px; font-size: 17px; }
 .btn.large svg { width: 20px; height: 20px; }
-.btn.block { width: 100%; }
+.btn.btn-wide { width: 100%; }
 .btn.loading { opacity: 0.6; pointer-events: none; }
 
 .icon-btn {

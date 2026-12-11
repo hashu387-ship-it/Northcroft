@@ -169,7 +169,7 @@ function SignoffSection() {
             <PersonSelect value={final} onChange={setFinal} people={people.assigners} placeholder="Nobody (one reviewer per task)" disabled={busy} />
           </Field>
           {first && final && (
-            <div className="full group-row no-tile static">
+            <div className="full group-row no-tile still">
               <span className="label">
                 Final OK on tasks
                 <small>

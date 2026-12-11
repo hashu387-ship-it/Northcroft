@@ -118,8 +118,8 @@
 .trk-step-label svg { width: 14px; height: 14px; color: var(--text-3); flex: none; opacity: 0; transition: opacity 0.15s; }
 .trk-step-label:hover { background: var(--fill); }
 .trk-step-label:hover svg, .trk-step-label:focus-visible svg { opacity: 1; }
-.trk-step-label.static { cursor: default; }
-.trk-step-label.static:hover { background: transparent; }
+.trk-step-label.still { cursor: default; }
+.trk-step-label.still:hover { background: transparent; }
 .trk-step-label em { font-style: normal; font-size: 12px; font-weight: 650; color: var(--accent); white-space: nowrap; }
 .trk-step-label.unnamed > span { color: var(--text-2); }
 .trk-step.done .trk-step-label > span { color: var(--text-3); text-decoration: line-through; }
@@ -170,7 +170,7 @@
   border: 1px solid var(--solid-border, transparent);
   color: var(--text);
 }
-.trk-home-link > .ring { grid-column: 2; grid-row: 1 / span 2; }
+.trk-home-link > .prog-ring { grid-column: 2; grid-row: 1 / span 2; }
 .trk-tally-in { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .trk-home-link:hover { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 .trk-home-title { display: flex; align-items: center; gap: 8px; justify-content: space-between; }

@@ -82,7 +82,7 @@ export function useSpotlight(tasks: Task[] | undefined, projects: Project[], pro
     return list.slice(0, 400);
   }, [tasks, projects, projectName]);
   // Wait a moment after the data settles, so a burst of changes is one update.
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useOnChange(items, (list) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void NorthcroftNative.spotlightIndex({ items: list }).catch(() => undefined), 1500);
@@ -147,7 +147,7 @@ export function useCalendarSync(meId: string, today: string, tasks: Task[] | und
     return list;
   }, [on, tasks, events.data, from, to, projectName]);
 
-  const timer = useRef<number>();
+  const timer = useRef<number | undefined>(undefined);
   useOnChange(entries, (list) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => void NorthcroftNative.calendarSync({ events: list }).catch(() => undefined), 2000);

@@ -185,7 +185,7 @@ export function UpdateForm({ existing, onSent, footer }: UpdateFormProps) {
               >
                 {s.done && <Check strokeWidth={3} />}
               </button>
-              <span className={clsx("trk-step-label static", isUnnamedStep(s.text) && "unnamed")}>
+              <span className={clsx("trk-step-label still", isUnnamedStep(s.text) && "unnamed")}>
                 <span>{s.text}</span>
               </span>
             </li>
@@ -342,7 +342,7 @@ export function UpdateForm({ existing, onSent, footer }: UpdateFormProps) {
       {footer ? (
         footer(send, busy)
       ) : (
-        <button className="btn primary large block" type="button" onClick={() => void send()} disabled={busy}>
+        <button className="btn primary large btn-wide" type="button" onClick={() => void send()} disabled={busy}>
           <Send /> {busy ? "Sending..." : existing ? "Send the changes" : "Send today's update"}
         </button>
       )}

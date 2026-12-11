@@ -1,9 +1,9 @@
 /* Settings > Appearance, in the iOS Settings grouped style (rows and groups come from core.css). */
 .appearance { max-width: 640px; }
 .appearance .group-title.first { margin-top: 4px; }
-.appearance .group-row.static { cursor: default; }
-.appearance .group-row.static:hover,
-.appearance .group-row.static:active { background: transparent; }
+.appearance .group-row.still { cursor: default; }
+.appearance .group-row.still:hover,
+.appearance .group-row.still:active { background: transparent; }
 .appearance .group-row.column { flex-direction: column; align-items: stretch; gap: 4px; padding-bottom: 12px; }
 .appearance .group-row.column .label { padding-bottom: 0; }
 .appearance .group-row .segmented { flex: none; }

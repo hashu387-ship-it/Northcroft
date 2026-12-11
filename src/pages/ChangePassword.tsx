@@ -55,7 +55,7 @@ export default function ChangePassword({ forced = false, onDone }: { forced?: bo
           {error}
         </div>
       )}
-      <button className="btn primary large block" disabled={busy} type="submit">
+      <button className="btn primary large btn-wide" disabled={busy} type="submit">
         <KeyRound /> {busy ? "Saving..." : "Save password"}
       </button>
     </form>
@@ -73,7 +73,7 @@ export default function ChangePassword({ forced = false, onDone }: { forced?: bo
           <h1>Welcome, {me.short_name}</h1>
           <p className="lead">You signed in with a temporary password. Choose your own to continue.</p>
           {form}
-          <button className="btn ghost block" style={{ marginTop: 10 }} onClick={() => signOut()} type="button">
+          <button className="btn ghost btn-wide" style={{ marginTop: 10 }} onClick={() => signOut()} type="button">
             Sign out
           </button>
         </div>

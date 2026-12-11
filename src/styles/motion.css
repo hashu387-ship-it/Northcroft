@@ -70,8 +70,8 @@
 @keyframes flip-up { to { transform: rotateX(0deg); } }
 
 /* ------------------------------------------------------------------ progress rings */
-.ring { --size: 44px; position: relative; display: inline-grid; place-items: center; width: var(--size); height: var(--size); flex: none; }
-.ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+.prog-ring { --size: 44px; position: relative; display: inline-grid; place-items: center; width: var(--size); height: var(--size); flex: none; }
+.prog-ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
 .ring-track { stroke: color-mix(in srgb, var(--text) 12%, transparent); }
 .ring-bar { stroke: var(--ring, var(--accent)); transition: stroke-dashoffset 0.95s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease; }
 .ring-label { position: relative; font-weight: 800; font-size: calc(var(--size) * 0.29); line-height: 1; font-variant-numeric: tabular-nums; color: var(--text); letter-spacing: -0.02em; }

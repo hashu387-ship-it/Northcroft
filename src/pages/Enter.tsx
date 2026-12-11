@@ -70,7 +70,7 @@ export default function Enter() {
               <p className="muted small" style={{ margin: 0 }}>
                 Ask Hassan to send you a new one, or sign in with your email and password.
               </p>
-              <Link className="btn primary large block" to="/login">
+              <Link className="btn primary large btn-wide" to="/login">
                 Go to sign in
               </Link>
             </div>

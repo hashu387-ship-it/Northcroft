@@ -63,7 +63,7 @@ function oncePerEvent(fn: (e: TouchEvent) => void) {
  * once the page has slid away. `layer` is what slides (the page inside the content area).
  * `pageKey` changes with every page change: whatever happens, a new page is never shown shifted.
  */
-export function useEdgeSwipeBack(area: RefObject<HTMLElement>, layer: RefObject<HTMLElement>, canGoBack: () => boolean, goBack: () => void, ready = true, pageKey?: unknown) {
+export function useEdgeSwipeBack(area: RefObject<HTMLElement | null>, layer: RefObject<HTMLElement | null>, canGoBack: () => boolean, goBack: () => void, ready = true, pageKey?: unknown) {
   // The latest callbacks, read when they're needed. The gesture itself is set up once: setting it
   // up again on each page change (navigate changes then) used to stop a slide part-way and leave
   // the page stuck across the screen.
@@ -222,7 +222,7 @@ const PULL_HOLD = 56;
  * Pull down at the top of the page to refresh. `indicator` is the round arrow that appears above
  * the page; `refresh` reloads what's on screen.
  */
-export function usePullToRefresh(area: RefObject<HTMLElement>, layer: RefObject<HTMLElement>, indicator: RefObject<HTMLElement>, refresh: () => Promise<unknown>, ready = true) {
+export function usePullToRefresh(area: RefObject<HTMLElement | null>, layer: RefObject<HTMLElement | null>, indicator: RefObject<HTMLElement | null>, refresh: () => Promise<unknown>, ready = true) {
   useEffect(() => {
     const el = area.current;
     if (!el) return;
