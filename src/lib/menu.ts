@@ -1,4 +1,4 @@
-// One colour per destination, shared by the Account page, Settings and the What's new list, in
+// One colour per destination, shared by the Account page and Settings, in
 // the iOS Settings palette: a small rounded tile in the colour with a white symbol. (The tab bar
 // and the side menu use the accent colour instead, as Apple's apps do.)
 export const MENU_COLOR = {
@@ -20,7 +20,6 @@ export const MENU_COLOR = {
   time: "#32ADE6",
   settings: "#8E8E93",
   scan: "#007AFF",
-  whatsnew: "#FF9500",
   more: "#8E8E93",
 } as const;
 

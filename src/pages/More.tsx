@@ -17,7 +17,6 @@ import {
   Phone,
   ScanLine,
   Settings,
-  Sparkles,
   Timer,
   Users,
   type LucideIcon,
@@ -130,7 +129,6 @@ export default function More() {
           },
         ]
       : []),
-    { to: "/more?whatsnew=1", label: "What's new", icon: Sparkles, color: MENU_COLOR.whatsnew },
     { to: "/settings", label: "Settings", icon: Settings, color: MENU_COLOR.settings },
   ];
 
