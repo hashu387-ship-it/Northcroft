@@ -2,6 +2,25 @@
    progress over time) and the small card on Home. Figures always use the app's text colours; the
    colour beside them (accent for progress, green/orange/gray for stage) is the only thing tinted. */
 
+/* Each floor's colour (slots in a fixed order: blue, orange, violet, green, indigo, magenta). Checked
+   with the dataviz palette validator on the real card surfaces, light and dark: floors stay apart from
+   each other, also for colour-blind readers, and from the done (teal), under way (gold) and late (red)
+   colours. Words and figures stay in the text colours; only the marks beside them are coloured. */
+:root {
+  --xlt-f1: #1f63b8; --xlt-f2: #a8420c; --xlt-f3: #5a3fc9; --xlt-f4: #11741f; --xlt-f5: #3d4bc4; --xlt-f6: #b0245f;
+  --xlt-cell-k: 0.36%;
+}
+:root[data-theme="dark"] {
+  --xlt-f1: #338ced; --xlt-f2: #e76624; --xlt-f3: #9887ef; --xlt-f4: #0aac23; --xlt-f5: #6878f0; --xlt-f6: #e24d8b;
+  --xlt-cell-k: 0.52%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --xlt-f1: #338ced; --xlt-f2: #e76624; --xlt-f3: #9887ef; --xlt-f4: #0aac23; --xlt-f5: #6878f0; --xlt-f6: #e24d8b;
+    --xlt-cell-k: 0.52%;
+  }
+}
+
 .xlt { gap: 14px; }
 .xlt h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
 .xlt h3 { margin: 0; font-size: 16px; font-weight: 650; }
@@ -61,8 +80,8 @@
   white-space: nowrap;
 }
 .xlt-stage svg { width: 15px; height: 15px; flex: none; }
-.xlt-stage.done svg { color: var(--green); }
-.xlt-stage.going svg { color: var(--orange); }
+.xlt-stage.done svg { color: var(--green-fill, var(--green)); }
+.xlt-stage.going svg { color: var(--orange-fill, var(--orange)); }
 .xlt-stage.todo svg,
 .xlt-stage.na svg { color: var(--text-3); }
 .xlt-key { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
@@ -76,13 +95,20 @@
 .xlt-overall { display: flex; align-items: center; gap: 22px; }
 .xlt-ring { position: relative; flex: none; }
 .xlt-ring .track { stroke: var(--fill-2, var(--fill)); }
-.xlt-ring .fill { stroke: var(--accent); transition: stroke-dasharray 0.6s ease; }
+.xlt-ring .fill { stroke: var(--green-fill, var(--accent)); transition: stroke-dasharray 0.6s ease; }
 .xlt-ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
 .xlt-ring-text b { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
 .xlt-ring-text span { font-size: var(--t-cap); color: var(--text-2); margin-top: 4px; }
 .xlt-tally { display: grid; gap: 8px; min-width: 0; }
 .xlt-tally > div { display: flex; align-items: center; gap: 10px; }
 .xlt-tally b { min-width: 26px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.xlt-tally .xlt-stage svg { width: 17px; height: 17px; }
+/* Packages by stage: one bar in three parts with a 2px gap, counts not progress. */
+.xlt-tally > .xlt-stagebar { display: flex; align-items: stretch; gap: 2px; height: 8px; border-radius: 4px; overflow: hidden; margin: 2px 0; }
+.xlt-stagebar i { flex-basis: 0; min-width: 4px; }
+.xlt-stagebar .done { background: var(--green-fill, var(--green)); }
+.xlt-stagebar .going { background: var(--orange-fill, var(--orange)); }
+.xlt-stagebar .todo { background: var(--fill-3, var(--fill-2)); }
 @media (max-width: 420px) {
   .xlt-overall { gap: 16px; }
   .xlt-ring { width: 112px !important; height: 112px !important; }
@@ -95,7 +121,7 @@
 .xlt-zone .name { font-size: var(--t-foot); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .xlt-zone b { text-align: right; font-size: var(--t-foot); font-variant-numeric: tabular-nums; }
 .xlt-bar { height: 8px; border-radius: 4px; background: var(--fill-2, var(--fill)); overflow: hidden; }
-.xlt-bar > i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s ease; }
+.xlt-bar > i { display: block; height: 100%; border-radius: 4px; background: var(--green-fill, var(--accent)); transition: width 0.6s ease; }
 
 /* Packages by floor: one row per package, each floor's cell tinted by how far it is */
 .xlt-grid { --zones: 6; overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
@@ -112,6 +138,8 @@
 .xlt-row.head > span { align-self: end; }
 .xlt-row.head .zone,
 .xlt-row.head .ovr { text-align: center; }
+.xlt-row.head .zone { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.xlt-row.head .zone i { width: 8px; height: 8px; border-radius: 50%; background: var(--fc); flex: none; }
 .xlt-row .pkg { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 4px 0; }
 .xlt-row .pkg-name { font-size: var(--t-foot); font-weight: 550; line-height: 1.3; }
 .xlt-row .pkg-name em { font-style: normal; color: var(--text-2); margin-right: 6px; font-variant-numeric: tabular-nums; }
@@ -125,12 +153,13 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text);
-  background: color-mix(in srgb, var(--accent) calc(6% + var(--p) * 0.3%), transparent);
+  /* The floor's colour, stronger the further the package is on that floor. */
+  background: color-mix(in srgb, var(--fc, var(--accent)) calc(8% + var(--p) * var(--xlt-cell-k)), transparent);
 }
 .xlt-row .cell.todo { color: var(--text-2); background: var(--fill); }
 .xlt-row .cell.na { color: var(--text-3); background: transparent; border: 1px dashed var(--separator); }
 .xlt-row .cell.empty { background: transparent; }
-.xlt-row .cell.done { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.xlt-row .cell.done { box-shadow: inset 0 0 0 1.5px var(--fc, var(--accent)); }
 .xlt-row .ovr { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 2px; font-variant-numeric: tabular-nums; }
 .xlt-row .ovr b { font-size: var(--t-foot); }
 
@@ -144,6 +173,8 @@
   .xlt-row .pkg { grid-column: 1 / -1; padding: 2px 0 0; }
   .xlt-row.head > span:first-child { display: none; }
   .xlt-row .cell { min-height: 30px; font-size: 11px; }
+  .xlt-row.head .zone { font-size: 10px; }
+  .xlt-row.head .zone i { display: none; }
 }
 
 /* Who's on what */
@@ -181,9 +212,10 @@
   background: var(--solid);
   border: 1px solid var(--separator);
 }
-.xlt-chip em { font-style: normal; color: var(--text-2); font-weight: 500; }
-.xlt-chip.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
-.xlt-chip.going { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+.xlt-chip em { font-style: normal; color: var(--text-2); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
+.xlt-chip[style] em::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--fc); }
+.xlt-chip.done { border-color: var(--green-fill, var(--green)); background: color-mix(in srgb, var(--green-fill, var(--green)) 16%, var(--solid)); }
+.xlt-chip.going { border-color: var(--orange-fill, var(--orange)); background: color-mix(in srgb, var(--orange-fill, var(--orange)) 14%, var(--solid)); }
 
 /* Progress over time */
 .xlt-hist { width: 100%; }
@@ -191,8 +223,13 @@
 .xlt-hist .grid { stroke: var(--separator); stroke-width: 1; }
 .xlt-hist .axis { font-size: 11px; fill: var(--text-2); }
 .xlt-hist .val { font-size: 12px; font-weight: 700; fill: var(--text); }
-.xlt-hist .line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.xlt-hist .dot { fill: var(--accent); stroke: var(--solid); stroke-width: 2; }
+.xlt-hist .line { stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.xlt-hist .fline { stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; opacity: 0.95; }
+.xlt-hist .dot { fill: var(--text); stroke: var(--solid); stroke-width: 2; }
+.xlt-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-bottom: 8px; color: var(--text-2); }
+.xlt-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.xlt-legend i { width: 14px; height: 3px; border-radius: 2px; }
+.xlt-legend i.overall { height: 4px; background: var(--text); }
 .xlt-hist .hit { fill: transparent; cursor: default; }
 .xlt-hist .pt:hover .dot { r: 5.5; }
 

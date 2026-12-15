@@ -142,6 +142,25 @@ export function usePersonFor() {
   }, [all]);
 }
 
+/**
+ * Each floor's own colour, the same in the floor bars, the package grid, the chips and the chart.
+ * Six colours, checked to stay apart (also for colour-blind readers) and clear of the done, under way
+ * and late colours. A sheet with more than six floors draws them all in the app colour instead:
+ * colours never repeat for two different floors.
+ */
+export const FLOOR_COLOURS = 6;
+export function floorColour(i: number, count: number): string {
+  return count <= FLOOR_COLOURS ? `var(--xlt-f${i + 1})` : "var(--accent)";
+}
+
+/** A steady colour for a name in the sheet that isn't a team member, so their initials aren't all grey. */
+const NAME_COLOURS = ["#5856d6", "#af52de", "#ff2d55", "#ff9500", "#34c759", "#007aff", "#a2845e", "#30b0c7"];
+export function nameColour(name: string): string {
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return NAME_COLOURS[h % NAME_COLOURS.length];
+}
+
 /** Done, under way, or not started, from the sheet's own percentage. */
 export function stage(pct: number | null, na = false): "na" | "done" | "going" | "todo" {
   if (na) return "na";

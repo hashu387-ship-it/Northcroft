@@ -5,7 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useInvalidate, useProjectMap, useSettings } from "@/lib/api";
 import { errorMessage } from "@/lib/supabase";
 import { fmtDate, fmtDateTime, timeAgo } from "@/lib/time";
-import { pctText, stage, trackerCall, usePersonFor, useTrackerHistory, useTrackers, type Tracker, type TrackerData, type TrackerPerson } from "@/lib/trackers";
+import { FLOOR_COLOURS, floorColour, nameColour, pctText, stage, trackerCall, usePersonFor, useTrackerHistory, useTrackers, type Tracker, type TrackerData, type TrackerPerson } from "@/lib/trackers";
 import { Avatar, Empty, useToast } from "@/components/ui";
 import "@/styles/tracker.css";
 
@@ -65,11 +65,28 @@ function Ring({ value, size = 132 }: { value: number | null; size?: number }) {
   );
 }
 
-function Bar({ value, label }: { value: number | null; label: string }) {
+function Bar({ value, label, colour }: { value: number | null; label: string; colour?: string }) {
   const v = Math.max(0, Math.min(100, value ?? 0));
   return (
     <div className="xlt-bar" role="progressbar" aria-label={label} aria-valuenow={Math.round(v)} aria-valuemin={0} aria-valuemax={100}>
-      <i style={{ width: `${v}%` }} />
+      <i style={{ width: `${v}%`, background: colour }} />
+    </div>
+  );
+}
+
+/** Packages done, under way and not started, as one bar split in three (counts, not progress). */
+function StageBar({ done, going, todo }: { done: number; going: number; todo: number }) {
+  const parts = [
+    { k: "done", n: done, label: "done" },
+    { k: "going", n: going, label: "under way" },
+    { k: "todo", n: todo, label: "not started" },
+  ].filter((p) => p.n > 0);
+  if (!parts.length) return null;
+  return (
+    <div className="xlt-stagebar" role="img" aria-label={`Packages: ${parts.map((p) => `${p.n} ${p.label}`).join(", ")}`}>
+      {parts.map((p) => (
+        <i key={p.k} className={p.k} style={{ flexGrow: p.n }} title={`${p.n} ${p.n === 1 ? "package" : "packages"} ${p.label}`} />
+      ))}
     </div>
   );
 }
@@ -78,7 +95,7 @@ function Bar({ value, label }: { value: number | null; label: string }) {
 function Who({ name, size = 28 }: { name: string; size?: number }) {
   const personFor = usePersonFor();
   const p = personFor(name);
-  const fallback = useMemo(() => ({ full_name: name, short_name: name.split(" ")[0] ?? name, color: "#8e8e93" }), [name]);
+  const fallback = useMemo(() => ({ full_name: name, short_name: name.split(" ")[0] ?? name, color: nameColour(name) }), [name]);
   return <Avatar person={p ?? fallback} size={size} title={name} />;
 }
 
@@ -96,27 +113,47 @@ function useWidth<T extends HTMLElement>() {
   return [ref, w] as const;
 }
 
-/** Progress over the days the sheet changed: a thin line of the overall figure, one point a day. */
-function History({ trackerId }: { trackerId: string }) {
+/** Progress day by day: the overall figure as the bold line, each floor as a thin line in its colour. */
+function History({ trackerId, zones }: { trackerId: string; zones: string[] }) {
   const { data = [] } = useTrackerHistory(trackerId);
   const [ref, W] = useWidth<HTMLDivElement>();
   const pts = data.filter((d) => d.overall != null);
   if (pts.length < 2) {
     return (
       <div ref={ref} className="xlt-hist">
-        <p className="muted small" style={{ margin: 0 }}>The line fills in day by day as the sheet changes. Each day keeps its last figure.</p>
+        <p className="muted small" style={{ margin: 0 }}>The lines fill in day by day as the sheet changes. Each day keeps its last figure.</p>
       </div>
     );
   }
   const first = pts[0], last = pts[pts.length - 1];
-  const H = 160, P = { l: 38, r: 14, t: 12, b: 26 };
+  const H = 190, P = { l: 38, r: 14, t: 14, b: 26 };
   const iw = Math.max(10, W - P.l - P.r), ih = H - P.t - P.b;
   const x = (i: number) => P.l + (i / (pts.length - 1)) * iw;
   const y = (v: number) => P.t + ih - (Math.max(0, Math.min(100, v)) / 100) * ih;
-  const line = pts.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(d.overall!).toFixed(1)}`).join(" ");
+  const path = (vals: (number | null)[]) => {
+    let d = "", pen = false;
+    vals.forEach((v, i) => {
+      if (v == null) { pen = false; return; }
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`;
+      pen = true;
+    });
+    return d;
+  };
+  // Floor lines only when the days carry floor figures and there are few enough floors to colour.
+  const floorLines = zones.length > 0 && zones.length <= FLOOR_COLOURS && pts.some((d) => d.zones?.length)
+    ? zones.map((z, zi) => ({ z, colour: floorColour(zi, zones.length), d: path(pts.map((d) => d.zones?.find((x) => x.name === z)?.pct ?? null)) }))
+    : [];
   const slot = iw / (pts.length - 1);
   return (
     <div ref={ref} className="xlt-hist">
+      {floorLines.length > 0 && (
+        <div className="xlt-legend small" aria-hidden>
+          <span><i className="overall" />Overall</span>
+          {floorLines.map((f) => (
+            <span key={f.z}><i style={{ background: f.colour }} />{f.z}</span>
+          ))}
+        </div>
+      )}
       {W > 0 && (
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Overall progress went from ${pctText(first.overall)} on ${fmtDate(first.day)} to ${pctText(last.overall)} on ${fmtDate(last.day)}`}>
           {[0, 50, 100].map((g) => (
@@ -127,13 +164,20 @@ function History({ trackerId }: { trackerId: string }) {
               </text>
             </g>
           ))}
-          <path d={line} className="line" fill="none" />
+          {floorLines.map((f) => (
+            <path key={f.z} d={f.d} className="fline" fill="none" style={{ stroke: f.colour }} />
+          ))}
+          <path d={path(pts.map((d) => d.overall))} className="line" fill="none" />
           {pts.map((d, i) => (
             <g key={d.day} className="pt">
               <circle cx={x(i)} cy={y(d.overall!)} r={i === pts.length - 1 ? 4.5 : 3} className="dot" />
               {/* A wide invisible target, so each day is easy to point at or tap. */}
               <rect x={x(i) - slot / 2} y={P.t} width={Math.max(14, slot)} height={ih} className="hit">
-                <title>{`${fmtDate(d.day, { weekday: "short", day: "numeric", month: "short" })}: ${pctText(d.overall)}`}</title>
+                <title>
+                  {[`${fmtDate(d.day, { weekday: "short", day: "numeric", month: "short" })}: overall ${pctText(d.overall)}`]
+                    .concat(floorLines.length ? (d.zones ?? []).map((z) => `${z.name} ${pctText(z.pct)}`) : [])
+                    .join("\n")}
+                </title>
               </rect>
             </g>
           ))}
@@ -186,7 +230,12 @@ function PersonRow({ person, zones }: { person: TrackerPerson; zones: string[] }
               <span className="small bold">{pkg}</span>
               <span className="xlt-chips">
                 {items.map((it, i) => (
-                  <span key={i} className={`xlt-chip ${stage(it.pct, it.na)}`} title={`${it.zone ?? pkg}: ${pctText(it.pct, it.na)}`}>
+                  <span
+                    key={i}
+                    className={`xlt-chip ${stage(it.pct, it.na)}`}
+                    title={`${it.zone ?? pkg}: ${pctText(it.pct, it.na)}`}
+                    style={it.zone && zones.includes(it.zone) ? { ["--fc" as string]: floorColour(zones.indexOf(it.zone), zones.length) } : undefined}
+                  >
                     {it.zone ? <em>{shortZone(it.zone, zones)}</em> : null}
                     {pctText(it.pct, it.na)}
                   </span>
@@ -217,8 +266,9 @@ function Packages({ data }: { data: TrackerData }) {
     <div className="xlt-grid" style={{ ["--zones" as string]: cols }} role="table" aria-label="Packages by floor">
       <div className="xlt-row head" role="row">
         <span role="columnheader">Package</span>
-        {data.zones.map((z) => (
-          <span key={z} role="columnheader" className="zone" title={z}>
+        {data.zones.map((z, zi) => (
+          <span key={z} role="columnheader" className="zone" title={z} style={{ ["--fc" as string]: floorColour(zi, cols) }}>
+            <i aria-hidden />
             {shortZone(z, data.zones)}
           </span>
         ))}
@@ -242,7 +292,7 @@ function Packages({ data }: { data: TrackerData }) {
                 key={z}
                 role="cell"
                 className={`cell ${st}`}
-                style={c?.pct != null ? { ["--p" as string]: Math.max(0, Math.min(100, c.pct)) } : undefined}
+                style={{ ["--fc" as string]: floorColour(zi, cols), ...(c?.pct != null ? { ["--p" as string]: Math.max(0, Math.min(100, c.pct)) } : {}) }}
                 title={label}
                 aria-label={label}
                 data-zone={shortZone(z, data.zones)}
@@ -351,6 +401,7 @@ export function TrackerView({ tracker, showProject }: { tracker: Tracker; showPr
                 <div><b>{d.counts.done}</b><span className="xlt-stage done"><CircleCheck aria-hidden />Done</span></div>
                 <div><b>{d.counts.going}</b><span className="xlt-stage going"><Clock3 aria-hidden />Under way</span></div>
                 <div><b>{d.counts.todo}</b><span className="xlt-stage todo"><CircleDashed aria-hidden />Not started</span></div>
+                <StageBar done={d.counts.done} going={d.counts.going} todo={d.counts.todo} />
                 <p className="faint tiny" style={{ margin: 0 }}>
                   {d.counts.packages} packages{d.counts.na ? `, ${d.counts.na} not applicable` : ""}. Figures are Excel's own.
                 </p>
@@ -363,7 +414,7 @@ export function TrackerView({ tracker, showProject }: { tracker: Tracker; showPr
                   {d.zones.map((z, i) => (
                     <div key={z} className="xlt-zone" title={`${z}: ${pctText(d.zone_totals[i])}`}>
                       <span className="name">{z}</span>
-                      <Bar value={d.zone_totals[i]} label={`${z} ${pctText(d.zone_totals[i])}`} />
+                      <Bar value={d.zone_totals[i]} label={`${z} ${pctText(d.zone_totals[i])}`} colour={floorColour(i, d.zones.length)} />
                       <b>{pctText(d.zone_totals[i])}</b>
                     </div>
                   ))}
@@ -402,7 +453,7 @@ export function TrackerView({ tracker, showProject }: { tracker: Tracker; showPr
             <div className="card-head">
               <h3>Progress over time</h3>
             </div>
-            <History trackerId={tracker.id} />
+            <History trackerId={tracker.id} zones={d.zones} />
           </section>
         </>
       )}
@@ -433,7 +484,7 @@ export function TrackerMini({ tracker, to }: { tracker: Tracker; to: string }) {
         <div className="xlt-mini-zones">
           {d.zones.map((z, i) => (
             <span key={z} title={`${z}: ${pctText(d.zone_totals[i])}`}>
-              <i style={{ height: `${Math.max(4, Math.min(100, d.zone_totals[i] ?? 0))}%` }} />
+              <i style={{ height: `${Math.max(4, Math.min(100, d.zone_totals[i] ?? 0))}%`, background: floorColour(i, d.zones.length) }} />
               <em>{shortZone(z, d.zones)}</em>
             </span>
           ))}
