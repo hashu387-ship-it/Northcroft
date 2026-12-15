@@ -48,7 +48,7 @@ export function TaskProgressCard({ taskId }: { taskId: string }) {
   return (
     <div className="glass card">
       <div className="card-head">
-        <h2>
+        <h2 className="tone-green">
           <TrendingUp /> Daily progress
         </h2>
       </div>

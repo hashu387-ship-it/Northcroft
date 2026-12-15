@@ -149,7 +149,7 @@ export function BreakCard({ today, slot }: { today: Attendance | undefined; slot
   return (
     <div ref={cardRef} className={clsx("glass card stack break-card", askedToConfirm && showConfirm && "asked")} style={{ gap: 14 }}>
       <div className="card-head" style={{ marginBottom: 0, flexWrap: "wrap", gap: 8 }}>
-        <h2>
+        <h2 className="tone-amber">
           <Coffee /> Lunch break
         </h2>
         <Pill tone="gray">

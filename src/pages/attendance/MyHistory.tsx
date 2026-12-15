@@ -38,7 +38,7 @@ export function MyHistory({
   return (
     <div className="glass card">
       <div className="card-head">
-        <h2>
+        <h2 className="tone-purple">
           <CalendarClock /> {title}
         </h2>
         {past.length > 0 && (

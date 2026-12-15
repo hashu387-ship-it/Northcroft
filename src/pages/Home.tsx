@@ -305,7 +305,7 @@ function FocusCard({ tasks, loading }: { tasks: Task[]; loading: boolean }) {
   return (
     <div className="glass card">
       <div className="card-head">
-        <h2>
+        <h2 className="tone-indigo">
           <AlarmClock /> Next up
         </h2>
         <Link to="/my-tasks">All my tasks</Link>

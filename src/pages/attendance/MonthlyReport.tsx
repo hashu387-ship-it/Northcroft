@@ -138,7 +138,7 @@ export function MonthlyReport() {
   return (
     <div className="glass card stack" style={{ gap: 14 }}>
       <div className="card-head" style={{ marginBottom: 0, flexWrap: "wrap" }}>
-        <h2>
+        <h2 className="tone-green">
           <FileSpreadsheet /> Monthly report
         </h2>
         <div className="row" style={{ gap: 8 }}>

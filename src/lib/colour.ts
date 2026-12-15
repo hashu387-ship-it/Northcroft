@@ -41,7 +41,7 @@ const NAV_COLOUR: Record<string, string> = {
   "/vo-log": "#30B0C7",
   "/submissions": "#FF2D55",
   "/updates": "#AF52DE",
-  "/team": "#5AC8FA",
+  "/team": "#3DA9DB",
   "/chats": "#34C759",
   "/calls": "#30D158",
   "/announcements": "#FF3B30",
@@ -49,8 +49,8 @@ const NAV_COLOUR: Record<string, string> = {
   "/inbox": "#32ADE6",
   "/attendance": "#00C7BE",
   "/week": "#5E5CE6",
-  "/workload": "#FFCC00",
-  "/time": "#64D2FF",
+  "/workload": "#D9A800",
+  "/time": "#3FB0E0",
   "/settings": "#8E8E93",
 };
 export function navColour(to: string): string {

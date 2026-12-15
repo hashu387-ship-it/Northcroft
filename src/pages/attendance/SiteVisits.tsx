@@ -90,7 +90,7 @@ export function SiteVisitsCard() {
   return (
     <div className="glass card site-visits">
       <div className="card-head">
-        <h2>
+        <h2 className="tone-green">
           <MapPinned /> Site visits
         </h2>
         {native && (

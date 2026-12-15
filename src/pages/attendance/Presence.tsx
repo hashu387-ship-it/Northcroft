@@ -68,7 +68,7 @@ export function PresenceBoard() {
   return (
     <div className="glass card stack" style={{ gap: 14 }}>
       <div className="card-head" style={{ marginBottom: 0, flexWrap: "wrap" }}>
-        <h2>
+        <h2 className="tone-sky">
           <Users /> {isToday ? "Team today" : "Team on this day"}
         </h2>
         <div className="row" style={{ gap: 6 }}>
@@ -232,7 +232,7 @@ export function PresenceMonthly() {
   return (
     <div className="glass card stack" style={{ gap: 14 }}>
       <div className="card-head" style={{ marginBottom: 0, flexWrap: "wrap" }}>
-        <h2>
+        <h2 className="tone-indigo">
           <CalendarDays /> Monthly summary
         </h2>
         <div className="row" style={{ gap: 8 }}>

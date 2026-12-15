@@ -349,7 +349,7 @@ export default function Calendar() {
 
         <div ref={panelRef} className="glass day-panel">
           <div className="card-head">
-            <h2>
+            <h2 className="tone-orange">
               <CalendarDays /> {selected === today ? "Today" : fmtLongDate(selected)}
             </h2>
             <button className="btn small" onClick={() => setEventSheet({ event: null, date: selected })}>
