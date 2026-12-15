@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { AlertTriangle, ChartNoAxesColumn, CircleCheck, CircleDashed, Clock3, ExternalLink, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { useInvalidate, useProjectMap } from "@/lib/api";
+import { useInvalidate, useProjectMap, useSettings } from "@/lib/api";
 import { errorMessage } from "@/lib/supabase";
 import { fmtDate, fmtDateTime, timeAgo } from "@/lib/time";
 import { pctText, stage, trackerCall, usePersonFor, useTrackerHistory, useTrackers, type Tracker, type TrackerData, type TrackerPerson } from "@/lib/trackers";
@@ -266,7 +266,11 @@ export function TrackerView({ tracker, showProject }: { tracker: Tracker; showPr
   const toast = useToast();
   const invalidate = useInvalidate();
   const [busy, setBusy] = useState(false);
+  const settings = useSettings().data;
   const d = tracker.data;
+  // Only "live" while the every-minute check actually runs: Microsoft connected and the tracker shown.
+  const paused = settings ? !settings.ms_connected_at : false;
+  const liveState = tracker.status === "error" ? "error" : paused || !tracker.active ? "paused" : tracker.status;
 
   async function checkNow() {
     setBusy(true);
@@ -293,9 +297,11 @@ export function TrackerView({ tracker, showProject }: { tracker: Tracker; showPr
             <h2 style={{ margin: 0 }}>{tracker.title}</h2>
             {d?.heading && d.heading !== tracker.title && <div className="muted small">{d.heading}</div>}
             <div className="xlt-live small">
-              <span className={`xlt-dot ${tracker.status}`} aria-hidden />
-              {tracker.status === "error" ? (
+              <span className={`xlt-dot ${liveState}`} aria-hidden />
+              {liveState === "error" ? (
                 <span>Not updating right now</span>
+              ) : liveState === "paused" ? (
+                <span>{paused ? "Paused: Microsoft isn't connected" : "Hidden, so not being checked"}</span>
               ) : (
                 <span>Live from Excel, checked every minute</span>
               )}

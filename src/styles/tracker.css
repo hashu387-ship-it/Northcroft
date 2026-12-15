@@ -33,6 +33,7 @@
 .xlt-dot.ok { background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 50%, transparent); animation: xlt-pulse 2.4s ease-out infinite; }
 .xlt-dot.pending { background: var(--orange); }
 .xlt-dot.error { background: var(--red); }
+.xlt-dot.paused { background: var(--text-3); }
 @keyframes xlt-pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); }
   70%, 100% { box-shadow: 0 0 0 7px transparent; }
