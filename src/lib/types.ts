@@ -48,6 +48,9 @@ export interface AppSettings {
   drive_connected_at: string | null;
   /** When a manager added the Google key for shared Drive links (the key itself stays private). */
   drive_key_added_at?: string | null;
+  /** Microsoft (OneDrive) for Excel trackers: whose account, and when a manager connected it. */
+  ms_account?: string | null;
+  ms_connected_at?: string | null;
   /** Task sign-off: who checks handed-in work first, and who gives the final OK after them. */
   first_checker_id?: string | null;
   final_checker_id?: string | null;

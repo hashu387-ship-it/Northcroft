@@ -23,6 +23,7 @@ import { OnlineCard } from "@/components/OnlineCard";
 import { MyEisCard } from "@/components/MyEisCard";
 import { SubmissionsHomeCard } from "@/components/Submission";
 import { TrackedHomeCard, WorkingNowStrip } from "@/components/Tracked";
+import { TrackersHomeCard } from "@/components/TrackerView";
 import { openPersonCard } from "@/components/People";
 import { TeamTodayPresence } from "./attendance/Presence";
 import { LeaveToApproveCard } from "./attendance/Leave";
@@ -166,6 +167,7 @@ export default function Home() {
         </div>
         <div className="hc-col">
           {canAssign ? me.attendance_times === false ? <TeamTodayPresence /> : <TeamSnapshot /> : <OnlineCard />}
+          <TrackersHomeCard />
           {canAssign && teamOpen.length > 0 && (
             <Link to="/my-tasks?view=team" className="hc-note glass">
               <span className="hc-note-icon">

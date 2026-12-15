@@ -1,6 +1,6 @@
 import { useMedia } from "@/lib/useMedia";
 import { Link, Navigate, NavLink, useParams } from "react-router-dom";
-import { BellRing, ChevronRight, Clock, HardDrive, Info, KeyRound, MapPin, Smartphone, SunMoon, User, Users } from "lucide-react";
+import { BellRing, ChevronRight, Clock, FileSpreadsheet, HardDrive, Info, KeyRound, MapPin, Smartphone, SunMoon, User, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useAuth, useMe } from "@/lib/auth";
 import { PageHead } from "@/components/PageHead";
@@ -14,6 +14,7 @@ import { TeamSection } from "./settings/TeamSection";
 import { HoursSection } from "./settings/HoursSection";
 import { PlacesSection } from "./settings/PlacesSection";
 import { DriveSection } from "./settings/DriveSection";
+import { TrackersSection } from "./settings/TrackersSection";
 import { AboutSection } from "./settings/AboutSection";
 import { IphoneSection } from "./settings/IphoneSection";
 import { isNativeApp } from "@/native/platform";
@@ -41,6 +42,7 @@ const ALL_SECTIONS: SectionDef[] = [
   { id: "hours", label: "Working hours", hint: "Start, finish and working days", icon: Clock, color: "#FF9500", group: "team" },
   { id: "places", label: "Office and sites", hint: "Where check-ins are matched", icon: MapPin, color: "#34C759", group: "team" },
   { id: "drive", label: "Google Drive", hint: "Where attachments are saved", icon: HardDrive, color: "#30B0C7", group: "team" },
+  { id: "trackers", label: "Excel trackers", hint: "Live progress sheets from OneDrive", icon: FileSpreadsheet, color: "#1D7A46", group: "team" },
   { id: "about", label: "Install and about", hint: "Phone install guide, sign out", icon: Info, color: "#8E8E93", group: "about" },
 ];
 const GROUP_TITLES: Record<SectionDef["group"], string | undefined> = { you: undefined, team: "Team", about: undefined };
@@ -74,6 +76,8 @@ function SectionBody({ id }: { id: string }) {
       return <PlacesSection />;
     case "drive":
       return <DriveSection />;
+    case "trackers":
+      return <TrackersSection />;
     case "about":
       return <AboutSection />;
     case "iphone":

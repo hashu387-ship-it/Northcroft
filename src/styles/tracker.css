@@ -1,0 +1,236 @@
+/* Excel trackers: the live view of a progress sheet (overall ring, floors, packages grid, people,
+   progress over time) and the small card on Home. Figures always use the app's text colours; the
+   colour beside them (accent for progress, green/orange/gray for stage) is the only thing tinted. */
+
+.xlt { gap: 14px; }
+.xlt h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.xlt h3 { margin: 0; font-size: 16px; font-weight: 650; }
+.xlt .spin { animation: spin 0.8s linear infinite; }
+.xlt .grow,
+.xlt-mini .grow { flex: 1; min-width: 0; }
+
+/* Header */
+.xlt-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+  color: var(--green);
+}
+.xlt-icon svg { width: 22px; height: 22px; }
+.xlt-actions { flex: none; justify-content: flex-end; }
+@media (max-width: 640px) {
+  /* Phone: the buttons move under the title so it keeps the full width. */
+  .xlt-head-row { flex-wrap: wrap; }
+  .xlt-actions { order: 3; width: 100%; justify-content: flex-start; padding-left: 54px; }
+  .xlt-key { width: 100%; }
+}
+.xlt-live { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 4px; }
+.xlt-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray, #8e8e93); flex: none; }
+.xlt-dot.ok { background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 50%, transparent); animation: xlt-pulse 2.4s ease-out infinite; }
+.xlt-dot.pending { background: var(--orange); }
+.xlt-dot.error { background: var(--red); }
+@keyframes xlt-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 45%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 7px transparent; }
+}
+.xlt-alert {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--red) 10%, transparent);
+  color: var(--text);
+}
+.xlt-alert svg { width: 17px; height: 17px; color: var(--red); flex: none; margin-top: 1px; }
+
+/* Stage tags: icon plus word, never colour alone */
+.xlt-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--t-foot);
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.xlt-stage svg { width: 15px; height: 15px; flex: none; }
+.xlt-stage.done svg { color: var(--green); }
+.xlt-stage.going svg { color: var(--orange); }
+.xlt-stage.todo svg,
+.xlt-stage.na svg { color: var(--text-3); }
+.xlt-key { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.xlt .card-head { flex-wrap: wrap; row-gap: 6px; }
+
+/* Overall and floors, side by side on a wide screen */
+.xlt-top { display: grid; grid-template-columns: minmax(280px, 0.9fr) 1.1fr; gap: 14px; }
+.xlt-top > .card { margin: 0; }
+@media (max-width: 820px) { .xlt-top { grid-template-columns: 1fr; } }
+
+.xlt-overall { display: flex; align-items: center; gap: 22px; }
+.xlt-ring { position: relative; flex: none; }
+.xlt-ring .track { stroke: var(--fill-2, var(--fill)); }
+.xlt-ring .fill { stroke: var(--accent); transition: stroke-dasharray 0.6s ease; }
+.xlt-ring-text { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.xlt-ring-text b { font-size: 30px; font-weight: 750; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.xlt-ring-text span { font-size: var(--t-cap); color: var(--text-2); margin-top: 4px; }
+.xlt-tally { display: grid; gap: 8px; min-width: 0; }
+.xlt-tally > div { display: flex; align-items: center; gap: 10px; }
+.xlt-tally b { min-width: 26px; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 420px) {
+  .xlt-overall { gap: 16px; }
+  .xlt-ring { width: 112px !important; height: 112px !important; }
+  .xlt-ring svg { width: 112px; height: 112px; }
+  .xlt-ring-text b { font-size: 25px; }
+}
+
+.xlt-zones h3 { margin-bottom: 14px; }
+.xlt-zone { display: grid; grid-template-columns: minmax(84px, 130px) 1fr 44px; align-items: center; gap: 12px; }
+.xlt-zone .name { font-size: var(--t-foot); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xlt-zone b { text-align: right; font-size: var(--t-foot); font-variant-numeric: tabular-nums; }
+.xlt-bar { height: 8px; border-radius: 4px; background: var(--fill-2, var(--fill)); overflow: hidden; }
+.xlt-bar > i { display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width 0.6s ease; }
+
+/* Packages by floor: one row per package, each floor's cell tinted by how far it is */
+.xlt-grid { --zones: 6; overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
+.xlt-row {
+  display: grid;
+  grid-template-columns: minmax(170px, 1.7fr) repeat(var(--zones), minmax(46px, 1fr)) 84px;
+  gap: 4px;
+  align-items: stretch;
+  min-width: calc(170px + var(--zones) * 50px + 88px);
+  padding: 4px 0;
+}
+.xlt-row + .xlt-row { border-top: 1px solid var(--separator); }
+.xlt-row.head { padding-top: 0; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); }
+.xlt-row.head > span { align-self: end; }
+.xlt-row.head .zone,
+.xlt-row.head .ovr { text-align: center; }
+.xlt-row .pkg { display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 4px 0; }
+.xlt-row .pkg-name { font-size: var(--t-foot); font-weight: 550; line-height: 1.3; }
+.xlt-row .pkg-name em { font-style: normal; color: var(--text-2); margin-right: 6px; font-variant-numeric: tabular-nums; }
+.xlt-row .cell {
+  --p: 0;
+  display: grid;
+  place-items: center;
+  min-height: 34px;
+  border-radius: 8px;
+  font-size: var(--t-cap);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) calc(6% + var(--p) * 0.3%), transparent);
+}
+.xlt-row .cell.todo { color: var(--text-2); background: var(--fill); }
+.xlt-row .cell.na { color: var(--text-3); background: transparent; border: 1px dashed var(--separator); }
+.xlt-row .cell.empty { background: transparent; }
+.xlt-row .cell.done { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
+.xlt-row .ovr { display: flex; align-items: center; justify-content: flex-end; gap: 6px; padding-right: 2px; font-variant-numeric: tabular-nums; }
+.xlt-row .ovr b { font-size: var(--t-foot); }
+
+@media (max-width: 640px) {
+  /* Phone: the package name gets its own line, the floors sit under it. */
+  .xlt-row {
+    grid-template-columns: repeat(var(--zones), minmax(30px, 1fr)) 64px;
+    min-width: calc(var(--zones) * 33px + 68px);
+    row-gap: 6px;
+  }
+  .xlt-row .pkg { grid-column: 1 / -1; padding: 2px 0 0; }
+  .xlt-row.head > span:first-child { display: none; }
+  .xlt-row .cell { min-height: 30px; font-size: 11px; }
+}
+
+/* Who's on what */
+.xlt-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; align-items: start; }
+.xlt-person-name { line-height: 1.25; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .xlt-people { grid-template-columns: 1fr; } }
+.xlt-person { border-radius: 14px; background: var(--fill); }
+.xlt-person-head {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+.xlt-person-head:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.xlt-person-head .grow { display: flex; flex-direction: column; }
+.xlt-counts { display: inline-flex; gap: 8px; flex: none; }
+.xlt-person-list { list-style: none; margin: 0; padding: 0 12px 12px 56px; display: grid; gap: 8px; }
+.xlt-person-list li { display: grid; gap: 4px; }
+.xlt-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.xlt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: var(--t-cap);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--solid);
+  border: 1px solid var(--separator);
+}
+.xlt-chip em { font-style: normal; color: var(--text-2); font-weight: 500; }
+.xlt-chip.done { border-color: color-mix(in srgb, var(--green) 55%, transparent); }
+.xlt-chip.going { border-color: color-mix(in srgb, var(--orange) 55%, transparent); }
+
+/* Progress over time */
+.xlt-hist { width: 100%; }
+.xlt-hist svg { display: block; overflow: visible; }
+.xlt-hist .grid { stroke: var(--separator); stroke-width: 1; }
+.xlt-hist .axis { font-size: 11px; fill: var(--text-2); }
+.xlt-hist .val { font-size: 12px; font-weight: 700; fill: var(--text); }
+.xlt-hist .line { stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.xlt-hist .dot { fill: var(--accent); stroke: var(--solid); stroke-width: 2; }
+.xlt-hist .hit { fill: transparent; cursor: default; }
+.xlt-hist .pt:hover .dot { r: 5.5; }
+
+/* Home card */
+.xlt-mini {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin: 0 -12px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+.xlt-mini + .xlt-mini { margin-top: 2px; }
+.xlt-mini:hover { background: var(--fill); }
+.xlt-mini:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.xlt-mini-pct { font-size: 24px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; flex: none; }
+.xlt-mini-zones { display: flex; gap: 6px; align-items: flex-end; }
+.xlt-mini-zones > span { flex: 1; min-width: 0; display: grid; grid-template-rows: 30px auto; gap: 4px; justify-items: center; }
+.xlt-mini-zones > span::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 30px;
+  border-radius: 5px;
+  background: var(--fill);
+}
+.xlt-mini-zones i {
+  grid-area: 1 / 1;
+  align-self: end;
+  width: 100%;
+  border-radius: 5px;
+  background: var(--accent);
+}
+.xlt-mini-zones em { font-style: normal; font-size: 10.5px; color: var(--text-2); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xlt-dot.ok { animation: none; }
+  .xlt .spin { animation-duration: 2s; }
+  .xlt-ring .fill,
+  .xlt-bar > i { transition: none; }
+}

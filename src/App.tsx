@@ -33,6 +33,7 @@ const WeeklyCheck = lazy(() => import("@/pages/WeeklyCheck"));
 const Calls = lazy(() => import("@/pages/Calls"));
 const Person = lazy(() => import("@/pages/Person"));
 const Team = lazy(() => import("@/pages/Team"));
+const TrackerPage = lazy(() => import("@/pages/TrackerPage"));
 
 function Gate() {
   const { session, profile, loading } = useAuth();
@@ -69,6 +70,7 @@ export default function App() {
           <Route path="people/:id" element={<Person />} />
           <Route path="people/:id/:tab" element={<Person />} />
           <Route path="workload" element={<Workload />} />
+          <Route path="trackers/:id" element={<TrackerPage />} />
           <Route path="settings" element={<Settings />} />
           <Route path="settings/:section" element={<Settings />} />
           <Route path="more" element={<More />} />

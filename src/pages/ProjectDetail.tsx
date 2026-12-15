@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useParams } from "react-router-dom";
-import { Building2, CalendarRange, ChevronLeft, ClipboardList, FileClock, FileDiff, FolderOpen, History, Layers, LayoutDashboard, MapPin, MessagesSquare, Pencil, SearchX, SquareCheckBig, Wallet } from "lucide-react";
+import { Building2, CalendarRange, ChartNoAxesColumn, ChevronLeft, ClipboardList, FileClock, FileDiff, FolderOpen, History, Layers, LayoutDashboard, MapPin, MessagesSquare, Pencil, SearchX, SquareCheckBig, Wallet } from "lucide-react";
 import { useProjectMap, useTasks } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
+import { useProjectTrackers } from "@/lib/trackers";
+import { TrackerView } from "@/components/TrackerView";
 import { sar } from "@/lib/format";
 import { fmtDate } from "@/lib/time";
 import { CommentThread } from "@/components/CommentThread";
@@ -35,6 +37,20 @@ const TABS = [
 const STATUS_LABEL = { active: "Active", on_hold: "On hold", completed: "Completed" } as const;
 const STATUS_TONE = { active: "green", on_hold: "orange", completed: "gray" } as const;
 
+/** The project's live Excel tracker(s): one after another when there's more than one. */
+function ProjectTracker({ projectId }: { projectId: string }) {
+  const { data, isLoading } = useProjectTrackers(projectId);
+  if (isLoading) return <Loading />;
+  if (!data.length) return <div className="glass card"><Empty title="No tracker for this project">A manager can add one in Settings, Excel trackers.</Empty></div>;
+  return (
+    <div className="stack" style={{ gap: 24 }}>
+      {data.map((t) => (
+        <TrackerView key={t.id} tracker={t} />
+      ))}
+    </div>
+  );
+}
+
 function ProjectActivity({ projectId }: { projectId: string }) {
   const { data = [], isLoading } = useActivity({ projectId, limit: 200 });
   const tasks = useTasks({ projectId }).data ?? [];
@@ -49,6 +65,14 @@ export default function ProjectDetail() {
   const [editOpen, setEditOpen] = useState(false);
   const tabsRef = useRef<HTMLElement>(null);
   const project = projects.get(id);
+  const trackers = useProjectTrackers(project?.id);
+  // The Tracker tab shows only on projects that have a live Excel tracker.
+  const tabs = useMemo(() => {
+    if (!trackers.data.length) return TABS;
+    const t = [...TABS];
+    t.splice(1, 0, { key: "tracker", label: "Tracker", icon: ChartNoAxesColumn });
+    return t;
+  }, [trackers.data.length]);
 
   // Keep the active tab visible when the tab bar scrolls sideways on phones.
   useEffect(() => {
@@ -122,7 +146,7 @@ export default function ProjectDetail() {
       </div>
 
       <nav className="tabs glass" aria-label="Project sections" ref={tabsRef}>
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <NavLink key={t.key} to={`/projects/${project.id}${t.key ? `/${t.key}` : ""}`} end className={() => (tab === t.key ? "active" : "")}>
             <t.icon /> {t.label}
           </NavLink>
@@ -130,6 +154,7 @@ export default function ProjectDetail() {
       </nav>
 
       {tab === "" && <Overview project={project} />}
+      {tab === "tracker" && <ProjectTracker projectId={project.id} />}
       {tab === "tasks" && <ProjectTasks project={project} />}
       {tab === "variations" && <Variations project={project} />}
       {tab === "registers" && <Registers project={project} />}
@@ -142,7 +167,7 @@ export default function ProjectDetail() {
       )}
       {tab === "files" && <ProjectFiles project={project} />}
       {tab === "activity" && <ProjectActivity projectId={project.id} />}
-      {!TABS.some((t) => t.key === tab) && <Empty title="That section doesn't exist" />}
+      {tab !== "tracker" && !TABS.some((t) => t.key === tab) && <Empty title="That section doesn't exist" />}
 
       <ProjectForm open={editOpen} onClose={() => setEditOpen(false)} project={project} />
     </div>
