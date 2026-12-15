@@ -18,6 +18,7 @@ import "./styles/depth.css";
 import "./styles/calm.css";
 import "./styles/liquid.css";
 import "./styles/glass-kit.css";
+import "./styles/colour.css";
 
 // Appearance (Settings > Appearance) is per device: Automatic, Light or Dark, how see-through the
 // glass is, text size and list density. The new Apple-standard design replaced the eight older

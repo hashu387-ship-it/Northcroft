@@ -1,0 +1,79 @@
+/* Colourful look (preview). lib/colour.ts sets data-colour="on" on preview accounts only, so nothing
+   here reaches anyone else until it's approved. Buttons, links and the navy brand colours stay as they
+   are; the colour goes on icons and small marks, never on words, so text keeps its contrast. */
+
+:root[data-colour="on"] {
+  /* Icons in colour are mixed a little toward black in Light and toward white in Dark, so each one
+     stands out from the glass it sits on. */
+  --c-mix: #000;
+  --c-mix-amt: 18%;
+  --c-soft: 18%;
+}
+:root[data-colour="on"][data-theme="dark"] { --c-mix: #fff; --c-mix-amt: 20%; --c-soft: 24%; }
+@media (prefers-color-scheme: dark) {
+  :root[data-colour="on"]:not([data-theme="light"]) { --c-mix: #fff; --c-mix-amt: 20%; --c-soft: 24%; }
+}
+
+/* Side menu: each place gets a small tile in its own colour with a white symbol, like the Account page. */
+:root[data-colour="on"] .nav a svg,
+:root[data-colour="on"][data-look="liquid"] .nav a svg,
+:root[data-colour="on"][data-look="liquid"] .nav a.active svg {
+  box-sizing: content-box;
+  width: 15px;
+  height: 15px;
+  padding: 4px;
+  border-radius: 7px;
+  stroke-width: 2.1;
+  color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nav-c, #8e8e93) 88%, #fff), var(--nav-c, #8e8e93) 55%, color-mix(in srgb, var(--nav-c, #8e8e93) 90%, #000));
+}
+
+/* Tab bar: the other tabs' symbols in their colours; the open tab keeps its glass pill. */
+:root[data-colour="on"][data-look="liquid"] .tabbar a:not(.active) svg {
+  color: color-mix(in srgb, var(--nav-c, currentColor), var(--c-mix) var(--c-mix-amt));
+}
+
+/* Card headings: the symbol sits in a soft tile of the card's colour. */
+:root[data-colour="on"] {
+  --c-blue: #007aff;
+}
+:root[data-colour="on"] .tone-blue { --c-hue: #007aff; }
+:root[data-colour="on"] .tone-red { --c-hue: #ff3b30; }
+:root[data-colour="on"] .tone-green { --c-hue: #34c759; }
+:root[data-colour="on"] .tone-purple { --c-hue: #af52de; }
+:root[data-colour="on"] .tone-orange { --c-hue: #ff9500; }
+:root[data-colour="on"] .tone-teal { --c-hue: #30b0c7; }
+:root[data-colour="on"] .tone-indigo { --c-hue: #5856d6; }
+:root[data-colour="on"] .tone-pink { --c-hue: #ff2d55; }
+:root[data-colour="on"] .tone-sky { --c-hue: #32ade6; }
+:root[data-colour="on"] .tone-amber { --c-hue: #ffcc00; }
+:root[data-colour="on"][data-look="liquid"] .card-head :is(h2, h3) > svg:first-child {
+  box-sizing: content-box;
+  padding: 5px;
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--c-hue, var(--c-blue)), var(--c-mix) var(--c-mix-amt));
+  background: color-mix(in srgb, var(--c-hue, var(--c-blue)) var(--c-soft), transparent);
+}
+
+/* Home: the three numbers each get their colour, as a dot by the label and a faint wash. */
+:root[data-colour="on"] .hc-strip a > span::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: 0;
+  background: var(--s);
+}
+:root[data-colour="on"] .hc-strip a:nth-child(1) { --s: #0a84ff; background: color-mix(in srgb, #0a84ff 10%, transparent); }
+:root[data-colour="on"] .hc-strip a:nth-child(2) { --s: #ff453a; background: color-mix(in srgb, #ff453a 10%, transparent); }
+:root[data-colour="on"] .hc-strip a:nth-child(3) { --s: #bf5af2; background: color-mix(in srgb, #bf5af2 10%, transparent); }
+:root[data-colour="on"] .hc-strip a:hover { filter: brightness(1.06); }
+
+/* Small round icons on Home notes (Team tasks and the like). */
+:root[data-colour="on"] .hc-note .hc-note-icon {
+  color: color-mix(in srgb, #5ac8fa, var(--c-mix) var(--c-mix-amt));
+  background: color-mix(in srgb, #5ac8fa var(--c-soft), transparent);
+}
+

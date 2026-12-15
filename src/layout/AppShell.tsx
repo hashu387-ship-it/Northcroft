@@ -28,6 +28,7 @@ import { usePeople, useUnreadCount } from "@/lib/api";
 import { useChats } from "@/lib/chats";
 import { useAuth, useMe } from "@/lib/auth";
 import { useRealtime } from "@/lib/realtime";
+import { applyColour, navColour } from "@/lib/colour";
 import { useSubmissionsDue } from "@/lib/submissions";
 import { useOnlineTracking } from "@/lib/online";
 import { registerServiceWorker, setBadge, syncPushSubscription } from "@/lib/push";
@@ -119,6 +120,11 @@ export default function AppShell() {
 
   useRealtime(me.id);
   useOnlineTracking(me.id);
+  // The colourful look, on preview accounts only (lib/colour.ts).
+  useEffect(() => {
+    applyColour(me.id);
+    return () => applyColour(null);
+  }, [me.id]);
   // A file dropped outside an attach area doesn't open in the browser.
   useEffect(() => blockStrayDrops(), []);
   const appUpdate = useAppUpdates();
@@ -263,6 +269,7 @@ export default function AppShell() {
       key={n.to}
       to={n.to}
       end={n.end}
+      style={{ ["--nav-c" as string]: navColour(n.to) }}
       className={({ isActive }) => (isActive || (n.to === "/chats" && /^\/chats?(\/|$)/.test(location.pathname)) ? "active" : "")}
     >
       <n.icon />
@@ -352,20 +359,20 @@ export default function AppShell() {
 
       <div className="tabbar-wrap">
         <nav className="tabbar" aria-label="Main">
-          <NavLink to="/" end>
+          <NavLink to="/" end style={{ ["--nav-c" as string]: navColour("/") }}>
             <House />
             Home
           </NavLink>
-          <NavLink to="/my-tasks">
+          <NavLink to="/my-tasks" style={{ ["--nav-c" as string]: navColour("/my-tasks") }}>
             <CircleCheckBig />
             Tasks
           </NavLink>
-          <NavLink to="/chats" className={() => (/^\/chats?(\/|$)/.test(location.pathname) ? "active" : "")}>
+          <NavLink to="/chats" className={() => (/^\/chats?(\/|$)/.test(location.pathname) ? "active" : "")} style={{ ["--nav-c" as string]: navColour("/chats") }}>
             <MessageCircle />
             Chats
             {!!chatUnread && <span className="dot">{chatUnread > 99 ? "99+" : chatUnread}</span>}
           </NavLink>
-          <NavLink to="/inbox">
+          <NavLink to="/inbox" style={{ ["--nav-c" as string]: navColour("/inbox") }}>
             <Inbox />
             Inbox
             {!!unread && <span className="dot">{unread > 99 ? "99+" : unread}</span>}

@@ -11,10 +11,11 @@ import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { Link } from "react-router-dom";
 import { Check, ChevronRight, Palette } from "lucide-react";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useMe } from "@/lib/auth";
 import { chime, extrasOn, setExtrasOn } from "@/lib/celebrate";
 import { readAppearance, saveAppearance, type Appearance, type DensityPref, type GlassPref, type TextPref, type ThemePref } from "@/lib/appearance";
 import { Segmented, Switch, useToast } from "@/components/ui";
+import { colourPref, hasColourPreview, setColourPref } from "@/lib/colour";
 import { isNativeApp } from "@/native/platform";
 import { NorthcroftNative } from "@/native/plugin";
 import { haptic } from "@/lib/motion";
@@ -80,7 +81,9 @@ function MiniPhone({ kind }: { kind: ThemePref }) {
 export function AppearanceSection() {
   const toast = useToast();
   const { isManager } = useAuth();
+  const me = useMe();
   const [a, setA] = useState<Appearance>(readAppearance);
+  const [colour, setColour] = useState(colourPref);
   const [extras, setExtras] = useState(extrasOn);
   const [icon, setIcon] = useState<{ supported: boolean; current: string | null } | null>(null);
 
@@ -138,6 +141,30 @@ export function AppearanceSection() {
         </div>
       </div>
       <div className="group-foot">Clear lets the most colour show through the bars, menus and cards, though small grey text is harder to read in Light. Default and Tinted keep everything easy to read.</div>
+
+      {hasColourPreview(me.id) && (
+        <>
+          <div className="group-title">Colour (preview)</div>
+          <div className="group">
+            <div className="group-row no-tile still">
+              <span className="label">
+                Colourful look
+                <small>Coloured icons in the menus, coloured card icons and Home numbers.</small>
+              </span>
+              <Switch
+                checked={colour}
+                onChange={(v) => {
+                  haptic();
+                  setColour(v);
+                  setColourPref(v, me.id);
+                }}
+                label="Colourful look"
+              />
+            </div>
+          </div>
+          <div className="group-foot">Only you see this until you approve it for the whole team. Switch it off to compare with the current look.</div>
+        </>
+      )}
 
       <div className="group-title">Text and lists</div>
       <div className="group">
