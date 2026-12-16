@@ -55,21 +55,18 @@
   background: color-mix(in srgb, var(--c-hue, var(--c-blue)) var(--c-soft), transparent);
 }
 
-/* Home: the three numbers each get their colour, as a dot by the label and a faint wash. */
-:root[data-colour="on"] .hc-strip a > span::before {
-  content: "";
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 6px;
-  border-radius: 50%;
-  vertical-align: 0;
-  background: var(--s);
-}
-:root[data-colour="on"] .hc-strip a:nth-child(1) { --s: #0a84ff; background: color-mix(in srgb, #0a84ff 10%, transparent); }
-:root[data-colour="on"] .hc-strip a:nth-child(2) { --s: #ff453a; background: color-mix(in srgb, #ff453a 10%, transparent); }
-:root[data-colour="on"] .hc-strip a:nth-child(3) { --s: #bf5af2; background: color-mix(in srgb, #bf5af2 10%, transparent); }
-:root[data-colour="on"] .hc-strip a:hover { filter: brightness(1.06); }
+/* Home: the three numbers are solid colour tiles with white words (each holds at least 4.8:1). */
+:root[data-colour="on"][data-look="liquid"] .hc-strip.glass { background-color: transparent; background-image: none; gap: 2px; }
+:root[data-colour="on"] .hc-strip a { color: #fff; text-shadow: none; }
+:root[data-colour="on"] .hc-strip a + a { border-left: 0; }
+:root[data-colour="on"] .hc-strip a:nth-child(1) { background: linear-gradient(135deg, #0a70da, #0a5fbb); }
+:root[data-colour="on"] .hc-strip a:nth-child(2) { background: linear-gradient(135deg, #ce3b38, #ae3537); }
+:root[data-colour="on"] .hc-strip a:nth-child(3) { background: linear-gradient(135deg, #9b4ccb, #8243b0); }
+:root[data-colour="on"] .hc-strip a b,
+:root[data-colour="on"] .hc-strip a.late b,
+:root[data-colour="on"] .hc-strip a.review b { color: #fff; }
+:root[data-colour="on"] .hc-strip a > span { color: rgba(255, 255, 255, 0.92); }
+:root[data-colour="on"] .hc-strip a:hover { filter: brightness(1.08); }
 
 /* Small round icons on Home notes (Team tasks and the like). */
 :root[data-colour="on"] .hc-note .hc-note-icon {
@@ -77,3 +74,136 @@
   background: color-mix(in srgb, #5ac8fa var(--c-soft), transparent);
 }
 
+
+/* ================================================================ more colour (preview) */
+/* lib/colour.ts puts the page's colour in --page-c and a deep shade of it in --page-deep (white words
+   on it hold 5:1). Both follow the address: Projects orange, My tasks indigo, Check in teal and so on. */
+
+/* The stage behind everything: blue, violet, pink and teal light instead of navy and red. */
+:root[data-colour="on"][data-look="liquid"] {
+  --qg-canvas: #8395d4;
+  --qg-stage-a: radial-gradient(80% 90% at 10% 15%, #4f7df0 0 45%, transparent 88%), radial-gradient(75% 65% at 62% 108%, #9a6cf0 0 42%, transparent 86%);
+  --qg-stage-b: radial-gradient(34% 42% at 92% 10%, #ee6aa2 0 28%, transparent 76%), radial-gradient(26% 30% at 8% 92%, #3cc6c8 0 22%, transparent 74%);
+}
+:root[data-colour="on"][data-look="liquid"][data-theme="dark"] {
+  --qg-canvas: #0c0f2b;
+  --qg-stage-a: radial-gradient(70% 80% at 12% 15%, #1f47b8 0 46%, transparent 88%), radial-gradient(62% 58% at 64% 100%, #5a26b8 0 40%, transparent 84%);
+  --qg-stage-b: radial-gradient(32% 40% at 92% 10%, #a3245f 0 26%, transparent 74%), radial-gradient(24% 28% at 8% 92%, #0d7f88 0 20%, transparent 72%);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-colour="on"][data-look="liquid"]:not([data-theme="light"]) {
+    --qg-canvas: #0c0f2b;
+    --qg-stage-a: radial-gradient(70% 80% at 12% 15%, #1f47b8 0 46%, transparent 88%), radial-gradient(62% 58% at 64% 100%, #5a26b8 0 40%, transparent 84%);
+    --qg-stage-b: radial-gradient(32% 40% at 92% 10%, #a3245f 0 26%, transparent 74%), radial-gradient(24% 28% at 8% 92%, #0d7f88 0 20%, transparent 72%);
+  }
+}
+
+/* Cards: a soft wash of the card's own colour from the top corner, fading out. Cards without a
+   coloured heading take the page's colour. Words stay in the normal inks. */
+:root[data-colour="on"] { --wash-a: 34%; --wash-b: 8%; }
+:root[data-colour="on"][data-theme="dark"] { --wash-a: 42%; --wash-b: 10%; }
+@media (prefers-color-scheme: dark) {
+  :root[data-colour="on"]:not([data-theme="light"]) { --wash-a: 42%; --wash-b: 10%; }
+}
+:root[data-colour="on"] .glass:has(> .card-head) { --card-c: var(--page-c, #007aff); }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-blue) { --card-c: #007aff; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-red) { --card-c: #ff3b30; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-green) { --card-c: #34c759; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-purple) { --card-c: #af52de; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-orange) { --card-c: #ff9500; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-teal) { --card-c: #30b0c7; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-indigo) { --card-c: #5856d6; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-pink) { --card-c: #ff2d55; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-sky) { --card-c: #32ade6; }
+:root[data-colour="on"] .glass:has(> .card-head > :is(h2, h3).tone-amber) { --card-c: #ffcc00; }
+:root[data-colour="on"][data-look="liquid"] .glass:has(> .card-head):not(.qg-x):not(.qg-y) {
+  background-image:
+    linear-gradient(150deg, color-mix(in srgb, var(--card-c) var(--wash-a), transparent) 0%, color-mix(in srgb, var(--card-c) var(--wash-b), transparent) 62%),
+    var(--qg-sheen);
+}
+
+/* Page headers and the Home greeting: the page's deep colour with a glow of the bright one in the
+   far corner, away from the words. (The doubled :not lifts it above liquid.css's glass rule, whose
+   long :is() list carries a heavy weight.) */
+:root[data-colour="on"][data-look="liquid"] :is(.page-head, .home-title, .pp-hero, .project-hero):not(.qg-x):not(.qg-y) {
+  background-color: var(--page-deep, #026be0);
+  background-image:
+    radial-gradient(70% 140% at 100% 0%, color-mix(in srgb, var(--page-c, #007aff) 75%, transparent) 0%, transparent 70%),
+    linear-gradient(160deg, transparent 0%, color-mix(in srgb, var(--page-deep, #026be0) 70%, #0b1530) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, transparent 46%);
+  color: #fff;
+  text-shadow: none;
+  --text: #fff;
+  --text-2: rgba(255, 255, 255, 0.9);
+  --text-3: rgba(255, 255, 255, 0.86);
+  --qg-ink: #fff;
+  --qg-ink-muted: rgba(255, 255, 255, 0.88);
+  --accent: #fff;
+  --accent-ink: #fff;
+}
+:root[data-colour="on"][data-look="liquid"] :is(.page-head, .home-title, .pp-hero, .project-hero) :is(h1, h2, h3, .hc-date) { color: #fff; }
+:root[data-colour="on"][data-look="liquid"] :is(.page-head, .home-title, .pp-hero, .project-hero) :is(p, .sub, .muted, .hc-line, .facts, .pp-who > p, .pp-who > span) { color: rgba(255, 255, 255, 0.88); }
+:root[data-colour="on"][data-look="liquid"] :is(.page-head, .home-title, .pp-hero, .project-hero) :is(.btn.primary, .btn.brand) {
+  background-color: rgba(255, 255, 255, 0.94);
+  background-image: none;
+  color: var(--page-deep, #026be0);
+}
+:root[data-colour="on"][data-look="liquid"] :is(.page-head, .home-title, .pp-hero, .project-hero) :is(.btn.primary, .btn.brand) :is(svg, span) { color: var(--page-deep, #026be0); }
+:root[data-colour="on"][data-look="liquid"] .page-head :is(.btn:not(.primary, .brand), .icon-btn) { background-color: rgba(8, 14, 28, 0.3); color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .page-head :is(.btn:not(.primary, .brand), .icon-btn) :is(svg, span) { color: #fff; }
+
+/* Main buttons in the page's colour, with a little shine. */
+:root[data-colour="on"][data-look="liquid"] :is(.btn.primary, .btn.brand, .fab) {
+  background-color: var(--page-deep, #026be0);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 62%);
+  color: #fff;
+}
+:root[data-colour="on"][data-look="liquid"] :is(.btn.primary, .btn.brand, .fab) :is(svg, span) { color: #fff; }
+:root[data-colour="on"][data-look="liquid"] :is(.btn.primary, .btn.brand, .fab):hover:not(:disabled) { background-color: var(--page-deep, #026be0); }
+
+/* The chosen tab in the page's colour. */
+:root[data-colour="on"][data-look="liquid"] :is(.tabs, .segmented, .view-toggle) :is(a, button):is(.active, [aria-selected="true"], [aria-pressed="true"]) {
+  background-color: var(--page-deep, #026be0);
+  color: #fff;
+}
+:root[data-colour="on"][data-look="liquid"] :is(.tabs, .segmented, .view-toggle) :is(a, button):is(.active, [aria-selected="true"], [aria-pressed="true"]) :is(em, .count, span, svg) { color: #fff; }
+:root[data-colour="on"] .gl-tabs [data-slot="segmented-control-item"][data-checked] [data-glass-highlight] { background: var(--page-deep, #026be0); }
+:root[data-colour="on"] .gl-tabs [data-slot="segmented-control-item"][data-checked] { color: #fff; }
+
+/* Status pills: solid colour with white words (each holds at least 4.8:1). */
+:root[data-colour="on"][data-look="liquid"] .pill.blue { background: #0a70da; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.green { background: #208247; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.teal { background: #237b94; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.orange { background: #c2410c; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.yellow { background: #a16207; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.red { background: #ce3b38; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill.purple { background: #9b4ccb; color: #fff; }
+:root[data-colour="on"][data-look="liquid"] .pill:is(.blue, .green, .teal, .orange, .yellow, .red, .purple) svg { color: #fff; }
+
+/* The open place in the side menu and the open tab take their own colour, deep enough for white words
+   (62% colour with 38% navy holds about 4.9:1 even for the yellow and orange places). */
+:root[data-colour="on"][data-look="liquid"] .nav a.active {
+  background-color: color-mix(in srgb, var(--nav-c, #007aff) 62%, #0b1530);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent 60%);
+  color: #fff;
+}
+:root[data-colour="on"][data-look="liquid"] .nav a.active svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55); }
+:root[data-colour="on"][data-look="liquid"] .tabbar a.active {
+  background-color: var(--page-deep, #026be0);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 60%);
+  color: #fff;
+}
+:root[data-colour="on"][data-look="liquid"] .tabbar a.active svg { color: #fff; }
+
+/* Tab switches that sit straight on the bright stage get a firmer backing so every label reads. */
+:root[data-colour="on"] { --c-track: #ffffffd1; }
+:root[data-colour="on"][data-theme="dark"] { --c-track: #121935d1; }
+@media (prefers-color-scheme: dark) {
+  :root[data-colour="on"]:not([data-theme="light"]) { --c-track: #121935d1; }
+}
+:root[data-colour="on"][data-look="liquid"] :is(.tabs, .segmented, .view-toggle):not(:is(.glass, .solid, .group, .sheet, .page-head) *) { background-color: var(--c-track); }
+:root[data-colour="on"] .gl-tabs:not(:is(.glass, .solid, .group, .sheet, .page-head) *) {
+  background-color: var(--c-track);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}

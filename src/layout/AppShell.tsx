@@ -28,7 +28,7 @@ import { usePeople, useUnreadCount } from "@/lib/api";
 import { useChats } from "@/lib/chats";
 import { useAuth, useMe } from "@/lib/auth";
 import { useRealtime } from "@/lib/realtime";
-import { applyColour, navColour } from "@/lib/colour";
+import { applyColour, applyPageColour, navColour } from "@/lib/colour";
 import { useSubmissionsDue } from "@/lib/submissions";
 import { useOnlineTracking } from "@/lib/online";
 import { registerServiceWorker, setBadge, syncPushSubscription } from "@/lib/push";
@@ -125,6 +125,9 @@ export default function AppShell() {
     applyColour(me.id);
     return () => applyColour(null);
   }, [me.id]);
+  useEffect(() => {
+    applyPageColour(location.pathname);
+  }, [location.pathname]);
   // A file dropped outside an attach area doesn't open in the browser.
   useEffect(() => blockStrayDrops(), []);
   const appUpdate = useAppUpdates();
