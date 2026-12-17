@@ -6,3 +6,6 @@ dist
 .vercel
 test-results
 *.tsbuildinfo
+
+# Superdesign scratch files
+.superdesign/tmp/
