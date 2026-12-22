@@ -112,8 +112,9 @@ the week's arrival times, with late ones marked.
 - **Everything is glass:** cards, switches, bottom bar, sheets and messages. Buttons and inner panels are
   lighter or darker layers with the same lit rim, not a second lens.
 - **Cards** hold one idea each, the number first and large, then what it means in plain words.
-- **Behind the glass** is one quiet picture: a curved building facade under open sky, with blue
-  and warm reflections by day and lit windows at night. The page draws it itself, so there is no image to load.
+- **Behind the glass** is soft colour only: pale blue, aqua and a little sand by day, deep blue and teal at
+  night. No lines, pattern, picture or building, because he found the building facade busy. Plain, a near-white
+  or near-black page like his reference picture, is the other choice in Appearance.
 - **Shapes:** cards 28, inner panels 18, buttons and switches fully round. No other corner sizes, apart
   from sheets at 34.
 - **Typeface:** IBM Plex Sans. It is made for business and engineering text: the capital I has serifs and
@@ -133,10 +134,10 @@ the week's arrival times, with late ones marked.
 ### How the glass works
 
 - **Cards bend on every phone, iPhones included.** One canvas sits behind the page. A small WebGL shader
-  draws the facade and bends it through each card with Snell's law (glass 1.5) and a rounded edge, then
+  draws the soft background and bends it through each card with Snell's law (glass 1.5) and a rounded edge, then
   frosts the middle so text stays readable. Red and blue bend slightly less and more than green, which
   gives the thin colour at the rim.
-- The canvas scrolls with the page, so a card and its glass never come apart. The facade moves more slowly
+- The canvas scrolls with the page, so a card and its glass never come apart. The background moves more slowly
   than the page and the light turns a little, which is what makes the glass look alive.
 - It draws only while something moves. At rest it draws nothing.
 - **The bottom bar and sheets** float over live text, so they use an SVG displacement filter on the
