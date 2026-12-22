@@ -1,0 +1,149 @@
+<title>QS Team new app</title>
+<meta name="claude:search" content="A clickable phone mockup of a redesigned team app for quantity surveyors. Switch between a team member and the manager, tap targets, check out, sort variation orders and watch a team tower gain a floor when work is finished. Calm navy and white look with one bright blue accent. Also known as an app prototype or UI preview.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--desk:light-dark(#dfe5ee,#060c16);--bg:light-dark(#f3f5f9,#0a1322);--card:light-dark(#fff,#121d30);--soft:light-dark(#e9edf4,#1b283e);--line:light-dark(#dde3ec,#24344e);
+--ink:light-dark(#0b1f35,#eef2f8);--ink2:light-dark(#475871,#aab7c9);--navy:light-dark(#0b1f35,#0f2542);--act:light-dark(#0b1f35,#e8eef7);--onact:light-dark(#fff,#0b1f35);
+--acc:light-dark(#02a9da,#2bc0ea);--acct:light-dark(#036389,#6fd6f3);--good:light-dark(#17734a,#4fd69b);--warn:light-dark(#8a5509,#f2b544);--bad:light-dark(#c41f2d,#ff7a81);
+--h:"Saira Semi Condensed","Arial Narrow",sans-serif;--b:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{background:var(--desk);color:var(--ink);font:16px/1.45 var(--b);overflow:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h1,h2,h3,p{margin:0}h1{font:700 32px/1.05 var(--h)}h2{font:700 21px/1.15 var(--h)}h3{font:600 17px/1.25 var(--b)}
+.stage{height:100%;display:grid;grid-template-columns:minmax(0,340px) 402px;gap:64px;justify-content:center;align-items:center;padding:24px}
+.about{display:grid;gap:18px}.about h1{font-size:44px}.about p{color:var(--ink2)}
+.who{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px}
+.who button{min-height:44px;border-radius:11px;text-align:center;font-weight:600;color:var(--ink2)}.who [aria-pressed=true]{background:var(--act);color:var(--onact)}
+.phone{height:min(840px,calc(100vh - 48px));background:var(--bg);border-radius:46px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 0 0 10px #0a0f18,0 30px 70px rgba(11,31,53,.35)}
+.mini{display:none}
+.view{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:22px 16px 28px;display:flex;flex-direction:column;gap:18px;scrollbar-width:none}
+.top{display:flex;align-items:center;gap:12px}.top>div{flex:1}.top p{color:var(--ink2);font-size:15px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 15px var(--h);background:var(--soft);color:var(--ink)}
+.in{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:12px 12px 12px 16px}.in div{flex:1}.in b{display:block}.in span{color:var(--ink2);font-size:14px}
+.btn{min-height:46px;padding:0 20px;border-radius:23px;background:var(--act);color:var(--onact);font-weight:600;text-align:center}.btn.q{background:var(--soft);color:var(--ink)}.btn.w{width:100%}
+.tower{position:relative;background:#0b1f35;color:#fff;border-radius:26px;height:290px;overflow:hidden;flex:none}
+.tower svg{position:absolute;inset:0;width:100%;height:100%}
+.tower .t{position:absolute;left:20px;top:20px;bottom:18px;width:47%;display:flex;flex-direction:column;z-index:1}
+.big{font:700 68px/.9 var(--h);letter-spacing:-.01em}.tower .t p{font-size:15px;line-height:1.35;color:#d3deec}.tower .t p:last-child{margin-top:auto;color:#fff}.tower .t .big{font-size:76px;line-height:.9;color:#fff;margin-bottom:6px}
+.fl{transition:transform .7s cubic-bezier(.2,.9,.25,1),opacity .3s}.fl.new{transform:translateY(-70px);opacity:0}.crane{transition:transform .7s ease}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px}.head span,.head button{color:var(--ink2);font-size:14px}.head button{color:var(--acct);font-weight:600;min-height:32px}
+.list{background:var(--card);border-radius:20px;overflow:hidden}
+.row{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px}.row+.row{border-top:1px solid var(--line)}.row>.g{flex:1}.row small{display:block;font-size:14px;color:var(--ink2)}
+.ring{flex:none;width:44px;height:44px}.ring text{font:700 13px var(--h);fill:var(--ink)}
+.due{flex:none;font-size:14px;font-weight:600;color:var(--ink2);text-align:end}.due.bad{color:var(--bad)}.due.good{color:var(--good)}.due.warn{color:var(--warn)}
+.help{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px}.help p{color:var(--ink2);font-size:15px}.opts{display:grid;gap:8px}
+.opt{min-height:48px;border-radius:14px;background:var(--soft);padding:10px 14px;font-weight:600}.opt small{display:block;font-weight:400;color:var(--ink2);font-size:14px}.opt[aria-pressed=true]{background:var(--act);color:var(--onact)}.opt[aria-pressed=true] small{color:inherit}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--soft);border-radius:14px;padding:4px}.seg button{min-height:40px;border-radius:11px;text-align:center;font-weight:600;font-size:15px;color:var(--ink2)}.seg [aria-pressed=true]{background:var(--card);color:var(--ink)}
+.prog{background:var(--card);border-radius:20px;padding:14px 14px 16px;position:relative}.days,.lane{display:grid;grid-template-columns:repeat(5,1fr)}.days span{text-align:center;font-size:14px;color:var(--ink2);padding-bottom:8px}.days .on{color:var(--acct);font-weight:700}
+.lanes{position:relative;display:grid;gap:12px;padding-top:4px}.lane{row-gap:4px;width:100%}.lane b{grid-column:1/-1;position:relative;z-index:2;background:var(--card);width:fit-content;max-width:100%;padding-right:6px;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{height:14px;border-radius:4px;background:var(--soft);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}.bar i{display:block;height:100%;background:var(--act)}.bar.late i{background:var(--bad)}.bar.done i{background:var(--good)}
+.now{position:absolute;top:0;bottom:0;width:2px;background:var(--acc);left:50%;z-index:1;pointer-events:none}
+.peeps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;background:var(--card);border-radius:20px;padding:16px 8px}.peeps div{text-align:center;font-size:14px}.peeps .av{margin:0 auto 5px;width:46px;height:46px;position:relative}.peeps small{display:block;color:var(--ink2);font-size:13px}
+.av i{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;border:3px solid var(--card);background:var(--good)}.av i.a{background:var(--warn)}.av i.o{background:var(--ink2)}
+.pt{font:700 22px var(--h);flex:none}.pl{font:700 22px var(--h);width:22px;flex:none;color:var(--ink2)}.me{background:var(--soft)}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+.tabs button{min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;font-weight:600;color:var(--ink2);border-radius:14px}.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tabs [aria-current=page]{color:var(--acct)}
+.shade{position:absolute;inset:0;background:rgba(5,12,22,.55);display:flex;align-items:flex-end;z-index:5}
+.sheet{background:var(--bg);width:100%;max-height:88%;overflow-y:auto;border-radius:28px 28px 0 0;border-top:1px solid var(--line);padding:22px 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:16px;animation:up .28s cubic-bezier(.2,.9,.3,1)}@keyframes up{from{transform:translateY(60%)}}
+.sheet p{color:var(--ink2)}.pick{display:flex;gap:8px;flex-wrap:wrap}.pick .opt{flex:1 1 28%;text-align:center;padding:10px 6px}
+input[type=range]{width:100%;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:linear-gradient(var(--acc),var(--acc)) 0 50%/var(--p,50%) 10px no-repeat,linear-gradient(var(--soft),var(--soft)) 0 50%/100% 10px no-repeat;border-radius:5px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}textarea{width:100%;min-height:76px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px/1.4 var(--b);padding:12px}
+.toast{position:absolute;left:16px;right:16px;top:16px;background:var(--act);color:var(--onact);border-radius:16px;padding:14px 16px;font-weight:600;z-index:6;box-shadow:0 8px 24px rgba(5,12,22,.3)}
+.pbar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc)}
+@media(max-width:860px){body{background:var(--bg)}.stage{display:flex;flex-direction:column;padding:0;gap:0;align-items:stretch}.about{display:none}.mini{display:block;flex:none;padding:calc(8px + env(safe-area-inset-top,0px)) 16px 8px;background:var(--bg)}.phone{flex:1;height:auto;border-radius:0;box-shadow:none;width:100%;max-width:560px;margin:0 auto}.view{padding-top:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div class="stage">
+<section class="about"><h1>Try the new app</h1><p>Tap around the phone. Finish a target and watch the team tower gain a floor.</p><div class="who" data-who></div><p>Names and figures are samples. Nothing here touches your real app.</p></section>
+<div class="mini"><div class="who" data-who></div></div>
+<main class="phone" id="phone"><div class="view" id="view"></div><nav class="tabs" id="tabs" aria-label="Main"></nav></main>
+</div>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GOAL=14;
+const S={who:'member',tab:'today',built:9,out:false,view:'mine',help:null,sheet:null,deck:0,asks:[0,1,2],pts:46,thanks:false,drop:false};
+const mine=[
+{t:'VO-031 assessment, lobby stone',p:'Hotel Tower',pc:60,d:'Mon',s:1,e:2,late:true},
+{t:'EI-118 quantities, level 3',p:'Hotel Tower',pc:75,d:'Wed',s:2,e:4},
+{t:'Reply to JV comments, VO-027',p:'Palm Residences',pc:20,d:'Thu',s:3,e:5},
+{t:'Door schedule check',p:'University Building',pc:100,d:'Sun',s:1,e:1,done:true}];
+const team=[['Sara','VO-029 rates and quotation',100,1,2,'done'],['Yusuf','EI-120 take-off, level 5',45,1,4,''],['Omar','VO-031 assessment, lobby stone',60,1,2,'late'],['Lina','Submission 12, revised BOQ',80,2,4,''],['Bilal','VO-034 omission schedule',30,3,5,'']];
+const vos=[['VO-024','Lobby feature wall, revised stone','Hotel Tower','Due date passed 9 days ago'],['VO-033','Guestroom door hardware change','Hotel Tower','Due date passed 3 days ago'],['VO-036','Extra lighting, main corridor','Palm Residences','Due Sunday']];
+const asks=[
+{h:'Lina finished Submission 11',p:'Revised BOQ, handed in on time. Approve it and Lina gets the points.',a:'Approve',b:'Send back',f:1},
+{h:'Yusuf needs until Thursday',p:'EI-120 take-off. “Level 5 drawings came late from the consultant.”',a:'Give until Thursday',b:'Talk to Yusuf'},
+{h:'Bilal was late twice this week',p:'Sunday 14 minutes, Monday 22 minutes. Reason given both times: school run. Bilal has already had a private message.',a:'Send a kind note',b:'Leave it'}];
+const ring=v=>`<svg class="ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--soft)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${v>99?'var(--good)':'var(--acc)'}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${v*1.131} 200" transform="rotate(-90 22 22)"/><text x="22" y="26.5" text-anchor="middle">${v}</text></svg>`;
+const av=(n,c='')=>`<span class="av">${esc((n[0]+n[1]).toUpperCase())}${c}</span>`;
+function tower(){
+ const H=290,W=370,fh=13.6,base=H-26,x=222,w=84,sd=30;let f='';
+ for(let i=0;i<GOAL;i++){const y=base-(i+1)*fh,on=i<S.built,last=S.drop&&i===S.built-1;
+  f+=on?`<g class="fl${last?' new':''}"><path d="M${x+w} ${y}l${sd}-7v${fh-1.6}l-${sd} 7z" fill="#0b87ae"/><rect x="${x}" y="${y}" width="${w}" height="${fh-1.6}" fill="#eaf6fb"/>${[0,1,2,3,4,5].map(k=>`<rect x="${x+7+k*12.4}" y="${y+3}" width="8" height="6" fill="${(i*5+k*3)%7<4?'#02a9da':'#9fc9da'}"/>`).join('')}</g>`
+  :`<path d="M${x} ${y}h${w}l${sd}-7M${x} ${y}v${fh}M${x+w} ${y}v${fh}M${x+w+sd} ${y-7}v${fh}" fill="none" stroke="#5d7898" stroke-width="1" stroke-dasharray="3 3"/>`}
+ const top=base-S.built*fh;
+ const crane=S.built<GOAL?`<g class="crane" stroke="#fff" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M${x+18} ${top-1}V${Math.max(16,top-66)}M${x-26} ${Math.max(22,top-56)}H${x+104}M${x+18} ${Math.max(16,top-66)}L${x+88} ${Math.max(22,top-56)}M${x+18} ${Math.max(16,top-66)}L${x-20} ${Math.max(22,top-56)}"/><path d="M${x+74} ${Math.max(22,top-56)}V${Math.max(40,top-28)}" stroke-width="1.4"/><rect x="${x+52}" y="${Math.max(40,top-28)}" width="44" height="7" fill="#02a9da" stroke="none"/><rect x="${x-27}" y="${Math.max(22,top-56)}" width="11" height="9" fill="#fff" stroke="none"/></g>`:'';
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><path d="M0 230h26v-34h30v20h24v-52h26v66h30v-30h34v26h40v-44h28v60h132v48H0z" fill="#112b49"/><path d="M0 ${base}H${W}V${H}H0z" fill="#1a3b60"/>${f}${crane}</svg>`}
+const towerCard=()=>`<section class="tower" aria-label="Team tower"><div class="t"><p class="big">${S.built}</p><p>of ${GOAL} floors built this week</p><p>${S.built>=GOAL?'Tower complete. Great week, everyone.':`Each finished target adds one. ${GOAL-S.built} more by Thursday completes it.`}</p></div>${tower()}</section>`;
+const target=(m,i)=>`<button class="row" data-act="open" data-i="${i}">${ring(m.pc)}<span class="g"><b>${esc(m.t)}</b><small>${esc(m.p)}</small></span><span class="due ${m.wait?'warn':m.done?'good':m.late?'bad':''}">${m.wait?'With Hassan':m.done?'Done':m.late?'1 day late':'Due '+m.d}</span></button>`;
+const V={
+today(){const mgr=S.who==='boss';
+ if(mgr)return `<header class="top"><div><p>Tuesday 22 December</p><h1>Good morning, Hassan</h1></div>${av('HM')}</header>
+ <section><div class="head"><h2>${S.asks.length?S.asks.length+' for you to decide':'Nothing waiting for you'}</h2></div>${S.asks.length?(a=>`<div class="help"><h3>${esc(a.h)}</h3><p>${esc(a.p)}</p><div class="pick"><button class="btn" style="flex:1.4" data-act="ans" data-f="${a.f||0}">${esc(a.a)}</button><button class="btn q" style="flex:1" data-act="ans">${esc(a.b)}</button></div></div>`)(asks[S.asks[0]]):`<div class="help"><p>The team is clear to work. New requests show up here.</p></div>`}</section>
+ ${towerCard()}
+ <section><div class="head"><h2>VOs with no person</h2><span>${24-S.deck} left</span></div><button class="list row" data-act="deck"><span class="g"><b>Give each VO a person and a date</b><small>About 20 seconds each. Then the app sets the targets.</small></span><span class="due">Start</span></button></section>
+ <section><div class="head"><h2>In today</h2><span>6 of 7</span></div>${peeps()}</section>`;
+ const lateOne=mine.findIndex(m=>m.late&&!m.done&&!m.wait);
+ return `<header class="top"><div><p>Tuesday 22 December</p><h1>Good morning, Omar</h1></div>${av('OM')}</header>
+ <section class="in"><div><b>${S.out?'Checked out at 5:31 pm':'In at 8:24 am'}</b><span>${S.out?'Update sent. See you tomorrow.':'Head office, on time'}</span></div>${S.out?'':'<button class="btn" data-act="leave">Check out</button>'}</section>
+ ${lateOne>-1?`<section class="help"><h3>VO-031 was due yesterday. What would help?</h3><p>Only you can see this.</p><div class="opts">${[['I can finish it today','It moves to the top of your list'],['I need a new date','Goes to Hassan with one tap'],['I am stuck','Say who or what you are waiting for']].map((o,i)=>`<button class="opt" data-act="help" data-i="${i}">${o[0]}<small>${o[1]}</small></button>`).join('')}</div></section>`:''}
+ ${towerCard()}
+ <section><div class="head"><h2>Your targets this week</h2><span>${mine.filter(m=>m.done).length} of ${mine.length} done</span></div><div class="list">${mine.map(target).join('')}</div></section>`},
+work(){const rows=S.view==='mine'&&S.who==='member'?mine.map((m,i)=>[m.t,m.pc,m.s,m.e,m.done?'done':m.late?'late':'',i]):team.map(m=>[m[0]+': '+m[1],m[2],m[3],m[4],m[5],-1]);
+ return `<header class="top"><div><h1>Work</h1></div></header>${S.who==='member'?`<div class="seg">${[['mine','Mine'],['team','Team']].map(v=>`<button data-act="view" data-v="${v[0]}" aria-pressed="${S.view===v[0]}">${v[1]}</button>`).join('')}</div>`:''}
+ <section><div class="head"><h2>This week’s programme</h2><span>20 to 24 December</span></div><div class="prog"><div class="days">${['Sun','Mon','Tue','Wed','Thu'].map((d,i)=>`<span class="${i===2?'on':''}">${d}</span>`).join('')}</div><div class="lanes"><i class="now"></i>${rows.map(r=>`<button class="lane" ${r[5]>-1?`data-act="open" data-i="${r[5]}"`:''}><b>${esc(r[0])}</b><span class="bar ${r[4]}" style="grid-column:${r[2]}/${r[3]+1}"><i style="width:${r[1]}%"></i></span></button>`).join('')}</div></div></section>
+ <section><div class="head"><h2>Projects</h2></div><div class="list">${[['Hotel Tower','11 open VOs, 3 EIs',64],['Palm Residences','8 open VOs, 2 EIs',41],['University Building','5 open VOs, 1 EI',78]].map(p=>`<div class="row">${ring(p[2])}<span class="g"><b>${p[0]}</b><small>${p[1]}</small></span></div>`).join('')}</div></section>
+ <section><div class="head"><h2>Registers</h2></div><div class="list">${[['VO log','24 open'],['EIs','8 open'],['Submissions','2 this month'],['Excel trackers','Live from OneDrive']].map(p=>`<div class="row" style="min-height:54px"><span class="g"><b>${p[0]}</b></span><span class="due">${p[1]}</span></div>`).join('')}</div></section>`},
+team(){const t=[['Sara',58],['Lina',51],['Omar',S.pts]].sort((a,b)=>b[1]-a[1]);
+ return `<header class="top"><div><h1>Team</h1></div></header>${peeps()}
+ <section><div class="head"><h2>December reward</h2><span>38 of 50 targets</span></div><div class="help"><h3>Team lunch when we reach 50</h3><div class="pbar"><i style="width:76%"></i></div><p>Chosen by Hassan. 12 more to go.</p></div></section>
+ <section><div class="head"><h2>Points this week</h2><span>Top three</span></div><div class="list">${t.map((p,i)=>`<div class="row ${p[0]==='Omar'&&S.who==='member'?'me':''}"><span class="pl">${i+1}</span>${av(p[0])}<span class="g"><b>${p[0]}</b><small>${['Sara','Lina'].includes(p[0])?'All targets on time':'One target late'}</small></span><span class="pt">${p[1]}</span></div>`).join('')}</div><p style="color:var(--ink2);font-size:14px;margin-top:8px">Points come from finished work only, never from arrival times. ${S.who==='boss'?'You see everyone’s points. The team sees the top three and their own.':'Below third place, only you see your own.'}</p></section>
+ <section><div class="head"><h2>Thank-yous</h2></div><div class="list"><div class="row">${av('SA')}<span class="g"><b>Hassan thanked Sara</b><small>“Great catch on the VO-029 rates.”</small></span></div><div class="row">${av('YU')}<span class="g"><b>Omar thanked Yusuf</b><small>“Helped me with the level 3 drawings.”</small></span></div></div><button class="btn q w" style="margin-top:10px" data-act="thank">${S.thanks?'Thank-you sent to Yusuf':'Thank someone'}</button></section>`},
+chat(){return `<header class="top"><div><h1>Chat</h1></div></header><div class="list">${[['QS team','Hassan: Site meeting moved to 2 pm','9:12'],['Hotel Tower','Lina: Revised BOQ is in the folder','8:50'],['Sara','Can you check the stone rate?','Mon'],['Yusuf','Voice message, 0:24','Mon']].map(c=>`<div class="row">${av(c[0])}<span class="g"><b>${c[0]}</b><small>${c[1]}</small></span><span class="due">${c[2]}</span></div>`).join('')}</div><div class="help"><h3>Three app messages a day, at most</h3><p>Check in, your day in the morning, and check out. Nothing after 6 pm. Messages from people still come through.</p></div>`}};
+function peeps(){return `<div class="peeps">${[['Sara','8:12',''],['Omar',S.out?'Out 5:31':'8:24',S.out?'o':''],['Lina','8:29',''],['Yusuf','8:31',''],['Bilal','8:52','a'],['Noor','On site',''],['Tariq','Leave','o']].map(p=>`<div>${av(p[0],`<i class="${p[2]}"></i>`)}${p[0]}<small>${S.who==='member'&&p[2]==='a'?'In':p[1]}</small></div>`).join('')}</div>`}
+const I={today:'M4 11l8-7 8 7v9H4zM10 20v-6h4v6',work:'M4 6h9M4 12h16M9 18h11',team:'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3 3 0 010 6M18 14c2 .8 3 3 3 6',chat:'M4 5h16v11H10l-5 4v-4H4z'};
+function sheet(){const s=S.sheet;if(!s)return'';let h='';
+ if(s.k==='open'){const m=mine[s.i];h=`<h2>${esc(m.t)}</h2><p>${esc(m.p)}. Due ${m.d}.</p>${m.done?'<p>Finished. Well done.</p>':`<label for="rng"><b>How far is it? <span id="pv">${m.pc}%</span></b></label><input id="rng" type="range" min="0" max="100" step="5" value="${m.pc}" style="--p:${m.pc}%"><button class="btn w" data-act="done" data-i="${s.i}">It’s finished</button>`}<button class="btn q w" data-act="close">Close</button>`}
+ if(s.k==='leave')h=`<h2>Before you go</h2><p>The app wrote today’s update from what you moved. Check it and leave.</p><div class="list">${mine.filter(m=>!m.done||m.just).map(m=>`<div class="row">${ring(m.pc)}<span class="g"><b>${esc(m.t)}</b><small>${m.just?'Finished today':m.wait?'New date asked':'Moved forward today'}</small></span></div>`).join('')}</div><label for="els"><b>Anything else?</b></label><textarea id="els" placeholder="Optional. One line is plenty."></textarea><button class="btn w" data-act="out">Send update and check out</button><button class="btn q w" data-act="close">Not yet</button>`;
+ if(s.k==='deck'){const v=vos[S.deck%3];h=`<div class="head"><h2>${v[0]}</h2><span>${S.deck+1} of 24</span></div><p>${v[1]}. ${v[2]}. ${v[3]}.</p><b>Who does it?</b><div class="pick">${['Sara','Omar','Lina','Yusuf','Bilal','Noor'].map(n=>`<button class="opt" data-act="set" data-g="p" data-v="${n}" aria-pressed="${s.p===n}">${n}</button>`).join('')}</div><b>New date</b><div class="pick">${['Thursday','Next week','Pick a day'].map(n=>`<button class="opt" data-act="set" data-g="d" data-v="${n}" aria-pressed="${s.d===n}">${n}</button>`).join('')}</div><b>How big is it?</b><div class="pick">${['Small','Medium','Large'].map(n=>`<button class="opt" data-act="set" data-g="z" data-v="${n}" aria-pressed="${s.z===n}">${n}</button>`).join('')}</div><button class="btn w" data-act="next">Save and next</button><button class="btn q w" data-act="close">Stop here</button>`}
+ return `<div class="shade" data-act="shade"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}
+let tm;function say(t){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;$('#phone').append(d);clearTimeout(tm);tm=setTimeout(()=>d.remove(),2600)}
+function draw(keep){const v=$('#view'),y=v.scrollTop;v.innerHTML=V[S.tab]();v.scrollTop=keep?y:0;
+ $('#tabs').innerHTML=Object.keys(I).map(k=>`<button data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+ document.querySelectorAll('[data-who]').forEach(e=>e.innerHTML=[['member','Team member'],['boss','Hassan']].map(w=>`<button data-act="who" data-v="${w[0]}" aria-pressed="${S.who===w[0]}">${w[1]}</button>`).join(''));
+ $('.shade')?.remove();if(S.sheet)$('#phone').insertAdjacentHTML('beforeend',sheet());
+ if(S.drop){const n=$('.fl.new');requestAnimationFrame(()=>requestAnimationFrame(()=>n?.classList.remove('new')));S.drop=false}}
+function floor(){if(S.built<GOAL){S.built++;S.drop=true}}
+document.addEventListener('input',e=>{if(e.target.id==='rng'){mine[S.sheet.i].pc=+e.target.value;$('#pv').textContent=e.target.value+'%';e.target.style.setProperty('--p',e.target.value+'%')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;draw(1)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,i=+b.dataset.i,v=b.dataset.v;
+ if(a==='shade'){if(e.target===b){S.sheet=null;draw(1)}return}
+ if(a==='who'){S.who=v;S.tab='today';S.sheet=null;draw()}
+ if(a==='tab'){S.tab=v;draw()}
+ if(a==='view'){S.view=v;draw(1)}
+ if(a==='open'){S.sheet={k:'open',i};draw(1)}
+ if(a==='close'){S.sheet=null;draw(1)}
+ if(a==='leave'){S.sheet={k:'leave'};draw(1)}
+ if(a==='deck'){S.sheet={k:'deck',z:'Medium'};draw(1)}
+ if(a==='set'){S.sheet[b.dataset.g]=v;draw(1)}
+ if(a==='next'){if(!S.sheet.p||!S.sheet.d){say('Pick a person and a date first');return}const p=S.sheet.p;S.deck++;S.sheet={k:'deck',z:'Medium'};draw(1);say('Target set for '+p)}
+ if(a==='done'){const m=mine[i];m.pc=100;m.done=m.just=true;m.late=false;S.pts+=10;floor();S.sheet=null;S.tab='today';draw();$('.tower')?.scrollIntoView({block:'center'});say('Floor added. Hassan checks it next.')}
+ if(a==='help'){const m=mine.find(m=>m.late);if(i===0)m.late=false,m.d='Tue';if(i>0)m.wait=true;draw(1);say(['Moved to the top of today','Sent to Hassan. You will hear back today.','Noted. Hassan will help clear it.'][i])}
+ if(a==='out'){S.out=true;S.sheet=null;draw();say('Checked out. Update sent.')}
+ if(a==='ans'){S.asks.shift();draw(1);say(+b.dataset.f?'Approved. Lina gets 10 points.':'Done')}
+ if(a==='thank'){S.thanks=true;draw(1);say('Thank-you sent to Yusuf')}
+});
+draw()}
+</script>
