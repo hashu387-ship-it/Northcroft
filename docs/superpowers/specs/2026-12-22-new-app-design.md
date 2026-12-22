@@ -27,8 +27,8 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 - Motivation: own progress and a team goal, thank-yous, real rewards, and points with a ranking.
 - Rebuild screen by screen, live for everyone as each screen is ready.
 - Look: for professionals, and liquid glass on the whole app. The layout follows a reference picture he
-  sent: one idea a card, one dark button, big clear numbers, very little colour. The cartoon figures, 3D
-  site, confetti and medals shown in earlier drafts are rejected.
+  sent: one idea a card, one main button, big clear numbers. He then asked for a new typeface, more colour
+  and professional icons. The cartoon figures, 3D site and confetti shown in earlier drafts are rejected.
 - Design rules: the free Appllama app design skill (MIT). Its paid library of app screens is not used.
 
 ## The idea
@@ -102,7 +102,7 @@ the week's arrival times, with late ones marked.
 - Same React, Vite and Supabase base, already current. The database grows by migration only.
 - One set of design tokens and one small glass component set replace the ten stacked style files (about
   10,600 lines) and the current glass kit. An old screen keeps its old styles until it is replaced.
-- One typeface: the phone's own system font (San Francisco on iPhone), with Inter elsewhere.
+- One typeface, IBM Plex Sans (open licence), served from our own site so it loads without Google.
 - New tables: targets (person, date, size, progress, state, link to its VO, EI, submission or task),
   points, thanks, rewards, late reasons. Row-level security on each. Points are written by the database,
   never by the phone.
@@ -112,14 +112,22 @@ the week's arrival times, with late ones marked.
 - **Everything is glass:** cards, switches, bottom bar, sheets and messages. Buttons and inner panels are
   lighter or darker layers with the same lit rim, not a second lens.
 - **Cards** hold one idea each, the number first and large, then what it means in plain words.
-- **Behind the glass** is one quiet picture: a curved building facade, pale by day and navy at night, with
-  open sky behind the greeting. The page draws it itself, so there is no image to load.
+- **Behind the glass** is one quiet picture: a curved building facade under open sky, with blue
+  and warm reflections by day and lit windows at night. The page draws it itself, so there is no image to load.
 - **Shapes:** cards 28, inner panels 18, buttons and switches fully round. No other corner sizes, apart
   from sheets at 34.
-- **Colour is information.** Northcroft navy is the main button. One blue means now or in progress.
-  Green is done, red is late, amber is waiting, always with the word beside it. Everything else is grey.
-- **People** show their profile photo, or their initials on a pale tint. No drawn characters.
-- **Icons** are one set of thin line icons.
+- **Typeface:** IBM Plex Sans. It is made for business and engineering text: the capital I has serifs and
+  the 1 has a foot, so EI-118 and VO-031 cannot be misread, and money figures line up. Figtree and Red Hat
+  Display are in the mockup only so he can compare; the app ships with one.
+- **Colour says what a thing is.** Each kind of work has one colour and one icon everywhere: VOs blue, EIs
+  teal, submissions violet, Excel trackers green, attendance green, points gold, thank-yous rose, waiting
+  on someone orange. Each project has its own colour for its icon and its bars, and each person for their
+  initials. The main button is blue.
+- **Status is always written.** Done, late and waiting show an icon and the word in a tinted label, never
+  colour alone.
+- **People** show their profile photo, or white initials on their colour. No drawn characters.
+- **Icons** are Phosphor Icons (MIT): solid white on a coloured tile for things, two-tone in the bottom
+  bar, solid for the open tab. No other icon set is mixed in.
 - **Wide screens** use two or three columns of the same cards, not a stretched phone.
 
 ### How the glass works
