@@ -26,7 +26,7 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 - Late or behind: help the person privately first, then tell the manager if it happens again that week.
 - Motivation: own progress and a team goal, thank-yous, real rewards, and points with a ranking.
 - Rebuild screen by screen, live for everyone as each screen is ready.
-- Look: calm, one accent (`.superdesign/design-system.md`).
+- Look: liquid glass, using the newest web techniques that hold up on the team's phones. One accent colour.
 
 ## The idea
 
@@ -93,19 +93,39 @@ Who is in, the reward the team is working towards, top three by points, thank-yo
 ## How it is built
 
 - Same React, Vite and Supabase base, already current. The database grows by migration only.
-- One set of design tokens and one small component set replace the ten stacked style files (about
-  10,600 lines) and the glass kit. An old screen keeps its old styles until it is replaced.
+- One set of design tokens and one small glass component set replace the ten stacked style files (about
+  10,600 lines) and the current glass kit. An old screen keeps its old styles until it is replaced.
 - Headings and figures in Saira Semi Condensed, the typeface of the weekly report. Text in the system font.
-- Motion only answers an action, and is off under reduced motion.
 - New tables: targets (person, date, size, progress, state, link to its VO, EI, submission or task),
   points, thanks, rewards, late reasons. Row-level security on each. Points are written by the database,
   never by the phone.
+
+## The glass look
+
+The app sits over one drawn scene: the site skyline with the team tower. Glass needs something real
+behind it, and here that is the week's progress.
+
+- **Three materials.** Clear glass for things that float (bottom bar, check-in strip, switches). Frosted
+  glass for panels with text. Thick glass for sheets. Lists inside a panel are plain, never glass on glass.
+- **Real bending at the edges** on Chrome, Edge and Android, through an SVG displacement filter. Safari
+  does not run that filter behind glass yet (WebKit bug 245510, still open), so iPhones get blur, a lit
+  rim and a highlight that follows the finger. The iPhone app could later use Apple's own glass for its
+  bottom bar; that needs the Mac build and a test.
+- **Movement:** springs in plain CSS (`linear()`), a bottom bar that shrinks on scroll, a scene that
+  drifts with scrolling (scroll-driven animation, simply still where unsupported), sheets that can be
+  dragged away. Only position and size are animated, never the blur. Off under reduced motion.
+- **Glass strength is the person's choice:** Clear, Standard or Solid, with day, night or automatic.
+  Solid is used by itself when the phone asks for less transparency or more contrast.
+- **Readable first.** Text over glass is measured against what is really behind it. Every text must pass
+  4.5 to 1 (3 to 1 for large text) in all three strengths, day and night.
+- **Speed gate.** Blur is the costly part. Release 1 is tried on a real iPhone and a mid-range Android
+  before it goes to the team; a phone that drops frames gets Solid.
 
 ## Order of release
 
 Each release goes live for everyone when it passes its checks.
 
-1. New look, four tabs, Today, check in, check out with the update, quiet rules.
+1. Glass look, four tabs, Today, check in, check out with the update, quiet rules.
 2. Sort VOs, targets, Work.
 3. Tower, points, ranking, thank-yous, rewards, private help.
 4. Projects, VO log, EIs, submissions, trackers.
