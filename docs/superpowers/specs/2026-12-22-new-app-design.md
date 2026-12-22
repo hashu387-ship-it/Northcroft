@@ -26,7 +26,8 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 - Late or behind: help the person privately first, then tell the manager if it happens again that week.
 - Motivation: own progress and a team goal, thank-yous, real rewards, and points with a ranking.
 - Rebuild screen by screen, live for everyone as each screen is ready.
-- Look: liquid glass, using the newest web techniques that hold up on the team's phones. One accent colour.
+- Look: liquid glass with colour, 3D icons and movement, using the newest web techniques that hold up on
+  the team's phones.
 
 ## The idea
 
@@ -102,7 +103,7 @@ Who is in, the reward the team is working towards, top three by points, thank-yo
 
 ## The glass look
 
-The app sits over one drawn scene: the site skyline with the team tower. Glass needs something real
+The app sits over one scene: a small 3D building site with the team tower. Glass needs something real
 behind it, and here that is the week's progress.
 
 - **Three materials.** Clear glass for things that float (bottom bar, check-in strip, switches). Frosted
@@ -113,7 +114,7 @@ behind it, and here that is the week's progress.
   bottom bar; that needs the Mac build and a test.
 - **Movement:** springs in plain CSS (`linear()`), a bottom bar that shrinks on scroll, a scene that
   drifts with scrolling (scroll-driven animation, simply still where unsupported), sheets that can be
-  dragged away. Only position and size are animated, never the blur. Off under reduced motion.
+  dragged away. The blur itself is never animated. Off under reduced motion.
 - **Glass strength is the person's choice:** Clear, Standard or Solid, with day, night or automatic.
   Solid switches the blur off completely, sheets included. It comes on by itself when the phone asks for
   more contrast, and on Chrome and Edge also for less transparency (Safari does not report that setting),
@@ -123,11 +124,30 @@ behind it, and here that is the week's progress.
 - **Speed gate.** Blur is the costly part. Release 1 is tried on a real iPhone and a mid-range Android
   before it goes to the team. If a phone drops frames, it starts in Solid, which has no blur to draw.
 
+## Colour and 3D
+
+An earlier colourful version was rejected as too many colours, too loud a background and cheap. So
+colour belongs to things, not to cards.
+
+- **Every person has a colour.** Their hard hat, their figure on the site, their bar in the programme and
+  every floor they finish on the tower share it. The name is always written too, so colour is never the
+  only clue.
+- **Status colours keep one meaning:** green done, red late, amber waiting. Yellow, from the crane, is
+  the main button and the chosen option.
+- **3D icons and figures** are modelled for this app (`art-source/art.js`), not taken from an icon pack,
+  with one light for all. Tower floors are separate pictures, so any mix of people can be stacked.
+- **Pictures, not a 3D engine.** Everything is drawn in 3D once and saved as small WebP files, about
+  750 KB in all, with day and night versions of the site. Phones only move pictures.
+- **Movement with a reason:** the crane lowers a floor when a target is finished, then dust, confetti and
+  a hop from the crew. A person's figure stands on site while they are in, and walks off at check-out.
+  Icons turn when tapped. Nothing loops, and nothing that starts by itself lasts five seconds.
+- **Colourful or Calm** is a choice in Appearance. Calm keeps the plain glass version.
+
 ## Order of release
 
 Each release goes live for everyone when it passes its checks.
 
-1. Glass look, four tabs, Today, check in, check out with the update, quiet rules.
+1. Glass look with colour and 3D, four tabs, Today, check in, check out with the update, quiet rules.
 2. Sort VOs, targets, Work.
 3. Tower, points, ranking, thank-yous, rewards, private help.
 4. Projects, VO log, EIs, submissions, trackers.
