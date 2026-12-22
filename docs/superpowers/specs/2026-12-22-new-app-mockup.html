@@ -32,7 +32,7 @@ h1,h2,h3,p{margin:0;text-wrap:pretty}h1{font:700 30px/1.06 var(--h)}h2{font:700 
 .gl.lit::after{opacity:1;transition-duration:.1s}
 .gl.th{background:var(--f2);backdrop-filter:blur(var(--b2)) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border-radius:26px}@supports (corner-shape:squircle){.gl.th{border-radius:40px;corner-shape:squircle}.gl.th::before,.gl.th::after{corner-shape:squircle}}
 .lens .gl[data-lens]{backdrop-filter:var(--lens) blur(1.5px) saturate(1.6)}
-.dock .gl,.mini .gl,.view .seg{background:var(--fd)}.lens .view .seg{backdrop-filter:blur(10px) saturate(1.6)}.lens .dock .gl,.lens .mini .gl{backdrop-filter:var(--lens) blur(6px) saturate(1.7)}
+.dock .gl,.mini .gl,.view .seg{background:var(--fd)}.lens .view .seg{backdrop-filter:blur(10px) saturate(1.6)}.lens .phone[data-look=color] .in{backdrop-filter:blur(12px) saturate(1.6)}.lens .dock .gl,.lens .mini .gl{backdrop-filter:var(--lens) blur(6px) saturate(1.7)}
 .phone[data-glass=clear]{--fd:light-dark(rgba(246,250,253,.63),rgba(14,31,54,.78));--f1:light-dark(rgba(255,255,255,.2),rgba(24,48,78,.22));--f2:light-dark(rgba(255,255,255,.5),rgba(11,25,44,.52));--b2:12px}
 .phone[data-glass=solid]{--fd:light-dark(rgba(252,254,255,.97),rgba(16,34,58,.97));--f1:light-dark(rgba(255,255,255,.93),rgba(16,34,58,.94));--f2:light-dark(rgba(255,255,255,.96),rgba(12,26,45,.96))}
 .phone[data-glass=solid] .gl{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}.phone[data-glass=solid] :is(.sheet,.toast){background:light-dark(#fbfdfe,#0e1f36)}

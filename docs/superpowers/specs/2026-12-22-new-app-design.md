@@ -108,7 +108,7 @@ behind it, and here that is the week's progress.
 
 - **Three materials.** Clear glass for things that float (bottom bar, check-in strip, switches). Frosted
   glass for panels with text. Thick glass for sheets. Lists inside a panel are plain, never glass on glass.
-- **Real bending at the edges** of floating pieces on Chrome, Edge and Android, through an SVG displacement filter. Safari
+- **Real bending at the edges** of the bottom bar and other small floating pieces on Chrome, Edge and Android, through an SVG displacement filter. Safari
   does not run that filter behind glass yet (WebKit bug 245510, still open), so iPhones get blur, a lit
   rim and a highlight that follows the finger. The iPhone app could later use Apple's own glass for its
   bottom bar; that needs the Mac build and a test.
@@ -129,11 +129,13 @@ behind it, and here that is the week's progress.
 An earlier colourful version was rejected as too many colours, too loud a background and cheap. So
 colour belongs to things, not to cards.
 
-- **Every person has a colour.** Their hard hat, their figure on the site, their bar in the programme and
-  every floor they finish on the tower share it. The name is always written too, so colour is never the
-  only clue.
-- **Status colours keep one meaning:** green done, red late, amber waiting. Yellow, from the crane, is
-  the main button and the chosen option.
+- **Every person has a colour,** and picks it, along with their figure, in their own profile. Until then
+  everyone has the same neutral figure. Nine colours are needed, one each; the art so far has eight. Hard
+  hat, figure on site, bar in the programme and finished floors share it. People are named beside their
+  figure and bar. On the tower, tapping it lists who finished what, so colour is never the only clue.
+- **Status colours keep one meaning:** green done, red late, amber waiting, always with the word beside
+  them. Yellow, from the crane, is the main button and the chosen option. No person is given green, red,
+  amber or that yellow, so the sample gold figure in the mockup changes colour in the real app.
 - **3D icons and figures** are modelled for this app (`art-source/art.js`), not taken from an icon pack,
   with one light for all. Tower floors are separate pictures, so any mix of people can be stacked.
 - **Pictures, not a 3D engine.** Everything is drawn in 3D once and saved as small WebP files, about
