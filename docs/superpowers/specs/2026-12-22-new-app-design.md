@@ -137,7 +137,7 @@ colour belongs to things, not to cards.
 - **3D icons and figures** are modelled for this app (`art-source/art.js`), not taken from an icon pack,
   with one light for all. Tower floors are separate pictures, so any mix of people can be stacked.
 - **Pictures, not a 3D engine.** Everything is drawn in 3D once and saved as small WebP files, about
-  750 KB in all, with day and night versions of the site. Phones only move pictures.
+  640 KB in all, with day and night versions of the site. Phones only move pictures.
 - **Movement with a reason:** the crane lowers a floor when a target is finished, then dust, confetti and
   a hop from the crew. A person's figure stands on site while they are in, and walks off at check-out.
   Icons turn when tapped. Nothing loops, and nothing that starts by itself lasts five seconds.
