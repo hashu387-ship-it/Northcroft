@@ -107,7 +107,7 @@ behind it, and here that is the week's progress.
 
 - **Three materials.** Clear glass for things that float (bottom bar, check-in strip, switches). Frosted
   glass for panels with text. Thick glass for sheets. Lists inside a panel are plain, never glass on glass.
-- **Real bending at the edges** on Chrome, Edge and Android, through an SVG displacement filter. Safari
+- **Real bending at the edges** of floating pieces on Chrome, Edge and Android, through an SVG displacement filter. Safari
   does not run that filter behind glass yet (WebKit bug 245510, still open), so iPhones get blur, a lit
   rim and a highlight that follows the finger. The iPhone app could later use Apple's own glass for its
   bottom bar; that needs the Mac build and a test.
@@ -115,11 +115,13 @@ behind it, and here that is the week's progress.
   drifts with scrolling (scroll-driven animation, simply still where unsupported), sheets that can be
   dragged away. Only position and size are animated, never the blur. Off under reduced motion.
 - **Glass strength is the person's choice:** Clear, Standard or Solid, with day, night or automatic.
-  Solid is used by itself when the phone asks for less transparency or more contrast.
+  Solid switches the blur off completely, sheets included. It comes on by itself when the phone asks for
+  more contrast, and on Chrome and Edge also for less transparency (Safari does not report that setting),
+  so iPhone users pick it in Appearance.
 - **Readable first.** Text over glass is measured against what is really behind it. Every text must pass
   4.5 to 1 (3 to 1 for large text) in all three strengths, day and night.
 - **Speed gate.** Blur is the costly part. Release 1 is tried on a real iPhone and a mid-range Android
-  before it goes to the team; a phone that drops frames gets Solid.
+  before it goes to the team. If a phone drops frames, it starts in Solid, which has no blur to draw.
 
 ## Order of release
 
