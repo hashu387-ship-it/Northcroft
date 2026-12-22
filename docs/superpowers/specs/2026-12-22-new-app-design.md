@@ -26,9 +26,9 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 - Late or behind: help the person privately first, then tell the manager if it happens again that week.
 - Motivation: own progress and a team goal, thank-yous, real rewards, and points with a ranking.
 - Rebuild screen by screen, live for everyone as each screen is ready.
-- Look: for professionals. Plain white cards on light grey, one dark button, big clear numbers, very
-  little colour, after a reference picture he sent. Bending glass on the bottom bar only. The cartoon
-  figures, 3D site, confetti and medals shown in earlier drafts are rejected.
+- Look: for professionals, and liquid glass on the whole app. The layout follows a reference picture he
+  sent: one idea a card, one dark button, big clear numbers, very little colour. The cartoon figures, 3D
+  site, confetti and medals shown in earlier drafts are rejected.
 - Design rules: the free Appllama app design skill (MIT). Its paid library of app screens is not used.
 
 ## The idea
@@ -109,30 +109,38 @@ the week's arrival times, with late ones marked.
 
 ## The look
 
-- **Cards** are solid: white on light grey by day, dark grey on near black at night. One idea a card,
-  the number first and large, then what it means in plain words.
-- **Shapes:** cards 24, inner panels 16, buttons and switches fully round. No other corner sizes.
+- **Everything is glass:** cards, switches, bottom bar, sheets and messages. Buttons and inner panels are
+  lighter or darker layers with the same lit rim, not a second lens.
+- **Cards** hold one idea each, the number first and large, then what it means in plain words.
+- **Behind the glass** is one quiet picture: a curved building facade, pale by day and navy at night, with
+  open sky behind the greeting. The page draws it itself, so there is no image to load.
+- **Shapes:** cards 28, inner panels 18, buttons and switches fully round. No other corner sizes, apart
+  from sheets at 34.
 - **Colour is information.** Northcroft navy is the main button. One blue means now or in progress.
   Green is done, red is late, amber is waiting, always with the word beside it. Everything else is grey.
 - **People** show their profile photo, or their initials on a pale tint. No drawn characters.
 - **Icons** are one set of thin line icons.
 - **Wide screens** use two or three columns of the same cards, not a stretched phone.
 
-### The glass bar
+### How the glass works
 
-- Only the bottom bar and its search button are glass. Cards, sheets and messages are solid.
-- **Displacement:** for each pixel of the bar the page works out how far a rounded glass edge would
-  shift what is behind it (Snell's law, glass 1.5), and gives that map to an SVG displacement filter.
-  Red and blue shift slightly less and more than green, which gives the thin colour at the rim. The
-  middle of the bar is nearly solid, so labels stay readable.
-- It bends on Chrome, Edge and Android. Safari does not run that filter behind glass yet (WebKit bug
-  245510, still open), so iPhones get blurred glass with the same lit rim. The iPhone app could later use
-  Apple's own glass; that needs the Mac build and a test.
-- Anyone can switch the glass off in Appearance. It switches off by itself when the phone asks for more
-  contrast, and on Chrome and Edge also for less transparency.
-- **Readable first:** 4.5 to 1 for text, 3 to 1 for large numbers, day and night, glass on and off.
+- **Cards bend on every phone, iPhones included.** One canvas sits behind the page. A small WebGL shader
+  draws the facade and bends it through each card with Snell's law (glass 1.5) and a rounded edge, then
+  frosts the middle so text stays readable. Red and blue bend slightly less and more than green, which
+  gives the thin colour at the rim.
+- The canvas scrolls with the page, so a card and its glass never come apart. The facade moves more slowly
+  than the page and the light turns a little, which is what makes the glass look alive.
+- It draws only while something moves. At rest it draws nothing.
+- **The bottom bar and sheets** float over live text, so they use an SVG displacement filter on the
+  browser's own backdrop. That bends on Chrome, Edge and Android. Safari does not run it yet (WebKit bug
+  245510, still open), so on iPhones those two are blurred glass with the same rim.
+- **Strength is the person's choice:** Clear, Frosted or Solid, in Appearance. Solid is plain cards on
+  plain grey with no effects. It is the starting choice when the phone asks for more contrast, and on
+  Chrome and Edge also for less transparency.
+- A phone without WebGL 2 gets plain cards.
+- **Readable first:** 4.5 to 1 for text, 3 to 1 for large numbers, in all three strengths, day and night.
 - **Speed gate:** tried on a real iPhone and a mid-range Android before the team gets it. If a phone
-  drops frames, the bar starts solid.
+  drops frames, it starts in Solid.
 
 ### Movement
 
@@ -144,7 +152,7 @@ Nothing loops. All of it is off under reduced motion.
 
 Each release goes live for everyone when it passes its checks.
 
-1. The new look, four tabs with the glass bar, Today, check in, check out with the update, quiet rules.
+1. The new look in glass, four tabs, Today, check in, check out with the update, quiet rules.
 2. Sort VOs, targets, Work.
 3. Team week, points, ranking, thank-yous, rewards, private help.
 4. Projects, VO log, EIs, submissions, trackers.
