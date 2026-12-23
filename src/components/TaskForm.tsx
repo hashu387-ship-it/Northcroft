@@ -70,15 +70,22 @@ export function TaskForm({
   // anything on it, people included.
   const asking = !canAssign && (!editing || (!!task?.approval && task.created_by === me.id));
   // People on a task can edit its details; only managers and seniors change who's on it.
-  const lockPeople = editing && !canAssign && !asking;
+  const teams = useProjectTeams();
+  // A team leader: tasks for their own project's team go straight out, and they can put right the
+  // ones they gave (the database holds the same rule, leads_task).
+  const leads = canAssign ? [] : teams.leads(me.id);
+  const leading = editing && !!task && !task.approval && task.created_by === me.id && !!task.project_id && leads.includes(task.project_id);
+  const lockPeople = editing && !canAssign && !asking && !leading;
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [projectId, setProjectId] = useState<string | null>(null);
   // The chosen project's team is listed first in Assign to.
-  const teams = useProjectTeams();
   const projectTeam = teams.team(projectId);
   const [assignees, setAssignees] = useState<string[]>([]);
+  // This one goes straight to the leader's own team, so it doesn't wait for the approver.
+  const direct = asking && !editing && !!projectId && leads.includes(projectId) && assignees.every((id) => projectTeam.includes(id));
+  const leadNames = leads.map((id) => projects.find((p) => p.id === id)?.name).filter(Boolean).join(" or ");
   const [reviewerId, setReviewerId] = useState<string | null>(me.id);
   const [dueDate, setDueDate] = useState("");
   const [priority, setPriority] = useState<Priority>("normal");
@@ -112,7 +119,7 @@ export function TaskForm({
     if (!open) return;
     setTitle(task?.title ?? defaults?.title ?? "");
     setDescription(task?.description ?? defaults?.description ?? "");
-    setProjectId(task ? task.project_id : defaults?.projectId ?? null);
+    setProjectId(task ? task.project_id : defaults?.projectId ?? (leads.length === 1 && !defaults?.assigneeIds && !defaults?.assigneeId ? leads[0] : null));
     setAssignees(
       task
         ? task.assignees?.length
@@ -120,7 +127,7 @@ export function TaskForm({
           : task.assignee_id
             ? [task.assignee_id]
             : []
-        : defaults?.assigneeIds ?? (defaults?.assigneeId ? [defaults.assigneeId] : canAssign ? [] : [me.id]),
+        : defaults?.assigneeIds ?? (defaults?.assigneeId ? [defaults.assigneeId] : canAssign || leads.length ? [] : [me.id]),
     );
     setReviewerId(task ? task.reviewer_id : me.id);
     setDueDate(task?.due_date ?? defaults?.dueDate ?? addDays(todayISO(), 2));
@@ -312,6 +319,14 @@ export function TaskForm({
       toast("Give the task a title", "error");
       return;
     }
+    if (leads.length && !lockPeople && !assignees.length) {
+      toast("Pick who does it", "error");
+      return;
+    }
+    if (leading && !(projectId && leads.includes(projectId) && assignees.every((id) => projectTeam.includes(id)))) {
+      toast(`Keep it on ${leadNames}, with people from your team`, "error");
+      return;
+    }
     setSaving(true);
     try {
       const fields = {
@@ -320,7 +335,7 @@ export function TaskForm({
         project_id: projectId,
         // Only managers and seniors send who's on it and who reviews it (a team member's own
         // request sends who's on it; the database sets the approver as reviewer).
-        ...(lockPeople ? {} : asking ? { assignees } : { assignees, reviewer_id: reviewerId }),
+        ...(lockPeople ? {} : asking || leading ? { assignees } : { assignees, reviewer_id: reviewerId }),
         priority,
         estimate_hours: estimate ? Number(estimate) : null,
       };
@@ -378,7 +393,7 @@ export function TaskForm({
         await attachVoice(data.id, projectId);
         const others = assignees.filter((id) => id !== me.id).map((id) => people.get(id)?.short_name).filter(Boolean);
         toast(
-          asking
+          data.approval
             ? `Sent to ${approver.name} for the OK. It starts once it's approved.`
             : others.length
               ? `Task sent to ${others.length > 3 ? `${others.length} people` : others.join(", ")}`
@@ -423,7 +438,7 @@ export function TaskForm({
                       ? "Save changes"
                       : repeat !== "none"
                         ? "Set up repeating task"
-                        : asking
+                        : asking && !direct
                           ? `Send to ${approver.name}`
                           : "Assign task"}
           </button>
@@ -441,8 +456,12 @@ export function TaskForm({
           hint={
             lockPeople
               ? "Only a manager or a senior can change who's on a task"
+              : direct || leading
+                ? `Your ${projects.find((x) => x.id === projectId)?.name ?? "project"} team. They see it straight away.`
               : asking
-                ? `Yourself, others, or both. They see it once ${approver.name} approves it.`
+                ? leads.length
+                  ? `Your own team on ${leadNames} gets it straight away. Anyone else sees it once ${approver.name} approves it.`
+                  : `Yourself, others, or both. They see it once ${approver.name} approves it.`
                 : assignees.length > 1
                   ? "They all see it, get its notifications, and any of them can submit it"
                   : "Add one person or several"
@@ -460,7 +479,11 @@ export function TaskForm({
         <Field label="Project">
           <ProjectSelect value={projectId} onChange={setProjectId} projects={projects} />
         </Field>
-        {asking ? (
+        {direct || leading ? (
+          <Field label="Sign-off">
+            <div className="tf-signoff">{approver.name} checks the finished work, as usual.</div>
+          </Field>
+        ) : asking ? (
           <Field label="Approval">
             <div className="tf-signoff">
               {approver.name} checks it first and can change it. Once approved it starts, and it's signed off like any other task.

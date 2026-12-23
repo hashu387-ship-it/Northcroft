@@ -32,6 +32,7 @@ import { PersonLink, WhatsAppButton } from "@/components/People";
 import { errorMessage, supabase } from "@/lib/supabase";
 import { diffDays, fmtDateTime, timeAgo, todayISO } from "@/lib/time";
 import { celebrate, daysText, earlyDays } from "@/lib/celebrate";
+import { useProjectTeams } from "@/lib/projectTeam";
 import { finalOk, passesOn, stageFor, useTaskSignoff, waitingOn } from "@/lib/signoff";
 import { useApprover } from "@/lib/taskApproval";
 import type { Task, TaskStatus } from "@/lib/types";
@@ -95,6 +96,7 @@ export default function TaskDetail() {
   const activity = useActivity({ taskId: id, limit: 60 });
   const watchers = useWatchers(id);
   const signoff = useTaskSignoff();
+  const teams = useProjectTeams();
   const meeting = useTaskMeeting(id).data;
   // Opening the task reads its notifications, here and on the phone.
   useMarkSeen(id ? { taskId: id } : null);
@@ -166,6 +168,8 @@ export default function TaskDetail() {
   // A team member's own task waiting for the approver's OK (or turned down), and holds.
   const isRequest = !!t.approval;
   const myRequest = isRequest && t.created_by === me.id;
+  // A team leader can put right a task they gave their own project's team.
+  const iGaveIt = !isRequest && t.status !== "done" && t.created_by === me.id && !!t.project_id && teams.leader(t.project_id) === me.id;
   const iApprove = approver.isApprover;
   const creator = people.get(t.created_by);
   const isOpen = t.status === "todo" || t.status === "in_progress";
@@ -646,7 +650,7 @@ export default function TaskDetail() {
             {details(t)}
           </div>
 
-          {(canAssign || isAssignee || myRequest) && !isRequest && (
+          {(canAssign || isAssignee || iGaveIt) && !isRequest && (
             <div className="glass card row wrap" style={{ gap: 8 }}>
               <button className="btn small" onClick={() => setEditOpen(true)}>
                 <Pencil /> Edit task

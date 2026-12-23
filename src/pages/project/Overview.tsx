@@ -188,7 +188,9 @@ function ProjectTeamCard({ project, workload }: { project: Project; workload: [s
   const people = usePeople();
   const { canAssign } = useAuth();
   const teams = useProjectTeams();
-  const members = teams.team(project.id);
+  const leader = teams.leader(project.id);
+  // The leader first, then the order they were added.
+  const members = [...teams.team(project.id)].sort((a, b) => Number(b === leader) - Number(a === leader));
   const counts = new Map(workload);
   const others = workload.filter(([id]) => !members.includes(id)).map(([id]) => id);
   const [editing, setEditing] = useState(false);
@@ -203,6 +205,7 @@ function ProjectTeamCard({ project, workload }: { project: Project; workload: [s
           <div className="title">{p?.short_name ?? "Former team member"}</div>
           <div className="meta">{p?.title}</div>
         </div>
+        {id === leader && <Pill tone="blue">Leader</Pill>}
         {c ? <span className="small muted">{c.open} open</span> : <span className="small muted">No open tasks</span>}
         {c && c.overdue > 0 && <Pill tone="red">{c.overdue} late</Pill>}
       </div>
@@ -232,29 +235,33 @@ function ProjectTeamCard({ project, workload }: { project: Project; workload: [s
           <div className="list">{others.map(row)}</div>
         </>
       )}
-      {canAssign && <TeamEditor open={editing} onClose={() => setEditing(false)} project={project} current={members} />}
+      {canAssign && <TeamEditor open={editing} onClose={() => setEditing(false)} project={project} current={members} leader={leader} />}
     </div>
   );
 }
 
-function TeamEditor({ open, onClose, project, current }: { open: boolean; onClose: () => void; project: Project; current: string[] }) {
+function TeamEditor({ open, onClose, project, current, leader }: { open: boolean; onClose: () => void; project: Project; current: string[]; leader: string | null }) {
   const people = usePeople();
   const toast = useToast();
   const invalidate = useInvalidate();
   const [picked, setPicked] = useState<string[]>(current);
+  const [lead, setLead] = useState<string | null>(leader);
   const [saving, setSaving] = useState(false);
   // Start from the current team each time the sheet opens. Done while rendering, not in an effect,
   // so the right people are ticked from the first frame.
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setPicked(current);
+    if (open) {
+      setPicked(current);
+      setLead(leader);
+    }
   }
 
   async function save() {
     setSaving(true);
     try {
-      await saveProjectTeam(project.id, current, picked);
+      await saveProjectTeam(project.id, current, picked, lead && picked.includes(lead) ? lead : null);
       await invalidate("project_members");
       toast(`${project.name} team saved`);
       onClose();
@@ -282,7 +289,8 @@ function TeamEditor({ open, onClose, project, current }: { open: boolean; onClos
       }
     >
       <p className="small muted" style={{ marginTop: 0 }}>
-        The team shows on the project and its card, and comes first in Assign to for this project's tasks.
+        The team shows on the project and its card, and comes first in Assign to for this project's tasks. A leader gives this team
+        tasks without waiting for approval and sees its daily updates. They don't see check-in times.
       </p>
       <div className="list team-pick">
         {people.active.map((p) => {
@@ -295,6 +303,20 @@ function TeamEditor({ open, onClose, project, current }: { open: boolean; onClos
                 <div className="title">{p.short_name}</div>
                 <div className="meta">{p.title}</div>
               </div>
+              {on && p.role !== "manager" && (
+                <button
+                  type="button"
+                  className={clsx("btn small", lead === p.id && "primary")}
+                  aria-pressed={lead === p.id}
+                  aria-label={lead === p.id ? `${p.short_name} leads this team` : `Make ${p.short_name} the leader`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setLead(lead === p.id ? null : p.id);
+                  }}
+                >
+                  {lead === p.id ? "Leader" : "Make leader"}
+                </button>
+              )}
             </label>
           );
         })}

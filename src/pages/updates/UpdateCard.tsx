@@ -27,6 +27,8 @@ export function UpdateCard({ update, who, actions }: { update: UpdateWithItems; 
   const handed = update.items.filter((i) => i.handed_in).length;
   // Managers and seniors change someone else's update (their own goes through the form).
   const canEdit = canAssign && update.user_id !== me.id;
+  // People send it as they check out, so a team leader sees that it came in, not when.
+  const sent = canAssign || update.user_id === me.id ? `Sent ${fmtTime12(update.submitted_at)}` : "Sent";
   return (
     <div className="glass card du-card">
       <div className="du-card-head">
@@ -36,7 +38,7 @@ export function UpdateCard({ update, who, actions }: { update: UpdateWithItems; 
             <span>
               <b>{person?.short_name ?? "Former team member"}</b>
               <span className="faint tiny" style={{ display: "block" }}>
-                Sent {fmtTime12(update.submitted_at)}
+                {sent}
               </span>
             </span>
           </button>
@@ -44,7 +46,7 @@ export function UpdateCard({ update, who, actions }: { update: UpdateWithItems; 
           <span>
             <b>{fmtLongDate(update.work_date)}</b>
             <span className="faint tiny" style={{ display: "block" }}>
-              Sent {fmtTime12(update.submitted_at)}
+              {sent}
             </span>
           </span>
         )}
