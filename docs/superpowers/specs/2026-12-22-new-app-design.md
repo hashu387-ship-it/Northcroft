@@ -112,9 +112,9 @@ the week's arrival times, with late ones marked.
 - **Everything is glass:** cards, switches, bottom bar, sheets and messages. Buttons and inner panels are
   lighter or darker layers with the same lit rim, not a second lens.
 - **Cards** hold one idea each, the number first and large, then what it means in plain words.
-- **Behind the glass** is soft colour only: pale blue, aqua and a little sand by day, deep blue and teal at
-  night. No lines, pattern, picture or building, because he found the building facade busy. Plain, a near-white
-  or near-black page like his reference picture, is the other choice in Appearance.
+- **Behind the glass** is Silk: four big flowing sheets in blue and teal with crisp, lit edges, so you can see
+  the glass bend them. Hassan asked for this in place of a plain background. The top stays light by day (deep
+  navy at night) because the greeting sits on it. It is drawn in code, once per screen size, never downloaded.
 - **Shapes:** cards 28, inner panels 18, buttons and switches fully round. No other corner sizes, apart
   from sheets at 34.
 - **Typeface:** IBM Plex Sans. It is made for business and engineering text: the capital I has serifs and
@@ -134,7 +134,7 @@ the week's arrival times, with late ones marked.
 ### How the glass works
 
 - **Cards bend on every phone, iPhones included.** One canvas sits behind the page. A small WebGL shader
-  draws the soft background and bends it through each card with Snell's law (glass 1.5) and a rounded edge, then
+  draws the Silk background and bends it through each card with Snell's law (glass 1.5) and a rounded edge, then
   frosts the middle so text stays readable. Red and blue bend slightly less and more than green, which
   gives the thin colour at the rim.
 - The canvas scrolls with the page, so a card and its glass never come apart. The background moves more slowly

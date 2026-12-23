@@ -27,7 +27,7 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 
 - Practice view on his own account for the team member's side. Nothing is saved or sent from it.
 - Quiet rules start for a person when that person gets the new app.
-- Background: his answer was unclear ("smdesighn"). Soft is used until he confirms; it is one file, `backdrop.ts`.
+- Background: Silk (he asked for a design that can be seen through the glass). Take `BG`, `silk()` and `paint()` from the mockup into one file, `backdrop.ts`.
 
 ## Review focus
 
@@ -55,13 +55,13 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 | Install banner | Today, top |
 
 Inbox leaves the bar, so the header has a bell with the unread count. Everything else stays under Work, Team or the
-account picture. Old screens open inside the new frame with a back button and the soft background.
+account picture. Old screens open inside the new frame with a back button and the Silk background.
 
 ---
 
 ### Task 1: the switch and the quiet rules
 
-**Files:** Create `supabase/migrations/0065_new_app_and_quiet_rules.sql`, `supabase/rollback/0065_down.sql`.
+**Files:** Create `supabase/migrations/0067_new_app_and_quiet_rules.sql`, `supabase/rollback/0067_down.sql`.
 
 **Produces:** `profiles.new_app boolean not null default false`; `is_quiet_type(text)`; `day_lines` table;
 `send_your_day(timestamptz)`; `team_in_today()` returning `(user_id uuid, state text)`; `undo_check_out()`.
