@@ -1,6 +1,6 @@
 // Today: what matters now, and nothing else. Someone who checks in starts with their own day; someone
 // who runs the team starts with what's waiting for their word.
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { InstallBanner } from "@/components/InstallBanner";
 import { TaskForm } from "@/components/TaskForm";
@@ -21,6 +21,9 @@ import { useMyDay } from "./day";
 import { Tile } from "./icons";
 import { Bar, Btn, Card, Days, Face, Head, List, Page, Row, Status, Waiting, say, useDoing } from "./ui";
 import { count, dueWords, isLate, weekOf } from "./words";
+import { isChristmas } from "./xmas/season";
+
+const Christmas = lazy(() => import("./xmas/Christmas"));
 
 export default function Today() {
   const me = useMe();
@@ -30,6 +33,7 @@ export default function Today() {
   return (
     <Page title={`${greeting()}, ${me.short_name.split(" ")[0]}`} sub={fmtLongDate(todayISO())}>
       <InstallBanner />
+      {isChristmas(todayISO()) && <Suspense fallback={null}><Christmas /></Suspense>}
       <div className="nx-cols">
         <Announcement />
         {!me.attendance_exempt && <MyDay />}

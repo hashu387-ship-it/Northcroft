@@ -420,3 +420,6 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx-late > button[data-level="3"] { --ink: #fff; --ink2: #fff; --sign: #fff; --signi: #b3121c; background: #bf1620; }
 /* On the day card, before and after checking in. */
 .nx-lateness { font-weight: 600; color: var(--nx-badt); }
+
+/* Christmas snow (xmas/Snow.tsx): over the background and the glass, under the words. */
+.nx-snow { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
