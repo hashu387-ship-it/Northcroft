@@ -139,7 +139,7 @@ function PracticeDay({ again }: { again: () => void }) {
             ]}
           />
           <Seg<At> label="Check in at" value={arrives} onChange={setArrives} options={[...TIMES]} />
-          <p>Up to 8:35 is fine. Pick a later time and check in to see the warning.</p>
+          <p>Up to 8:35 is fine. Pick a later time and check in to see the late note.</p>
           <div className="nx-btns">
             <Btn quiet grow onClick={again}>Start again</Btn>
             <Btn quiet grow onClick={() => navigate("/")}>Leave practice</Btn>
@@ -157,7 +157,7 @@ function PracticeDay({ again }: { again: () => void }) {
         </Card>
       </div>
       {day.inAt && day.lateMinutes > 0 && !read && (
-        <LateAlert minutes={day.lateMinutes} at={day.inAt} workStart={day.workStart} waiting={day.waiting} before={[{ work_date: workdays[0], check_in_at: clock(workdays[0], "08:43"), late_minutes: 13 }, { work_date: workdays[2], check_in_at: clock(workdays[2], "08:37"), late_minutes: 7 }]} onClose={() => setRead(true)} />
+        <LateAlert minutes={day.lateMinutes} at={day.inAt} workStart={day.workStart} before={[{ work_date: workdays[0], late_minutes: 13 }, { work_date: workdays[2], late_minutes: 7 }]} onClose={() => setRead(true)} />
       )}
     </Page>
   );

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lateAsk, lateLevel, lateWords, minutesLate } from "../src/next/late.ts";
+import { alsoLate, lateLevel, lateWords, minutesLate } from "../src/next/late.ts";
 
 const at = (hm: string) => `2026-12-24T${hm}+03:00`;
 test("up to 5 minutes is fine, then every minute since 8:30 counts, by Riyadh time", () => {
@@ -18,10 +18,11 @@ test("words", () => {
   assert.equal(lateWords(17), "17 minutes");
   assert.equal(lateWords(60), "1 hour");
   assert.equal(lateWords(69), "1 hour 9 minutes");
-  assert.match(lateAsk(1), /first late day/);
-  assert.match(lateAsk(2), /2nd late day/);
-  assert.match(lateAsk(3), /3rd/);
-  assert.match(lateAsk(11), /11th/);
-  assert.match(lateAsk(21), /21st/);
-  assert.match(lateAsk(8), /don't repeat/);
+});
+test("the other late days, three by name", () => {
+  const d = (work_date: string, late_minutes: number) => ({ work_date, late_minutes });
+  assert.equal(alsoLate([]), "");
+  assert.equal(alsoLate([d("2026-12-22", 13)]), "Also late on Tue 22 Dec (13 min).");
+  assert.equal(alsoLate([d("2026-12-22", 13), d("2026-12-20", 7)]), "Also late on Tue 22 Dec (13 min) and Sun 20 Dec (7 min).");
+  assert.equal(alsoLate([d("2026-12-22", 13), d("2026-12-20", 7), d("2026-12-09", 69), d("2026-12-08", 8)]), "Also late on Tue 22 Dec (13 min), Sun 20 Dec (7 min), Wed 9 Dec (1h 9m) and 1 more day.");
 });
