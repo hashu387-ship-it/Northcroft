@@ -322,7 +322,7 @@ export function CheckinFixForm({ open, onClose, day: startDay }: { open: boolean
     <Sheet
       open={open}
       onClose={onClose}
-      title="Missed check-in"
+      title={row ? "Correct this day" : "Missed check-in"}
       footer={
         <>
           <button className="btn" onClick={onClose} type="button">

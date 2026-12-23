@@ -74,7 +74,7 @@ export function Tile({ n, tone = "plain", colour, small }: { n: IconName; tone?:
 }
 
 /** A project's own colour, deep enough for white on it and for a bar on light glass. */
-export const deep = (colour: string) => `color-mix(in oklab, ${colour} 76%, #000)`;
+export const deep = (colour: string) => `color-mix(in oklab, ${colour} 69%, #000)`;
 /** A project's sign: its letter on its colour, square where everything else is round. */
 export function Mark({ name, colour, small }: { name: string; colour: string; small?: boolean }) {
   return (

@@ -9,9 +9,9 @@ import { Icon, Tile, type IconName, type Tone } from "./icons";
 import { bend } from "./lens";
 
 const TABS: { to: string; label: string; icon: IconName; at: RegExp }[] = [
-  { to: "/", label: "Today", icon: "today", at: /^\/(practice|attendance|calendar|updates)?(\/|$)/ },
+  { to: "/", label: "Today", icon: "today", at: /^\/(practice|calendar|updates)?(\/|$)/ },
   { to: "/work", label: "Work", icon: "work", at: /^\/(work|my-tasks|tasks|projects|vo-log|submissions|trackers|time|week|workload|files|share)(\/|$)/ },
-  { to: "/team", label: "Team", icon: "team", at: /^\/(team|people|announcements)(\/|$)/ },
+  { to: "/team", label: "Team", icon: "team", at: /^\/(team|people|announcements|attendance)(\/|$)/ },
   { to: "/chats", label: "Chat", icon: "chat", at: /^\/(chats?|calls?)(\/|$)/ },
 ];
 /** Which tab a screen belongs to. Inbox, Settings and Account belong to none. */

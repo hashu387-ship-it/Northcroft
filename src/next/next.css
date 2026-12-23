@@ -495,6 +495,8 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx-week td b { display: block; }
 .nx-week td.late b { color: var(--nx-badt); }
 .nx-week td.late::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto 2px; border-radius: 50%; background: var(--nx-bad); }
+/* The day picked in a correction: the app's blue, not the old purple. */
+:root[data-nx] .fix-days .leave-kind.on { background: var(--nx-task); border-color: transparent; color: #fff; }
 /* Lines come up one after another, and a day's bar runs out from the arrival. */
 :root[data-nx-move="on"] .nx-row.nx-rise { animation: nx-rise 0.5s var(--nx-sf) backwards; animation-delay: calc(var(--i, 0) * 28ms); }
 :root[data-nx-move="on"] .nx-line.nx-rise i { animation: nx-run 0.9s var(--nx-sf) backwards; animation-delay: calc(80ms + var(--i, 0) * 70ms); }

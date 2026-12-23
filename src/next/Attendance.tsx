@@ -195,7 +195,7 @@ function Month({ person }: { person: Profile }) {
             <div className="nx-four">
               <Fact n="ok" tone="good" value={`${s.ontime} of ${s.due}`} label="days on time" />
               <Fact n="alert" tone={s.late ? "bad" : "slate"} value={String(s.late)} label={s.late ? `late, ${fmtMinutes(s.lateMinutes)} in all` : "late days"} />
-              <Fact n="clock" tone="task" value={s.arrival == null ? "None yet" : clockWords(s.arrival)} label="usual arrival" />
+              <Fact n="clock" tone="task" value={s.arrival == null ? "None yet" : clockWords(s.arrival)} label="average arrival" />
               <Fact n="timer" tone="teal" value={s.minutes ? `${Math.floor(s.minutes / 60)}h ${s.minutes % 60}m` : "0h"} label="worked" />
             </div>
             {mine && s.streak > 1 && month === today.slice(0, 7) && <Status kind="good">On time {s.streak} days in a row</Status>}
@@ -220,7 +220,7 @@ function Month({ person }: { person: Profile }) {
                     <small>{fmtDate(d.date, { weekday: "short" })}</small>
                   </span>
                   <span className="nx-g">
-                    <b>{d.row ? `${fmtTime12(d.row.check_in_at)} to ${d.row.check_out_at ? fmtTime12(d.row.check_out_at) : d.date === today ? "now" : "no check-out"}` : LOOK[d.kind]}</b>
+                    <b>{d.row ? (d.row.check_out_at || d.date === today ? `${fmtTime12(d.row.check_in_at)} to ${d.row.check_out_at ? fmtTime12(d.row.check_out_at) : "now"}` : `${fmtTime12(d.row.check_in_at)}, no check-out`) : LOOK[d.kind]}</b>
                     <small>
                       {d.row ? (
                         <>
@@ -387,12 +387,12 @@ function Team() {
   };
   const from = weekStart(date);
   const last = view === "week" ? from >= weekStart(today) : date >= today;
-  const title = view === "week" ? `Week of ${fmtDate(from, { day: "numeric", month: "long" })}` : date === today ? "Today" : date === addDays(today, -1) ? "Yesterday" : fmtDate(date, { weekday: "long" });
+  const title = view === "week" ? `Week of ${fmtDate(from, { day: "numeric", month: "short" })}` : date === today ? "Today" : date === addDays(today, -1) ? "Yesterday" : fmtDate(date, { weekday: "long" });
   return (
     <>
       <div className="nx-stepbar">
         <button type="button" className="nx-round" aria-label={view === "week" ? "Week before" : "Day before"} onClick={() => move(-1)}><Icon n="back" /></button>
-        <div aria-live="polite"><b>{title}</b>{view === "day" && <small>{fmtDate(date, { day: "numeric", month: "long", year: "numeric" })}</small>}</div>
+        <div aria-live="polite"><b>{title}</b>{view === "day" && <small>{fmtDate(date, date < addDays(today, -1) ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" })}</small>}</div>
         <button type="button" className="nx-round" aria-label={view === "week" ? "Week after" : "Day after"} disabled={last} onClick={() => move(1)}><Icon n="next" /></button>
         <Seg label="Show" value={view} options={[{ value: "day", label: "Day" }, { value: "week", label: "Week" }]} onChange={setView} />
       </div>
