@@ -12,6 +12,7 @@ import ProfileSetup from "@/pages/ProfileSetup";
 import { Dock } from "./Dock";
 import { useLook } from "./flag";
 import { canBend } from "./lens";
+import { LateHost } from "./LateAlert";
 import { startScene, type Scene } from "./scene";
 import { SayHost } from "./ui";
 
@@ -106,6 +107,7 @@ function Frame({ s, look }: { s: ReturnType<typeof useShell>; look: ReturnType<t
       </main>
       <Dock path={path} chats={s.chatUnread} />
       <SayHost />
+      <LateHost />
       <ShellHosts update={s.appUpdate} />
     </div>
   );

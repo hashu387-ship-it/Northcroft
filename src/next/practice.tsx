@@ -4,10 +4,12 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import type { RecordResult } from "@/lib/recordAttendance";
-import { addDays, todayISO } from "@/lib/time";
+import { addDays, isWorkday, todayISO } from "@/lib/time";
 import type { Attendance } from "@/lib/types";
 import { DayCard } from "./checkin";
 import type { Day, DayTask } from "./day";
+import { minutesLate } from "./late";
+import { LateAlert } from "./LateAlert";
 import { TaskLine } from "./Today";
 import { Btn, Card, Head, List, Page, Seg } from "./ui";
 import { count } from "./words";
@@ -44,7 +46,17 @@ export const sampleTasks = (today: string): DayTask[] => [
 const clock = (today: string, hm: string) => new Date(`${today}T${hm}:00+03:00`).toISOString();
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export function usePracticeDay(where: Where): Day {
+/** When to pretend to check in: on time, then one time in each late level. */
+const TIMES = [
+  { value: "08:24", label: "8:24" },
+  { value: "08:32", label: "8:32" },
+  { value: "08:37", label: "8:37" },
+  { value: "08:42", label: "8:42" },
+  { value: "08:47", label: "8:47" },
+] as const;
+type At = (typeof TIMES)[number]["value"];
+
+export function usePracticeDay(where: Where, arrives: At = "08:24"): Day {
   const today = todayISO();
   const [inAt, setIn] = useState<string | null>(null);
   const [outAt, setOut] = useState<string | null>(null);
@@ -60,7 +72,8 @@ export function usePracticeDay(where: Where): Day {
       officeOnly: true,
       inAt,
       outAt,
-      lateMinutes: 0,
+      lateMinutes: inAt ? minutesLate(inAt, "08:30:00") : 0,
+      expected: false,
       place: "Head office",
       waiting,
       failed: false,
@@ -76,7 +89,7 @@ export function usePracticeDay(where: Where): Day {
         if (where === "away") return { kind: "refused", message: `You're 4.2 km from Head office. You can only ${verb} at the office.` };
         onPhase("saving");
         await pause(400);
-        const at = clock(today, entry === "in" ? "08:24" : "17:31");
+        const at = clock(today, entry === "in" ? arrives : "17:31");
         (entry === "in" ? setIn : setOut)(at);
         setWaiting(where === "offline");
         if (where === "offline") return { kind: "queued", at };
@@ -92,7 +105,7 @@ export function usePracticeDay(where: Where): Day {
       tick: async (task, step) => setTasks((ts) => ts.map((t) => (t.id === task.id ? { ...t, steps: t.steps.map((s) => (s.id === step.id ? { ...s, done: !s.done } : s)) } : t))),
       undoOut: async () => setOut(null),
     }),
-    [today, inAt, outAt, waiting, sent, tasks, where],
+    [today, inAt, outAt, waiting, sent, tasks, where, arrives],
   );
 }
 
@@ -104,7 +117,10 @@ export default function Practice() {
 function PracticeDay({ again }: { again: () => void }) {
   const navigate = useNavigate();
   const [where, setWhere] = useState<Where>("office");
-  const day = usePracticeDay(where);
+  const [arrives, setArrives] = useState<At>("08:24");
+  const [read, setRead] = useState(false);
+  const day = usePracticeDay(where, arrives);
+  const workdays = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => addDays(day.date, -n)).filter((d) => isWorkday(d));
   const pct = (t: DayTask) => (t.steps.length ? Math.round((100 * t.steps.filter((s) => s.done).length) / t.steps.length) : t.progress);
   return (
     <Page plain title="A team member's day" sub="Practice">
@@ -122,6 +138,8 @@ function PracticeDay({ again }: { again: () => void }) {
               { value: "offline", label: "No signal" },
             ]}
           />
+          <Seg<At> label="Check in at" value={arrives} onChange={setArrives} options={[...TIMES]} />
+          <p>Pick a time after 8:30 and check in to see the late warning.</p>
           <div className="nx-btns">
             <Btn quiet grow onClick={again}>Start again</Btn>
             <Btn quiet grow onClick={() => navigate("/")}>Leave practice</Btn>
@@ -138,6 +156,9 @@ function PracticeDay({ again }: { again: () => void }) {
           </List>
         </Card>
       </div>
+      {day.inAt && day.lateMinutes > 0 && !read && (
+        <LateAlert minutes={day.lateMinutes} at={day.inAt} workStart={day.workStart} waiting={day.waiting} before={[{ work_date: workdays[0], check_in_at: clock(workdays[0], "08:43"), late_minutes: 13 }, { work_date: workdays[2], check_in_at: clock(workdays[2], "08:34"), late_minutes: 4 }]} onClose={() => setRead(true)} />
+      )}
     </Page>
   );
 }

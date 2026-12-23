@@ -5,6 +5,7 @@ import { useCallback, useMemo } from "react";
 import { useInvalidate, useProjectMap, useSettings, useTasks } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { sendsDailyUpdate, submitDailyUpdate, useMyDailyUpdate, type UpdateLine } from "@/lib/dailyUpdates";
+import { useTeamLeave } from "@/lib/leave";
 import { usePendingAttendance } from "@/lib/outbox";
 import { recordAttendance, type RecordPhase, type RecordResult } from "@/lib/recordAttendance";
 import { supabase } from "@/lib/supabase";
@@ -13,6 +14,7 @@ import { setStepDone, useTrackedSteps } from "@/lib/tracked";
 import type { ChecklistItem, Task } from "@/lib/types";
 import { useAttendanceOn } from "@/pages/home/data";
 import { usePlaces } from "@/pages/attendance/shared";
+import { minutesLate } from "./late";
 
 export interface DayStep {
   id: string;
@@ -40,6 +42,8 @@ export interface Day {
   inAt: string | null;
   outAt: string | null;
   lateMinutes: number;
+  /** A working day, and not on leave: only then can they be late. */
+  expected: boolean;
   place: string | null;
   /** Kept on this phone, waiting for signal. */
   waiting: boolean;
@@ -103,6 +107,8 @@ export function useMyDay(): Day {
         .sort((a, b) => Number(b.underWay) - Number(a.underWay) || (a.due ?? "9999").localeCompare(b.due ?? "9999")),
     [mine, steps, projects, me.id],
   );
+  const away = useTeamLeave(date, date);
+  const expected = !!settings && isWorkday(date, settings.work_days) && !!away.data && !away.data.some((l) => l.user_id === me.id);
   const refresh = useCallback(() => invalidate("attendance", "daily_updates", "tasks"), [invalidate]);
 
   return {
@@ -113,7 +119,8 @@ export function useMyDay(): Day {
     officeOnly: settings?.office_only_checkin !== false,
     inAt,
     outAt,
-    lateMinutes: row?.late_minutes ?? 0,
+    lateMinutes: row?.late_minutes ?? (inAt && expected ? minutesLate(inAt, settings?.work_start ?? "08:30:00") : 0),
+    expected,
     place: row ? (row.check_out_at ? row.out_place_name : row.in_place_name) : null,
     waiting: !!(outAt ? !row?.check_out_at : inAt && !row),
     startedLongAgo: (now) => isWorkday(date, settings?.work_days) && now > Date.parse(`${date}T${settings?.work_start ?? "08:30:00"}+03:00`) + 45 * 60_000,

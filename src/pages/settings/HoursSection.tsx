@@ -104,7 +104,7 @@ export function HoursSection() {
         <Field label="End of day">
           <input className="input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} disabled={!isManager} />
         </Field>
-        <Field label="Grace period (minutes)" hint={`Checking in after ${fmtClock(addMinutes(start, grace))} counts as late`}>
+        <Field label="Grace for leaving early (minutes)" hint={`Leaving before ${fmtClock(addMinutes(end, -grace))} counts as early. Lateness has no grace: it counts from ${fmtClock(addMinutes(start, 1))}.`}>
           <input className="input" type="number" min={0} max={120} inputMode="numeric" value={grace} onChange={(e) => setGrace(clamp(Number(e.target.value), 0, 120))} disabled={!isManager} />
         </Field>
         <Field label="Tasks per person per week" hint="The workload view turns red above this">

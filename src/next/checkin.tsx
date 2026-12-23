@@ -9,6 +9,7 @@ import type { RecordPhase } from "@/lib/recordAttendance";
 import { useNow } from "@/pages/attendance/shared";
 import type { Day, DayTask } from "./day";
 import { Icon, Tile } from "./icons";
+import { lateLevel, lateWords, minutesLate } from "./late";
 import { Bar, Btn, Card, Sheet, Status, Waiting, hush, say } from "./ui";
 import { dueWords } from "./words";
 
@@ -102,16 +103,18 @@ export function DayCard({ day }: { day: Day }) {
     <textarea autoFocus rows={2} maxLength={500} aria-label="A note with your check-in or check-out" placeholder="A note, if you like" value={note} onChange={(e) => setNote(e.target.value)} />
   ) : null;
   const busy = r.phase !== null;
+  // Not in yet and past the start: the card says so, and by how much.
+  const lateNow = !day.inAt && day.expected && now < Date.parse(`${day.date}T${day.workEnd}+03:00`) ? minutesLate(now, day.workStart) : 0;
   let body;
   if (day.loading) body = <Waiting />;
   else if (!day.inAt)
     body = (
       <>
         <div className="nx-r">
-          <Tile n="clock" tone="good" />
+          <Tile n={lateNow ? "alert" : "clock"} tone={lateNow > 5 ? "bad" : lateNow ? "wait" : "good"} />
           <div className="nx-g">
-            <h2 className="nx-h2">Not checked in yet</h2>
-            <p>Work starts at {fmtClock(day.workStart)}</p>
+            <h2 className="nx-h2">{lateNow ? <span className="nx-lateness" data-level={lateLevel(lateNow)}>{lateWords(lateNow)} late</span> : "Not checked in yet"}</h2>
+            <p>Work {lateNow ? "started" : "starts"} at {fmtClock(day.workStart)}{lateNow ? ". Check in now." : ""}</p>
           </div>
         </div>
         {noteField}
@@ -137,7 +140,7 @@ export function DayCard({ day }: { day: Day }) {
         <Hours day={day} now={now} />
         <div className="nx-btns" style={{ flexWrap: "wrap" }}>
           {day.waiting && <Status kind="wait" icon="offline">On this phone, sends later</Status>}
-          {day.lateMinutes > 0 ? <Status kind="wait">{fmtMinutes(day.lateMinutes)} after the start</Status> : !day.waiting && <Status kind="good">On time</Status>}
+          {day.lateMinutes > 0 ? <Status kind={day.lateMinutes > 5 ? "bad" : "wait"}>{fmtMinutes(day.lateMinutes)} late</Status> : !day.waiting && <Status kind="good">On time</Status>}
           {day.updateSent && !day.outAt && <Status kind="good">Update sent</Status>}
         </div>
         {!day.outAt && (
