@@ -1,6 +1,7 @@
 // "Happy" and "Christmas" as outlines, a thousand units to the em, y upwards. Drawn from Playfair Display
 // Bold Italic (SIL Open Font License 1.1, copyright 2017 The Playfair Display Project Authors), so no
-// font has to load for one greeting. Used flat in the card and pushed out in 3D in the scene.
+// font has to load for one greeting. Each line is a list of closed outlines, the holes in "a" and "p"
+// among them running the other way. Used flat in the card and pushed out in 3D in the scene.
 export const LINES: { w: number; d: string[] }[] = [
   { w: 3006, d: [
     "M 1640 668 Q 1604 661 1562 658 L 1559 647 Q 1528 570 1499 519 Q 1469 466 1437 428 Q 1405 389 1369 350 L 1380 337 Q 1418 378 1452 420 Q 1486 462 1515 515 L 1532 549 L 1351 -98 Q 1341 -133 1325 -146 Q 1309 -160 1273 -160 L 1267 -181 Q 1288 -180 1328 -178 Q 1368 -177 1408 -177 Q 1457 -177 1500 -178 Q 1543 -180 1566 -181 L 1572 -160 Q 1523 -159 1502 -143 Q 1481 -127 1495 -75 L 1522 20 Q 1534 7 1554 -2 Q 1580 -14 1612 -14 Q 1669 -14 1716 12 Q 1763 37 1800 79 Q 1836 121 1861 172 Q 1886 224 1898 278 Q 1911 331 1911 377 Q 1911 452 1880 492 Q 1848 531 1787 531 Q 1747 531 1712 504 Q 1676 478 1644 420 Q 1634 402 1625 381 L 1711 686 Q 1677 675 1640 668",

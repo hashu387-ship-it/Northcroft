@@ -17,6 +17,8 @@ function dice(seed: number) {
   };
 }
 
+const left = (s: Shape) => Math.min(...s.getPoints(2).map((v) => v.x));
+/** The outlines of a line as solid shapes with their holes, left to right. */
 function shapesOf(d: string): Shape[] {
   const p = new ShapePath();
   const t = d.trim().split(/\s+/);
@@ -27,7 +29,8 @@ function shapesOf(d: string): Shape[] {
     else if (c === "L") p.lineTo(n(), n());
     else if (c === "Q") p.quadraticCurveTo(n(), n(), n(), n());
   }
-  return p.toShapes();
+  // These outlines run anticlockwise, their holes clockwise.
+  return p.toShapes(true).sort((a, b) => left(a) - left(b));
 }
 
 function glow(inner: string, outer: string) {
@@ -46,34 +49,34 @@ function glow(inner: string, outer: string) {
 function makeTree() {
   const rnd = dice(20261225);
   const tree = new Group();
-  const tiers = 15;
+  const tiers = 19;
   const spots: { at: Vector3; out: Vector3; snow: number; tone: number; len: number }[] = [];
   const tips: Vector3[] = [];
   for (let k = 0; k < tiers; k++) {
     const u = k / (tiers - 1); // 0 at the bottom
-    const y = 0.42 + u * 2.75;
+    const y = 0.62 + u * 2.62;
     const reach = (1 - u) ** 0.92 * 1.28 + 0.1;
     const arms = Math.round(19 - u * 11);
     for (let a = 0; a < arms; a++) {
       const turn = ((a + (k % 2) * 0.5 + rnd() * 0.35) / arms) * Math.PI * 2;
       const far = reach * (0.86 + rnd() * 0.22);
-      const steps = Math.max(5, Math.round(far * 15));
+      const steps = Math.max(5, Math.round(far * 14));
       for (let s = 1; s <= steps; s++) {
         const v = s / steps;
         const r = far * v;
         // A branch leaves the trunk level, hangs, and lifts a little at its tip.
-        const drop = 0.34 * far * v ** 1.4 - 0.09 * v ** 5;
+        const drop = 0.46 * far * v ** 1.35 - 0.12 * v ** 5;
         const mid = new Vector3(Math.cos(turn) * r, y - drop, Math.sin(turn) * r);
-        for (let n = 0; n < 4; n++) {
-          const side = (n - 1.5) * 0.62 + (rnd() - 0.5) * 0.4;
+        for (let n = 0; n < 6; n++) {
+          const side = (n - 2.5) * 0.44 + (rnd() - 0.5) * 0.4;
           const out = new Vector3(Math.cos(turn + side), 0.12 + rnd() * 0.5 - (n % 2) * 0.28, Math.sin(turn + side)).normalize();
-          spots.push({ at: mid, out, snow: v * 0.75 + out.y * 0.6 + rnd() * 0.5, tone: v * 0.7 + rnd() * 0.3, len: (0.15 + rnd() * 0.07) * (1.08 - v * 0.35) });
+          spots.push({ at: mid, out, snow: v * 0.75 + out.y * 0.6 + rnd() * 0.5, tone: v * 0.7 + rnd() * 0.3, len: (0.15 + rnd() * 0.075) * (1.08 - v * 0.35) });
         }
         if (s === steps) tips.push(mid);
       }
     }
   }
-  const needle = new ConeGeometry(0.017, 1, 3, 1, true);
+  const needle = new ConeGeometry(0.0125, 1, 3, 1, true);
   needle.translate(0, 0.5, 0);
   const green = new InstancedMesh(needle, new MeshStandardMaterial({ roughness: 0.75, metalness: 0 }), spots.length);
   const o = new Object3D();
@@ -85,20 +88,20 @@ function makeTree() {
   spots.forEach((s, i) => {
     o.position.copy(s.at);
     o.quaternion.setFromUnitVectors(up, s.out);
-    const snowy = s.snow > 1.12;
-    o.scale.set(snowy ? 2.1 : 1.25, s.len, snowy ? 2.1 : 1.25);
+    const snowy = s.snow > 1.16;
+    o.scale.set(snowy ? 1.65 : 1, s.len, snowy ? 1.65 : 1);
     o.updateMatrix();
     green.setMatrixAt(i, o.matrix);
     green.setColorAt(i, snowy ? c.copy(white) : c.copy(dark).lerp(light, s.tone));
   });
   tree.add(green);
 
-  const trunk = new Mesh(new ConeGeometry(0.13, 3.1, 9), new MeshStandardMaterial({ color: "#4a3020", roughness: 0.9 }));
-  trunk.position.y = 1.5;
+  const trunk = new Mesh(new ConeGeometry(0.1, 2.9, 9), new MeshStandardMaterial({ color: "#2c1d14", roughness: 0.9 }));
+  trunk.position.y = 1.4;
   tree.add(trunk);
 
   // Baubles hang from the tips: gold, red and silver.
-  const hung = tips.filter((_, i) => i % 5 === 1);
+  const hung = tips.filter((v, i) => i % 6 === 1 && v.y > 0.24);
   const ball = new InstancedMesh(new SphereGeometry(0.083, 20, 14), new MeshStandardMaterial({ roughness: 0.16, metalness: 0.9, envMapIntensity: 1.5 }), hung.length);
   const paint = ["#e2b13c", "#c8102e", "#c8102e", "#e8eef5", "#e2b13c"];
   hung.forEach((t, i) => {
@@ -112,14 +115,14 @@ function makeTree() {
   tree.add(ball);
 
   // Warm lights wound round the tree, each twinkling in its own time.
-  const turns = 92;
+  const turns = 120;
   const at = new Float32Array(turns * 3);
   const beat = new Float32Array(turns);
   for (let i = 0; i < turns; i++) {
     const u = i / turns;
     const a = u * Math.PI * 2 * 7.3;
-    const r = (1 - u) ** 0.92 * 1.17 + 0.1;
-    at.set([Math.cos(a) * r, 0.2 + u * 2.85, Math.sin(a) * r], i * 3);
+    const r = (1 - u) ** 0.92 * 1.3 + 0.13;
+    at.set([Math.cos(a) * r, 0.2 + u * 2.9, Math.sin(a) * r], i * 3);
     beat[i] = rnd() * 6.3;
   }
   const g = new BufferGeometry();
@@ -128,8 +131,8 @@ function makeTree() {
   const lights = new ShaderMaterial({
     uniforms: { t: { value: 0 }, k: { value: 1 } },
     transparent: true, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: "attribute float beat;uniform float t,k;varying float b;void main(){vec4 p=modelViewMatrix*vec4(position,1.);b=.55+.45*sin(t*1.7+beat);gl_PointSize=k*(26.+16.*b)/-p.z;gl_Position=projectionMatrix*p;}",
-    fragmentShader: "varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;float core=smoothstep(.34,.0,d);float halo=pow(max(0.,1.-d),2.4);gl_FragColor=vec4(mix(vec3(1.,.66,.25),vec3(1.,.95,.8),core),(core+halo*.7)*b);}",
+    vertexShader: "attribute float beat;uniform float t,k;varying float b;void main(){vec4 p=modelViewMatrix*vec4(position,1.);b=.55+.45*sin(t*1.7+beat);gl_PointSize=k*(50.+34.*b)/-p.z;gl_Position=projectionMatrix*p;}",
+    fragmentShader: "varying float b;void main(){float d=length(gl_PointCoord-.5)*2.;float core=smoothstep(.34,.0,d);float halo=pow(max(0.,1.-d),2.4);gl_FragColor=vec4(mix(vec3(1.,.66,.25),vec3(1.,.95,.8),core),(core*1.2+halo*.9)*b);}",
   });
   tree.add(new Points(g, lights));
 
@@ -154,13 +157,13 @@ function makeTree() {
 }
 
 function makeWords() {
-  const gold = new MeshStandardMaterial({ color: "#f6c453", metalness: 1, roughness: 0.2, envMapIntensity: 1.7 });
+  const gold = new MeshStandardMaterial({ color: "#ffd062", metalness: 0.72, roughness: 0.26, envMapIntensity: 1.9, emissive: "#8a5400", emissiveIntensity: 0.62 });
   const words = new Group();
   const letters: Mesh[] = [];
   LINES.forEach((line, row) => {
     const g = new Group();
-    for (const d of line.d) {
-      const m = new Mesh(new ExtrudeGeometry(shapesOf(d), { depth: 0.13, curveSegments: 5, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.014, bevelSegments: 2 }), gold);
+    for (const shape of shapesOf(line.d.join(" "))) {
+      const m = new Mesh(new ExtrudeGeometry(shape, { depth: 0.13, curveSegments: 5, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.014, bevelSegments: 2 }), gold);
       letters.push(m);
       g.add(m);
     }
@@ -175,7 +178,7 @@ function makeSnow(n: number) {
   const p = new Float32Array(n * 3);
   const s = new Float32Array(n * 2);
   for (let i = 0; i < n; i++) {
-    p.set([(rnd() - 0.5) * 15, rnd() * 8, (rnd() - 0.6) * 9], i * 3);
+    p.set([(rnd() - 0.5) * 15, rnd() * 11, (rnd() - 0.55) * 10], i * 3);
     s.set([0.5 + rnd(), rnd() * 6.3], i * 2);
   }
   const g = new BufferGeometry();
@@ -184,7 +187,7 @@ function makeSnow(n: number) {
   const m = new ShaderMaterial({
     uniforms: { t: { value: 0 }, k: { value: 1 } },
     transparent: true, depthWrite: false,
-    vertexShader: "attribute vec2 own;uniform float t,k;varying float a;void main(){vec3 q=position;q.y=mod(q.y-t*(.34+.3*own.x),8.)-2.2;q.x+=sin(t*.6*own.x+own.y)*.35;vec4 p=modelViewMatrix*vec4(q,1.);float d=-p.z;gl_PointSize=k*(15.+20.*own.x)/d;a=smoothstep(.6,2.,d)*smoothstep(13.,6.,d);gl_Position=projectionMatrix*p;}",
+    vertexShader: "attribute vec2 own;uniform float t,k;varying float a;void main(){vec3 q=position;q.y=mod(q.y-t*(.34+.3*own.x),11.)-2.6;q.x+=sin(t*.6*own.x+own.y)*.35;vec4 p=modelViewMatrix*vec4(q,1.);float d=-p.z;gl_PointSize=k*(15.+20.*own.x)/d;a=smoothstep(.6,2.,d)*smoothstep(26.,9.,d);gl_Position=projectionMatrix*p;}",
     fragmentShader: "varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(.95,.98,1.,smoothstep(1.,.25,d)*a*.92);}",
   });
   const pts = new Points(g, m);
@@ -216,9 +219,9 @@ export function startShow(canvas: HTMLCanvasElement, { move, onReady }: { move: 
 
   const { tree, lights, star, shine } = makeTree();
   const { words, letters } = makeWords();
-  const snow = makeSnow(420);
-  const hill = new Mesh(new SphereGeometry(9, 48, 24, 0, Math.PI * 2, 0, 0.7), new MeshStandardMaterial({ color: "#dbe9fb", roughness: 1 }));
-  hill.position.y = -9;
+  const snow = makeSnow(520);
+  const hill = new Mesh(new SphereGeometry(16, 64, 32, 0, Math.PI * 2, 0, 0.6), new MeshStandardMaterial({ color: "#b4cdec", roughness: 1 }));
+  hill.position.y = -15.98;
   scene.add(hill, tree, words, snow.pts);
 
   let h = 1;
@@ -244,11 +247,14 @@ export function startShow(canvas: HTMLCanvasElement, { move, onReady }: { move: 
       const back = Math.max(8.6, 10.4 / Math.max(0.42, ratio) / 1.75);
       tree.position.set(0, -0.35, 0);
       tree.scale.setScalar(1.12);
-      words.scale.setScalar(0.72);
-      words.position.set(0, 4.75, 0);
+      words.scale.setScalar(0.63);
+      words.position.set(0, 4.78, 0);
       cam.position.set(0, 2.6, back + 1.2);
       cam.lookAt(0, 2.45, 0);
     }
+    // The hill and the snowfall reach both edges of a wide card.
+    hill.scale.x = Math.max(1, ratio * 0.62);
+    snow.pts.scale.x = Math.max(1, ratio * 0.36);
     warm.position.set(tree.position.x, 1.5, 1.9);
     cam.updateProjectionMatrix();
     const k = (gl.getPixelRatio() * h) / 420;
@@ -280,11 +286,16 @@ export function startShow(canvas: HTMLCanvasElement, { move, onReady }: { move: 
   let frame = 0;
   let begun = 0;
   let spent = 0;
+  let drawn = 0;
   let visible = true;
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
     if (!begun) begun = now;
-    draw(spent + (now - begun) / 1000);
+    const t = spent + (now - begun) / 1000;
+    // Thirty a second once everything has landed: enough for a slow turn, and easier on the battery.
+    if (t > 3 && t - drawn < 0.03) return;
+    drawn = t;
+    draw(t);
   };
   const play = () => {
     cancelAnimationFrame(frame);

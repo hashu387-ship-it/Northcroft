@@ -72,7 +72,7 @@ function Words() {
       </defs>
       {LINES.map((l, i) => (
         <g key={i} transform={`translate(${(4662 - l.w) / 2} ${i * 980}) scale(1 -1)`} fill="url(#nx-xmas-gold)">
-          {l.d.map((d, j) => <path key={j} d={d} />)}
+          <path d={l.d.join(" ")} />
         </g>
       ))}
     </svg>

@@ -13,21 +13,22 @@ interface Flake {
   star: boolean;
 }
 
-/** A soft round flake. By day it gets a cool edge, or it would vanish on white glass. */
+/** A soft round flake. By day it's a cool blue-white, or it would vanish on white glass. */
 function dot(night: boolean) {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
   const g = c.getContext("2d")!;
   const f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   if (night) {
-    f.addColorStop(0, "rgba(255,255,255,1)");
-    f.addColorStop(0.35, "rgba(255,255,255,.85)");
-    f.addColorStop(1, "rgba(220,236,255,0)");
+    // Dimmer at night, so white words stay clear of it.
+    f.addColorStop(0, "rgba(176,204,240,.72)");
+    f.addColorStop(0.35, "rgba(160,192,234,.5)");
+    f.addColorStop(1, "rgba(150,184,230,0)");
   } else {
     f.addColorStop(0, "rgba(255,255,255,1)");
-    f.addColorStop(0.45, "rgba(255,255,255,.98)");
-    f.addColorStop(0.66, "rgba(126,170,214,.5)");
-    f.addColorStop(1, "rgba(126,170,214,0)");
+    f.addColorStop(0.28, "rgba(236,245,255,.95)");
+    f.addColorStop(0.62, "rgba(160,196,232,.5)");
+    f.addColorStop(1, "rgba(160,196,232,0)");
   }
   g.fillStyle = f;
   g.fillRect(0, 0, 64, 64);
@@ -39,7 +40,7 @@ function crystal(night: boolean) {
   c.width = c.height = 96;
   const g = c.getContext("2d")!;
   g.translate(48, 48);
-  g.strokeStyle = night ? "rgba(255,255,255,.95)" : "rgba(104,156,206,.9)";
+  g.strokeStyle = night ? "rgba(160,192,234,.7)" : "rgba(104,156,206,.9)";
   g.lineWidth = 5;
   g.lineCap = "round";
   for (let i = 0; i < 6; i++) {
@@ -80,7 +81,7 @@ export default function Snow({ night }: { night: boolean }) {
       flakes = Array.from({ length: n }, (_, i) => {
         const z = Math.random();
         const isStar = i % 9 === 0;
-        return { x: Math.random() * w, y: Math.random() * h, z, r: isStar ? 5 + z * 5 : 1.6 + z * 3.6, sway: Math.random() * 6.3, turn: Math.random() * 6.3, spin: 0.4 + Math.random() * 0.9, star: isStar };
+        return { x: Math.random() * w, y: Math.random() * h, z, r: isStar ? 6 + z * 5 : 2.2 + z * 4.4, sway: Math.random() * 6.3, turn: Math.random() * 6.3, spin: 0.4 + Math.random() * 0.9, star: isStar };
       });
     };
     size();
