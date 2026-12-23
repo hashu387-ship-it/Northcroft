@@ -63,6 +63,7 @@ export function Sheet({
   children,
   footer,
   wide,
+  className,
 }: {
   open: boolean;
   onClose: () => void;
@@ -70,6 +71,7 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  className?: string;
 }) {
   const [present, setPresent] = useState(open);
   // Asked to open: it's on screen in the same update, not a moment later (anything acting right
@@ -392,7 +394,7 @@ export function Sheet({
   if (!present) return null;
   return createPortal(
     <div className="sheet-backdrop" ref={backdropRef} onMouseDown={(e) => e.target === e.currentTarget && requestClose()}>
-      <div ref={panelRef} className={clsx("sheet glass-strong", wide && "wide")} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div ref={panelRef} className={clsx("sheet glass-strong", wide && "wide", className)} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="grabber" />
         <div className="sheet-head" ref={headRef}>
           <h2 id={titleId}>{title}</h2>

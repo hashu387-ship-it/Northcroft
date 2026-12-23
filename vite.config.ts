@@ -62,7 +62,7 @@ function offlineAssets(): Plugin {
       };
       for (const [name, c] of Object.entries(bundle)) {
         if (c.type !== "chunk") continue;
-        if (c.isEntry || (c.isDynamicEntry && c.facadeModuleId && /[\\/]src[\\/]pages[\\/][^\\/]+\.tsx$/.test(c.facadeModuleId))) visit(name);
+        if (c.isEntry || (c.isDynamicEntry && c.facadeModuleId && /[\\/]src[\\/](pages|next)[\\/][^\\/]+\.tsx$/.test(c.facadeModuleId))) visit(name);
       }
       this.emitFile({
         type: "asset",

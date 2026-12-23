@@ -162,13 +162,13 @@ export function useHaptics() {
     let last = 0;
     const onDown = (ev: PointerEvent) => {
       const el = (ev.target as Element | null)?.closest?.(
-        ".tabbar a, .segmented button, [role='tab'], [role='switch'], .switch, .btn.primary, .btn.danger, button.primary",
+        ".tabbar a, .nx-tabs a, .nx-seg button, .segmented button, [role='tab'], [role='switch'], .switch, .btn.primary, .btn.danger, button.primary, .nx-btn",
       );
       if (!el || (el as HTMLButtonElement).disabled) return;
       const now = Date.now();
       if (now - last < 60) return;
       last = now;
-      const selection = el.matches(".tabbar a, .segmented button, [role='tab']");
+      const selection = el.matches(".tabbar a, .nx-tabs a, .nx-seg button, .segmented button, [role='tab']");
       void NorthcroftNative.haptic({ style: selection ? "selection" : "light" }).catch(() => undefined);
     };
     document.addEventListener("pointerdown", onDown, { passive: true, capture: true });

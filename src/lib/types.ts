@@ -28,6 +28,8 @@ export interface Profile {
   assignable: boolean;
   /** False for a manager who sees who is present, absent or on leave, but not check-in times or places. */
   attendance_times: boolean;
+  /** Has the new app and its quieter reminders (0067). */
+  new_app?: boolean;
   created_at: string;
 }
 

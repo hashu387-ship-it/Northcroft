@@ -15,7 +15,7 @@ import { useAuth, useMe } from "@/lib/auth";
 import { chime, extrasOn, setExtrasOn } from "@/lib/celebrate";
 import { readAppearance, saveAppearance, type Appearance, type DensityPref, type GlassPref, type TextPref, type ThemePref } from "@/lib/appearance";
 import { Segmented, Switch, useToast } from "@/components/ui";
-import { colourPref, hasColourPreview, setColourPref } from "@/lib/colour";
+import { setAppHere, setMovement, useAppHere, useMovementPref } from "@/next/flag";
 import { isNativeApp } from "@/native/platform";
 import { NorthcroftNative } from "@/native/plugin";
 import { haptic } from "@/lib/motion";
@@ -83,7 +83,8 @@ export function AppearanceSection() {
   const { isManager } = useAuth();
   const me = useMe();
   const [a, setA] = useState<Appearance>(readAppearance);
-  const [colour, setColour] = useState(colourPref);
+  const newApp = useAppHere();
+  const movement = useMovementPref();
   const [extras, setExtras] = useState(extrasOn);
   const [icon, setIcon] = useState<{ supported: boolean; current: string | null } | null>(null);
 
@@ -142,27 +143,40 @@ export function AppearanceSection() {
       </div>
       <div className="group-foot">Clear lets the most colour show through the bars, menus and cards, though small grey text is harder to read in Light. Default and Tinted keep everything easy to read.</div>
 
-      {hasColourPreview(me.id) && (
+      {me.new_app && (
         <>
-          <div className="group-title">Colour (preview)</div>
+          <div className="group-title">New app</div>
           <div className="group">
             <div className="group-row no-tile still">
               <span className="label">
-                Colourful look
-                <small>Coloured icons in the menus, coloured card icons and Home numbers.</small>
+                Use the new app here
+                <small>Four tabs, glass and the silk background.</small>
               </span>
               <Switch
-                checked={colour}
+                checked={newApp}
                 onChange={(v) => {
                   haptic();
-                  setColour(v);
-                  setColourPref(v, me.id);
+                  setAppHere(v);
                 }}
-                label="Colourful look"
+                label="Use the new app on this device"
+              />
+            </div>
+            <div className="group-row no-tile still">
+              <span className="label">
+                Movement
+                <small>The bar, buttons and sheets spring when you touch them.</small>
+              </span>
+              <Switch
+                checked={movement}
+                onChange={(v) => {
+                  haptic();
+                  setMovement(v);
+                }}
+                label="Movement"
               />
             </div>
           </div>
-          <div className="group-foot">Only you see this until you approve it for the whole team. Switch it off to compare with the current look.</div>
+          <div className="group-foot">Switching it off brings back the earlier screens on this device only. Your quieter reminders stay either way.</div>
         </>
       )}
 

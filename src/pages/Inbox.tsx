@@ -28,6 +28,7 @@ const TYPE_META: Record<string, { icon: LucideIcon; color: string; label: string
   task_request_approved: { icon: CircleCheck, color: "#30D158", label: "Task approved" },
   task_request_declined: { icon: RotateCcw, color: "#FF3B30", label: "Task turned down" },
   task_hold: { icon: Pause, color: "#FF9F0A", label: "On hold" },
+  your_day: { icon: SquareCheckBig, color: "#0A84FF", label: "Your day" },
   daily_update: { icon: ClipboardList, color: "#0A84FF", label: "Daily update" },
   daily_update_edit: { icon: ClipboardList, color: "#0A84FF", label: "Daily update" },
   daily_update_reply: { icon: MessageCircle, color: "#FF9F0A", label: "Blocker reply" },

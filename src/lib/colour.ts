@@ -2,7 +2,7 @@
 // It's a preview on the accounts below until it's approved for the whole team. On those accounts it is
 // on by default and can be switched off in Settings > Appearance (saved on the device).
 // Everything it changes is in styles/colour.css, under :root[data-colour="on"].
-const PREVIEW = new Set(["3b537d99-9b94-4d26-9485-8c373605b55d"]); // Hassan
+const PREVIEW = new Set<string>(); // nobody now: it gave way to the new app (src/next)
 const KEY = "nc-colour";
 
 export function hasColourPreview(userId: string | null | undefined): boolean {

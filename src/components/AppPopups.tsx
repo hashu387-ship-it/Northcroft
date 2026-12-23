@@ -4,6 +4,8 @@
 //      acknowledge them; the others pop up once.
 //   3. Missed check-in requests waiting for me (Hassan), with Approve and Decline.
 //   4. I haven't checked in and office hours have started: check in, or ask Hassan to record it.
+// In the new app, Today already shows 3, 4 and the announcements to acknowledge, so only 1 and the
+// other announcements pop up.
 // "Later" or "Not now" hides a popup until the app is next opened (this session).
 import "@/styles/checkinfix.css";
 import { useEffect, useMemo, useState } from "react";
@@ -12,6 +14,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, ClipboardCheck, ClockAlert, Megaphone, MapPin, X } from "lucide-react";
 import { unwrap, useInvalidate, usePeople, useSettings } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
+import { useNewApp } from "@/next/flag";
 import {
   FIX_LIMIT,
   fixApprover,
@@ -67,6 +70,7 @@ type Popup =
 
 export function AppPopups() {
   const me = useMe();
+  const quiet = useNewApp();
   const { canAssign } = useAuth();
   const location = useLocation();
   const today = todayISO();
@@ -144,10 +148,10 @@ export function AppPopups() {
   const queue: Popup[] = [];
   if (answers.length) queue.push({ kind: "answers", key: "answers" });
   if (!path.startsWith("/announcements")) {
-    popAnns.forEach((a) => queue.push({ kind: "announcement", key: `ann-${a.id}`, a }));
+    popAnns.filter((a) => !quiet || !needsMyAck(a, me.id)).forEach((a) => queue.push({ kind: "announcement", key: `ann-${a.id}`, a }));
   }
-  if (toAnswer.list.length && !path.startsWith("/attendance")) queue.push({ kind: "approve", key: "approve" });
-  if (forgot && !path.startsWith("/attendance")) queue.push({ kind: "forgot", key: `forgot-${today}` });
+  if (!quiet && toAnswer.list.length && !path.startsWith("/attendance")) queue.push({ kind: "approve", key: "approve" });
+  if (!quiet && forgot && !path.startsWith("/attendance")) queue.push({ kind: "forgot", key: `forgot-${today}` });
   const due = queue.filter((p) => !later.has(p.key));
   const current = ready && !asking && !/^\/(enter|share)/.test(path) ? due[0] : undefined;
   // Number the announcements among those still due.

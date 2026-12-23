@@ -1,12 +1,19 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, type ReactNode } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { Splash } from "@/components/Splash";
 import AppShell from "@/layout/AppShell";
+import { useNewApp } from "@/next/flag";
 import Login from "@/pages/Login";
 
 const Enter = lazy(() => import("@/pages/Enter"));
 
+// The new app (src/next), for the people who have it.
+const NextShell = lazy(() => import("@/next/Shell"));
+const NextToday = lazy(() => import("@/next/Today"));
+const NextWork = lazy(() => import("@/next/Work"));
+const NextTeam = lazy(() => import("@/next/Team"));
+const Practice = lazy(() => import("@/next/practice"));
 const Home = lazy(() => import("@/pages/Home"));
 const MyTasks = lazy(() => import("@/pages/MyTasks"));
 const TaskDetail = lazy(() => import("@/pages/TaskDetail"));
@@ -40,7 +47,26 @@ function Gate() {
   const location = useLocation();
   if (loading || (session && !profile)) return <Splash />;
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
-  return <AppShell />;
+  return <Frame />;
+}
+
+function Frame() {
+  if (!useNewApp()) return <AppShell />;
+  return (
+    <Suspense fallback={<Splash />}>
+      <NextShell />
+    </Suspense>
+  );
+}
+
+/** The same address, a different screen in each app. */
+function Pick({ now, next }: { now: ReactNode; next: ReactNode }) {
+  return useNewApp() ? next : now;
+}
+
+function PracticeRoute() {
+  const { isManager } = useAuth();
+  return useNewApp() && isManager ? <Practice /> : <Navigate to="/" replace />;
 }
 
 export default function App() {
@@ -52,7 +78,7 @@ export default function App() {
         {/* A manager-made sign-in link lands here; it works signed out, so it sits outside the gate. */}
         <Route path="/enter" element={<Enter />} />
         <Route element={<Gate />}>
-          <Route index element={<Home />} />
+          <Route index element={<Pick now={<Home />} next={<NextToday />} />} />
           <Route path="my-tasks" element={<MyTasks />} />
           <Route path="tasks/:id" element={<TaskDetail />} />
           <Route path="projects" element={<Projects />} />
@@ -66,7 +92,9 @@ export default function App() {
           <Route path="chats/project/:projectId" element={<Chats />} />
           <Route path="chats/:id" element={<Chats />} />
           <Route path="attendance" element={<Attendance />} />
-          <Route path="team" element={<Team />} />
+          <Route path="team" element={<Pick now={<Team />} next={<NextTeam />} />} />
+          <Route path="work" element={<Pick now={<Navigate to="/my-tasks" replace />} next={<NextWork />} />} />
+          <Route path="practice" element={<PracticeRoute />} />
           <Route path="people/:id" element={<Person />} />
           <Route path="people/:id/:tab" element={<Person />} />
           <Route path="workload" element={<Workload />} />

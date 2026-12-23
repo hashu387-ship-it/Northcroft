@@ -101,7 +101,7 @@ export default function AndroidBridge() {
   useEffect(() => {
     const h = CapApp.addListener("backButton", ({ canGoBack }) => {
       // An open sheet, menu or search closes first (they all close on Escape).
-      const open = document.querySelector(".sheet-backdrop, .ctx-layer, .search-panel, .call-screen");
+      const open = document.querySelector(".sheet-backdrop, .ctx-layer, .search-panel, .call-screen, .nx-dock.finding");
       if (open) {
         // Sent to the document, so listeners on the document and on the window both hear it once.
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
