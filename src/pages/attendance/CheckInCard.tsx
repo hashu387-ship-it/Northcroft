@@ -4,9 +4,9 @@ import { useInvalidate, useSettings } from "@/lib/api";
 import { celebrateEarlyStart } from "@/lib/celebrate";
 import { sendsDailyUpdate, useMyDailyUpdate } from "@/lib/dailyUpdates";
 import { useMe } from "@/lib/auth";
-import { getPosition, mapsLink, nearestOffice, reverseGeocode, roughDistance } from "@/lib/geo";
-import { queueAttendance, removeItem, retryItem, usePendingAttendance, type OutboxAttendance } from "@/lib/outbox";
-import { errorMessage, isNetworkError, supabase } from "@/lib/supabase";
+import { mapsLink } from "@/lib/geo";
+import { recordAttendance, type RecordPhase } from "@/lib/recordAttendance";
+import { removeItem, retryItem, usePendingAttendance, type OutboxAttendance } from "@/lib/outbox";
 import { DOW_LONG, fmtClock, fmtDuration, fmtLongDate, fmtTime12, isWorkday, todayISO } from "@/lib/time";
 import type { Attendance } from "@/lib/types";
 import { Pill, Sheet, useToast } from "@/components/ui";
@@ -16,17 +16,13 @@ import { SentLater } from "./SentLater";
 import { CheckInAction } from "@/glass/buttons";
 import { useGlassOn } from "@/glass/useGlass";
 
-type Phase = "idle" | "locating" | "saving";
+type Phase = "idle" | RecordPhase;
 
 function workDaysText(days: number[]) {
   const sorted = [...days].sort((a, b) => a - b);
   const contiguous = sorted.every((d, i) => i === 0 || d === sorted[i - 1] + 1);
   if (sorted.length > 2 && contiguous) return `${DOW_LONG[sorted[0]]} to ${DOW_LONG[sorted[sorted.length - 1]]}`;
   return sorted.map((d) => DOW_LONG[d]).join(", ");
-}
-
-function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
-  return Promise.race([p, new Promise<T>((r) => window.setTimeout(() => r(fallback), ms))]);
 }
 
 export function CheckInCard({ today }: { today: Attendance | undefined }) {
@@ -73,94 +69,36 @@ export function CheckInCard({ today }: { today: Attendance | undefined }) {
 
   /** Records the check-in or check-out. Resolves true once it's saved (or kept on the phone with no signal). `holdRefresh` waits a moment before the card moves on, so the glass Check in button can show Checked in first. */
   async function record(withLocation: boolean, holdRefresh = false): Promise<boolean> {
-    let saved = false;
     setLocError(null);
     setPlaceError(null);
-    const verb = mode === "in" ? "check in" : "check out";
-    if (officeOnly) withLocation = true;
-    // With no signal, this is the time that's recorded.
-    const tappedAt = new Date().toISOString();
-    const offline = navigator.onLine === false;
-    let fix: { lat: number; lng: number; accuracy: number } | null = null;
-    let address: string | null = null;
-    if (withLocation) {
-      setPhase("locating");
-      try {
-        fix = await getPosition();
-      } catch (e) {
-        setLocError(errorMessage(e));
-        setPhase("idle");
-        return false;
-      }
-      // Not at the office: say so straight away (with no signal too), rather than saving it to be refused later.
-      const near = officeOnly ? nearestOffice(fix, places.data ?? []) : null;
-      if (near && near.distance > near.place.radius_m) {
-        setPlaceError(
-          `You're ${roughDistance(near.distance)} from ${near.place.name}. You can only ${verb} at the office.` +
-            (fix.accuracy > near.place.radius_m ? ` Your location was only accurate to about ${Math.round(fix.accuracy)} m, so step near a window and try again.` : ""),
-        );
-        setPhase("idle");
-        return false;
-      }
-      setPhase("saving");
-      if (!offline) address = await withTimeout(reverseGeocode(fix.lat, fix.lng), 4500, null);
-    } else {
-      setPhase("saving");
-    }
+    const entry = mode === "in" ? "in" : "out";
+    const done = entry === "in" ? "Checked in" : "Checked out";
     try {
-      if (offline) throw new TypeError("Failed to fetch");
-      const fn = mode === "in" ? "check_in" : "check_out";
-      const { data, error } = await supabase.rpc(fn, {
-        p_lat: fix?.lat ?? null,
-        p_lng: fix?.lng ?? null,
-        p_accuracy: fix?.accuracy ?? null,
-        p_address: address,
-        p_note: note.trim() || null,
-      });
-      if (error) throw error;
-      const rec = data as Attendance;
-      const where = mode === "in" ? rec.in_place_name : rec.out_place_name;
-      toast(`${mode === "in" ? "Checked in" : "Checked out"} at ${fmtTime12(mode === "in" ? rec.check_in_at : rec.check_out_at)}${where ? `, ${where}` : ""}`);
+      const r = await recordAttendance({ entry, userId: me.id, workDate: date, note, withLocation, officeOnly, places: places.data ?? [], onPhase: setPhase });
+      if (r.kind === "no-location") setLocError(r.message);
+      else if (r.kind === "refused") setPlaceError(r.message);
+      else if (r.kind === "error") toast(r.message, "error");
+      if (r.kind !== "saved" && r.kind !== "queued") return false;
+
+      const at = r.kind === "queued" ? r.at : entry === "in" ? r.row.check_in_at : r.row.check_out_at;
+      if (r.kind === "queued") {
+        toast(`${done} at ${fmtTime12(at)}. There's no signal, so it's saved on this phone and goes out when you're back online.`);
+      } else {
+        const where = entry === "in" ? r.row.in_place_name : r.row.out_place_name;
+        toast(`${done} at ${fmtTime12(at)}${where ? `, ${where}` : ""}`);
+      }
       setNote("");
       setShowNote(false);
-      saved = true;
-      if (holdRefresh) window.setTimeout(() => void invalidate("attendance"), 1600);
-      else await invalidate("attendance");
-      // In before 8:00 am: confetti and a "Great job" card with this week's early starts.
-      if (mode === "in") void celebrateEarlyStart(me.id, me.short_name, rec.check_in_at);
-    } catch (e) {
-      if (isNetworkError(e)) {
-        // No signal: keep the time and place on the phone; it's sent, marked "sent later", once back online.
-        try {
-          await queueAttendance({
-            userId: me.id,
-            entry: mode === "in" ? "in" : "out",
-            at: tappedAt,
-            workDate: date,
-            lat: fix?.lat ?? null,
-            lng: fix?.lng ?? null,
-            accuracy: fix?.accuracy ?? null,
-            address,
-            note: note.trim() || null,
-          });
-          toast(`${mode === "in" ? "Checked in" : "Checked out"} at ${fmtTime12(tappedAt)}. There's no signal, so it's saved on this phone and goes out when you're back online.`);
-          setNote("");
-          setShowNote(false);
-          saved = true;
-          if (mode === "in") void celebrateEarlyStart(me.id, me.short_name, tappedAt);
-        } catch {
-          toast("There's no signal and this phone couldn't save it. Try again when you're back online.", "error");
-        }
-      } else {
-        const msg = errorMessage(e);
-        // The office rule's answers stay on the card, so they can read it and try again.
-        if (/at the office|office location isn't set up|Turn on location/.test(msg)) setPlaceError(msg);
-        else toast(msg, "error");
+      if (r.kind === "saved") {
+        if (holdRefresh) window.setTimeout(() => void invalidate("attendance"), 1600);
+        else await invalidate("attendance");
       }
+      // In before 8:00 am: confetti and a "Great job" card with this week's early starts.
+      if (entry === "in" && at) void celebrateEarlyStart(me.id, me.short_name, at);
+      return true;
     } finally {
       setPhase("idle");
     }
-    return saved;
   }
 
   const points = useMemo(() => {
