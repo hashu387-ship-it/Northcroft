@@ -419,12 +419,15 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx-late-in { position: relative; display: grid; gap: 14px; justify-items: center; text-align: center; padding: 26px 22px 20px; }
 .nx-late:is([data-level="3"], [data-level="4"]) .nx-late-in { width: min(430px, 100%); min-height: 100%; margin-inline: auto; align-content: center; padding: calc(var(--safe-top, 0px) + 46px) 24px calc(var(--safe-bottom, 0px) + 40px); }
 .nx-late p { color: var(--dim); font-size: 16px; line-height: 1.45; }
-.nx-late h2 { font-size: 27px; font-weight: 600; line-height: 1.18; letter-spacing: -0.02em; outline: 0; text-wrap: balance; }
+.nx-late h2 { font-size: 27px; font-weight: 600; line-height: 1.18; letter-spacing: -0.02em; text-wrap: balance; }
+:root[data-nx] .nx-late h2:is(:focus, :focus-visible) { outline: 0; box-shadow: none; }
 .nx-late-sig { position: relative; display: grid; place-items: center; width: 142px; height: 142px; margin-bottom: 4px; }
 .nx-late-sig span { display: grid; place-items: center; align-content: center; width: 100%; height: 100%; border-radius: 50%; border: 5px solid var(--sig); }
 .nx-late-sig b { font-size: 58px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .nx-late-sig b.hm { font-size: 31px; line-height: 1.2; }
-.nx-late-sig small { font-size: 13.5px; font-weight: 500; }
+.nx-late .nx-late-sig small { font-size: 13.5px; font-weight: 500; color: var(--fg); }
+.nx-late:is([data-level="3"], [data-level="4"]) .nx-late-sig { width: 176px; height: 176px; margin-bottom: 14px; }
+.nx-late:is([data-level="3"], [data-level="4"]) .nx-late-sig b:not(.hm) { font-size: 76px; }
 .nx-late-sig i { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--sig); opacity: 0; animation: nx-ring 2.4s ease-out infinite; animation-delay: calc(var(--i) * 0.7s); }
 @keyframes nx-ring { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.75); opacity: 0; } }
 .nx-late .nx-late-tag { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 14px 0 10px; border-radius: 16px; background: var(--line); color: var(--fg); font-size: 15px; font-weight: 600; }
@@ -435,7 +438,7 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx-late li { display: grid; grid-template-columns: 1fr auto 70px; gap: 14px; align-items: center; min-height: 38px; border-top: 1px solid var(--line); font-size: 15.5px; font-variant-numeric: tabular-nums; }
 .nx-late li b { text-align: end; font-weight: 600; }
 .nx-late .nx-late-ask { color: var(--fg); font-weight: 600; font-size: 16.5px; text-wrap: balance; }
-.nx-late-ok { position: relative; overflow: hidden; width: 100%; min-height: 54px; border-radius: 27px; background: var(--btn); color: var(--btnt); font-size: 17px; font-weight: 600; margin-top: 2px; }
+.nx-late-ok { position: relative; overflow: hidden; display: grid; place-items: center; text-align: center; width: 100%; min-height: 54px; border-radius: 27px; background: var(--btn); color: var(--btnt); font-size: 17px; font-weight: 600; margin-top: 2px; }
 .nx-late-ok span { position: relative; }
 .nx-late-ok:disabled { opacity: 1; background: color-mix(in srgb, var(--btn) 78%, transparent); }
 .nx-late-ok:disabled::before { content: ""; position: absolute; inset: 0; background: var(--btn); transform-origin: 0 50%; animation: nx-fill var(--hold) linear both; }

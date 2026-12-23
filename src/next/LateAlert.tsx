@@ -177,5 +177,5 @@ function Watch() {
     }
     setDone(today);
   };
-  return <LateAlert minutes={minutes} at={at!} workStart={start} before={before.data ?? []} waiting={!row} onClose={close} onWrong={() => (close(), go("/attendance"))} />;
+  return <LateAlert minutes={minutes} at={at!} workStart={start} before={(before.data ?? []).filter((d) => d.work_date !== today)} waiting={!row} onClose={close} onWrong={() => (close(), go("/attendance"))} />;
 }
