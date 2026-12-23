@@ -18,7 +18,7 @@ import { acknowledge, needsMyAck, useAnnouncementsWithAcks, useBoqAlerts, useEve
 import { DayCard } from "./checkin";
 import { DecideCard } from "./decide";
 import { useMyDay } from "./day";
-import { Tile } from "./icons";
+import { Mark, Tile, deep } from "./icons";
 import { Bar, Btn, Card, Days, Face, Head, List, Page, Row, Status, Waiting, say, useDoing } from "./ui";
 import { count, dueWords, isLate, weekOf } from "./words";
 import { isChristmas } from "./xmas/season";
@@ -58,13 +58,14 @@ export function TaskLine({ t, today, project, link = true }: { t: Pick<Task, "id
   const due = dueWords(t.due_date, today);
   return (
     <Row
+      lead={project && <Mark name={project.name} colour={project.color} small />}
       title={t.title}
-      sub={project && <><i className="nx-pd" style={{ ["--c" as string]: project.color }} />{project.name}</>}
+      sub={project?.name}
       to={link ? `/tasks/${t.id}` : undefined}
       under={
         <>
           <span className="nx-r" style={{ marginTop: 7, gap: 10 }}>
-            <Bar label={t.title} value={t.progress ?? 0} />
+            <Bar label={t.title} value={t.progress ?? 0} colour={project && deep(project.color)} />
             <b className="nx-n" style={{ fontSize: 14 }}>{t.progress ?? 0}%</b>
           </span>
           {(late || t.status === "in_review" || t.hold === "on" || due) && (

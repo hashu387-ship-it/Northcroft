@@ -72,3 +72,14 @@ export function Tile({ n, tone = "plain", colour, small }: { n: IconName; tone?:
     </span>
   );
 }
+
+/** A project's own colour, deep enough for white on it and for a bar on light glass. */
+export const deep = (colour: string) => `color-mix(in oklab, ${colour} 76%, #000)`;
+/** A project's sign: its letter on its colour, square where everything else is round. */
+export function Mark({ name, colour, small }: { name: string; colour: string; small?: boolean }) {
+  return (
+    <span className={`nx-mark${small ? " small" : ""}`} style={{ "--t": deep(colour) } as CSSProperties} aria-hidden>
+      {name.trim().charAt(0).toUpperCase()}
+    </span>
+  );
+}

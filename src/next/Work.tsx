@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { TaskForm } from "@/components/TaskForm";
-import { useProjectMap, useTasks } from "@/lib/api";
+import { usePeople, useProjectMap, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { sendsDailyUpdate } from "@/lib/dailyUpdates";
 import { useProjectTeams } from "@/lib/projectTeam";
@@ -14,7 +14,7 @@ import { isNorthcroft, voFollowUps, voSummary, type QsStage } from "@/lib/volog"
 import { useVariations } from "@/pages/project/api";
 import { shortAmount } from "./figures";
 import { TaskLine, TeamWork } from "./Today";
-import { Tile, type IconName, type Tone } from "./icons";
+import { Mark, Tile, deep, type IconName, type Tone } from "./icons";
 import { Bar, Btn, Card, Head, List, Page, Row, Status, Waiting } from "./ui";
 import { count, isLate } from "./words";
 
@@ -130,7 +130,9 @@ function Projects() {
   const today = todayISO();
   const { list, loading } = useProjectMap();
   const { canAssign } = useAuth();
-  const mine = useProjectTeams().projectsOf(me.id);
+  const people = usePeople();
+  const teams = useProjectTeams();
+  const mine = teams.projectsOf(me.id);
   const open = useTasks({ openOnly: true }).data ?? [];
   const active = list.filter((p) => p.status === "active").sort((a, b) => Number(mine.includes(b.id)) - Number(mine.includes(a.id)) || a.name.localeCompare(b.name));
   return (
@@ -145,7 +147,23 @@ function Projects() {
           {active.slice(0, 6).map((p) => {
             const ts = open.filter((t) => t.project_id === p.id);
             const late = ts.filter((t) => isLate(t, today)).length;
-            return <Row key={p.id} lead={<Tile n="folder" colour={p.color} small />} title={p.name} sub={<>{ts.length ? count(ts.length, "open task") : "Nothing open"}{late ? <span className="nx-bad">, {late} late</span> : null}</>} to={`/projects/${p.id}`} />;
+            const done = ts.length ? Math.round(ts.reduce((n, t) => n + (t.progress ?? 0), 0) / ts.length) : 0;
+            const leader = people.get(teams.leader(p.id))?.short_name;
+            return (
+              <Row
+                key={p.id}
+                lead={<Mark name={p.name} colour={p.color} />}
+                title={p.name}
+                sub={<>{leader && `Led by ${leader}. `}{ts.length ? count(ts.length, "open task") : "Nothing open"}{late ? <span className="nx-bad">, {late} late</span> : null}</>}
+                to={`/projects/${p.id}`}
+                under={ts.length > 0 && (
+                  <span className="nx-r" style={{ marginTop: 7, gap: 10 }}>
+                    <Bar label={`${p.name}, open tasks`} value={done} colour={deep(p.color)} />
+                    <b className="nx-n" style={{ fontSize: 14 }}>{done}%</b>
+                  </span>
+                )}
+              />
+            );
           })}
         </List>
       )}

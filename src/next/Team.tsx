@@ -1,23 +1,22 @@
-// Team: who is in, what each person has on, and the team's own pages. Arrival times only for the
-// people who may see them; everyone else sees in, left or on leave.
+// Team: who is in, when they came and went, what each person has on, and the team's own pages. Everyone
+// sees the times; lateness only shows where team_attendance gives it (0072).
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { usePeople, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { peopleOn } from "@/lib/people";
 import { fmtMinutes, fmtTime12, todayISO } from "@/lib/time";
-import { useAttendanceRange } from "@/pages/attendance/shared";
 import { InToday } from "./Today";
 import { Tile, type IconName, type Tone } from "./icons";
+import { useTeamTimes } from "./times";
 import { Card, Face, Head, List, Page, Row, Waiting } from "./ui";
 import { isLate } from "./words";
 
 export default function Team() {
   const me = useMe();
   const people = usePeople();
-  const { isManager, canAssign } = useAuth();
-  // The same rule as the attendance board.
-  const seesTimes = me.attendance_times !== false && (isManager || (canAssign && !me.attendance_exempt));
+  const { isManager } = useAuth();
+  const seesTimes = me.attendance_times !== false;
   return (
     <Page title="Team" sub={people.loading ? "Northcroft" : `${people.active.length} people`}>
       <div className="nx-cols">
@@ -29,7 +28,7 @@ export default function Team() {
           <List>
             {(
               [
-                ["clock", "good", isManager || canAssign ? "Attendance and leave" : "Your attendance and leave", "Days, corrections and leave", "/attendance"],
+                ["clock", "good", "Attendance and leave", "Everyone's times, your own days, corrections and leave", "/attendance"],
                 ["megaphone", "rose", "Announcements", "What everyone should know", "/announcements"],
                 ["phone", "teal", "Calls", "Voice and video", "/calls"],
               ] as [IconName, Tone, string, string, string][]
@@ -47,11 +46,12 @@ export default function Team() {
 function Arrivals() {
   const today = todayISO();
   const people = usePeople();
-  const q = useAttendanceRange(today, today, true);
+  const q = useTeamTimes(today, today);
+  const late = (q.data ?? []).some((r) => r.late_minutes != null);
   const rows = [...(q.data ?? [])].sort((a, b) => a.check_in_at.localeCompare(b.check_in_at));
   return (
     <Card>
-      <Head title="Arrivals" />
+      <Head title="Times today" side="All days" to="/attendance?tab=team" />
       {q.isLoading ? (
         <Waiting rows={3} />
       ) : !rows.length ? (
@@ -59,15 +59,15 @@ function Arrivals() {
       ) : (
         <table className="nx-table">
           <thead>
-            <tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Out</th><th scope="col">Late</th></tr>
+            <tr><th scope="col">Name</th><th scope="col">In</th><th scope="col">Out</th>{late && <th scope="col">Late</th>}</tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.id}>
+              <tr key={r.user_id}>
                 <th scope="row">{people.get(r.user_id)?.short_name ?? "Someone"}</th>
                 <td>{fmtTime12(r.check_in_at)}</td>
                 <td>{r.check_out_at ? fmtTime12(r.check_out_at) : "In"}</td>
-                <td className={r.late_minutes > 0 ? "nx-bad" : undefined}>{r.late_minutes > 0 ? fmtMinutes(r.late_minutes) : "On time"}</td>
+                {late && <td className={(r.late_minutes ?? 0) > 0 ? "nx-bad" : undefined}>{r.late_minutes == null ? "" : r.late_minutes > 0 ? fmtMinutes(r.late_minutes) : "On time"}</td>}
               </tr>
             ))}
           </tbody>

@@ -13,6 +13,7 @@ const NextShell = lazy(() => import("@/next/Shell"));
 const NextToday = lazy(() => import("@/next/Today"));
 const NextWork = lazy(() => import("@/next/Work"));
 const NextTeam = lazy(() => import("@/next/Team"));
+const NextAttendance = lazy(() => import("@/next/Attendance"));
 const Practice = lazy(() => import("@/next/practice"));
 const Amounts = lazy(() => import("@/next/Amounts"));
 const Home = lazy(() => import("@/pages/Home"));
@@ -92,7 +93,7 @@ export default function App() {
           <Route path="chats" element={<Chats />} />
           <Route path="chats/project/:projectId" element={<Chats />} />
           <Route path="chats/:id" element={<Chats />} />
-          <Route path="attendance" element={<Attendance />} />
+          <Route path="attendance" element={<Pick now={<Attendance />} next={<NextAttendance />} />} />
           <Route path="team" element={<Pick now={<Team />} next={<NextTeam />} />} />
           <Route path="work" element={<Pick now={<Navigate to="/my-tasks" replace />} next={<NextWork />} />} />
           <Route path="practice" element={<PracticeRoute />} />
