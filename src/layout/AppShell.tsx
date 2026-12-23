@@ -1,6 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
-import { isMorphing, morphBack } from "@/lib/morph";
-import { Link, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from "react-router-dom";
+import { Suspense, useEffect, type ReactNode } from "react";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   BarChart3,
   Timer,
@@ -23,52 +22,16 @@ import {
   Users,
   CalendarRange,
 } from "lucide-react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { usePeople, useUnreadCount } from "@/lib/api";
-import { useChats } from "@/lib/chats";
-import { useAuth, useMe } from "@/lib/auth";
-import { useRealtime } from "@/lib/realtime";
 import { applyColour, applyPageColour, navColour } from "@/lib/colour";
-import { useSubmissionsDue } from "@/lib/submissions";
-import { useOnlineTracking } from "@/lib/online";
-import { registerServiceWorker, setBadge, syncPushSubscription } from "@/lib/push";
-import { useAppUpdates } from "@/lib/updates";
 import { sendsDailyUpdate } from "@/lib/dailyUpdates";
-import { supabase } from "@/lib/supabase";
+import { openSearch } from "@/lib/search";
 import { Avatar, Loading } from "@/components/ui";
 import ChangePassword from "@/pages/ChangePassword";
 import ProfileSetup from "@/pages/ProfileSetup";
-import { ContextMenuHost } from "@/components/ContextMenu";
-import { PersonCardHost } from "@/components/People";
-import { CallHost } from "@/calls/CallScreen";
-import { CelebrationHost } from "@/components/Celebration";
-import { AppPopups } from "@/components/AppPopups";
-import { isAndroidApp, isNativeApp } from "@/native/platform";
-import { FaceIdLock } from "@/native/FaceIdLock";
-
-// The iPhone app's own parts (notification buttons, check-in at the office, share sheet); never loaded in a browser.
-const NativeBridge = lazy(() => import("@/native/NativeBridge"));
-const AndroidBridge = lazy(() => import("@/native/AndroidBridge"));
-import { SEARCH_SHORTCUT, SearchHost } from "@/components/Search";
-import { openSearch } from "@/lib/search";
+import { SEARCH_SHORTCUT } from "@/components/Search";
 import { OfflineBar, OutboxRunner } from "@/components/Offline";
-import { blockStrayDrops } from "@/components/DropZone";
 import { QsMark } from "@/components/Brand";
-import { useEdgeSwipeBack, usePullToRefresh } from "@/lib/gestures";
-
-function useUnackedCount(userId: string) {
-  return useQuery({
-    queryKey: ["announcements", "unacked", userId],
-    queryFn: async () => {
-      const [{ data: anns }, { data: acks }] = await Promise.all([
-        supabase.from("announcements").select("id, author_id, requires_ack").eq("requires_ack", true).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()),
-        supabase.from("announcement_acks").select("announcement_id").eq("user_id", userId),
-      ]);
-      const done = new Set((acks ?? []).map((a) => a.announcement_id));
-      return (anns ?? []).filter((a) => a.author_id !== userId && !done.has(a.id)).length;
-    },
-  });
-}
+import { ShellHosts, useShell } from "./shell";
 
 function Wallpaper() {
   return (
@@ -108,18 +71,7 @@ export function PhotoBackground({ children }: { children: ReactNode }) {
 const TAB_ROOTS = ["/", "/my-tasks", "/chats", "/inbox"];
 
 export default function AppShell() {
-  const me = useMe();
-  const { canAssign } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const unread = useUnreadCount(me.id).data ?? 0;
-  const unacked = useUnackedCount(me.id).data ?? 0;
-  const people = usePeople();
-  const chatUnread = useChats(me.id, people).unread;
-  const subsDue = useSubmissionsDue();
-
-  useRealtime(me.id);
-  useOnlineTracking(me.id);
+  const { me, canAssign, location, unread, unacked, chatUnread, subsDue, mainRef, layerRef, ptrRef, skipToContent, back, isRoot, appUpdate } = useShell(TAB_ROOTS);
   // The colourful look, on preview accounts only (lib/colour.ts).
   useEffect(() => {
     applyColour(me.id);
@@ -128,97 +80,11 @@ export default function AppShell() {
   useEffect(() => {
     applyPageColour(location.pathname);
   }, [location.pathname]);
-  // A file dropped outside an attach area doesn't open in the browser.
-  useEffect(() => blockStrayDrops(), []);
-  const appUpdate = useAppUpdates();
-
-  useEffect(() => {
-    registerServiceWorker().then(() => syncPushSubscription());
-    const onMsg = (e: MessageEvent) => {
-      if (e.data?.type === "navigate" && typeof e.data.url === "string") {
-        const u = new URL(e.data.url, window.location.origin);
-        navigate(u.pathname + u.search);
-      }
-      if (e.data?.type === "resubscribe") syncPushSubscription();
-    };
-    navigator.serviceWorker?.addEventListener("message", onMsg);
-    return () => navigator.serviceWorker?.removeEventListener("message", onMsg);
-  }, [navigate]);
-
-  useEffect(() => {
-    setBadge(unread);
-    document.title = unread ? `(${unread}) Northcroft` : "Northcroft";
-  }, [unread]);
-
-  // On phones the content scrolls inside the app frame rather than the whole page. iPhones on
-  // iOS 26 can let the tab bar, the + button and the background slide up with a scrolling page;
-  // with the page itself still, they stay put. (Desktop keeps normal page scrolling.)
-  // Only while the app's own screens show (not the first-time password and profile set-up pages).
-  const shellShown = !me.must_change_password && !!me.avatar_url && !!me.phone;
-  useEffect(() => {
-    if (!shellShown) return;
-    const root = document.documentElement;
-    root.classList.add("shell-scroll");
-    return () => root.classList.remove("shell-scroll");
-  }, [shellShown]);
-
-  const mainRef = useRef<HTMLElement>(null);
-  // Focus the page's title (or the page itself) without changing the address, so the router doesn't treat "#main" as a new page.
-  const skipToContent = (e: ReactMouseEvent) => {
-    e.preventDefault();
-    const main = mainRef.current;
-    if (!main) return;
-    const target = main.querySelector<HTMLElement>("h1") ?? main;
-    if (!target.hasAttribute("tabindex")) {
-      target.setAttribute("tabindex", "-1");
-      target.addEventListener("blur", () => target.removeAttribute("tabindex"), { once: true });
-    }
-    target.focus();
-  };
-  const layerRef = useRef<HTMLDivElement>(null);
-  const ptrRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-    mainRef.current?.scrollTo({ top: 0 });
-    window.dispatchEvent(new Event("nc-route"));
-  }, [location.pathname]);
-
-  // Pages slide in the way you're going: forward from the right, back from the left. Switching
-  // between the tab bar's sections just cross-fades (they sit side by side, not on top). After a
-  // swipe back from the edge the old page has already slid away, so the new one just settles in.
-  // Set before the new page is painted, so it starts with the right movement.
-  const navType = useNavigationType();
-  const prevPath = useRef(location.pathname);
-  useLayoutEffect(() => {
-    const layer = layerRef.current;
-    if (!layer) return;
-    const from = prevPath.current;
-    prevPath.current = location.pathname;
-    if (from === location.pathname) return;
-    if (layer.dataset.swiped) {
-      delete layer.dataset.swiped;
-      layer.dataset.nav = "settle";
-      return;
-    }
-    const tabs = TAB_ROOTS.includes(from) && TAB_ROOTS.includes(location.pathname);
-    layer.dataset.nav = isMorphing() ? "morph" : tabs ? "fade" : navType === "POP" ? "back" : "forward";
-  }, [location.key, location.pathname, navType]);
-
-  // Phone gestures: swipe from the left edge to go back, pull down to refresh.
-  const pathRef = useRef(location.pathname);
-  pathRef.current = location.pathname;
-  const canGoBack = useCallback(() => !TAB_ROOTS.includes(pathRef.current) && ((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0, []);
-  const goBack = useCallback(() => navigate(-1), [navigate]);
-  useEdgeSwipeBack(mainRef, layerRef, canGoBack, goBack, shellShown, location.key);
-  const qc = useQueryClient();
-  const refresh = useCallback(() => qc.refetchQueries({ type: "active" }), [qc]);
-  usePullToRefresh(mainRef, layerRef, ptrRef, refresh, shellShown);
 
   if (me.must_change_password) return <ChangePassword forced />;
   // Everyone needs a photo and a mobile number before using the app.
   if (!me.avatar_url || !me.phone) return <ProfileSetup />;
 
-  const isRoot = TAB_ROOTS.includes(location.pathname);
   // The side menu on computers and iPads, in sections, with the accent-coloured icons of a Mac sidebar.
   type Item = { to: string; label: string; icon: typeof House; end?: boolean; count?: number };
   const home: Item = { to: "/", label: "Home", icon: House, end: true };
@@ -328,7 +194,7 @@ export default function AppShell() {
             <button
               type="button"
               className="bar-btn lg"
-              onClick={() => (window.history.length > 1 ? morphBack(navigate) || navigate(-1) : navigate("/"))}
+              onClick={back}
               aria-label="Back"
             >
               <ChevronLeft />
@@ -385,31 +251,7 @@ export default function AppShell() {
           <Search />
         </button>
       </div>
-      <PersonCardHost />
-      <CallHost />
-      <CelebrationHost />
-      <AppPopups />
-      <ContextMenuHost />
-      <SearchHost />
-      {isNativeApp() && (
-        <Suspense fallback={null}>
-          <NativeBridge />
-        </Suspense>
-      )}
-      {isAndroidApp() && (
-        <Suspense fallback={null}>
-          <AndroidBridge />
-        </Suspense>
-      )}
-      <FaceIdLock />
-      {appUpdate.ready && (
-        <div className="update-bar" role="status">
-          <span>A new version of the app is ready.</span>
-          <button className="btn small primary" type="button" onClick={appUpdate.update}>
-            Update
-          </button>
-        </div>
-      )}
+      <ShellHosts update={appUpdate} />
     </div>
   );
 }
