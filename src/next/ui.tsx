@@ -14,13 +14,18 @@ import { Icon, type IconName } from "./icons";
 /* ---------------------------------------------------------------- page and cards */
 
 /** A page's title, with the bell and the account picture. */
-export function Page({ title, sub, plain, children }: { title: string; sub?: ReactNode; /** No bell or picture (a page opened on top). */ plain?: boolean; children: ReactNode }) {
+export function Page({ title, sub, plain, back, children }: { title: string; sub?: ReactNode; /** No bell or picture (a page opened on top). */ plain?: boolean; back?: () => void; children: ReactNode }) {
   const me = useMe();
   const unread = useUnreadCount(me.id).data ?? 0;
   return (
     <div className="page nx nx-page">
       <header className="nx-top">
-        <div>
+        {back && (
+          <button type="button" className="nx-round" onClick={back} aria-label="Back">
+            <Icon n="back" />
+          </button>
+        )}
+        <div className="nx-top-t">
           {sub && <p>{sub}</p>}
           <h1>{title}</h1>
         </div>

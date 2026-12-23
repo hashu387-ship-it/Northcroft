@@ -9,8 +9,10 @@ import { useProjectTeams } from "@/lib/projectTeam";
 import { sortSubmissions, submissionDue, useSubmissions } from "@/lib/submissions";
 import { todayISO } from "@/lib/time";
 import { useTrackers } from "@/lib/trackers";
+import { useVoAmounts } from "@/lib/voAmounts";
 import { isNorthcroft, voFollowUps, voSummary, type QsStage } from "@/lib/volog";
 import { useVariations } from "@/pages/project/api";
+import { shortAmount } from "./figures";
 import { TaskLine, TeamWork } from "./Today";
 import { Tile, type IconName, type Tone } from "./icons";
 import { Bar, Btn, Card, Head, List, Page, Row, Status, Waiting } from "./ui";
@@ -75,6 +77,7 @@ const STAGE: Record<QsStage, { label: string; colour: string }> = {
 function Vos() {
   const projects = useProjectMap();
   const q = useVariations();
+  const money = useVoAmounts();
   const { stages, total, act } = useMemo(() => {
     const all = q.data ?? [];
     const s = voSummary(all, projects);
@@ -111,6 +114,11 @@ function Vos() {
               </div>
             ))}
           </dl>
+          {money.groups.length > 0 && (
+            <List>
+              <Row lead={<Tile n="coins" tone="gold" small />} title="Amounts by package" sub={`${shortAmount(money.all.submitted)} submitted, ${shortAmount(money.all.estimated)} in progress`} side={<b className="nx-n">{shortAmount(money.all.total)}</b>} to="/vo-amounts" />
+            </List>
+          )}
         </>
       )}
     </Card>

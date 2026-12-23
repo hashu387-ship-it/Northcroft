@@ -14,6 +14,7 @@ const NextToday = lazy(() => import("@/next/Today"));
 const NextWork = lazy(() => import("@/next/Work"));
 const NextTeam = lazy(() => import("@/next/Team"));
 const Practice = lazy(() => import("@/next/practice"));
+const Amounts = lazy(() => import("@/next/Amounts"));
 const Home = lazy(() => import("@/pages/Home"));
 const MyTasks = lazy(() => import("@/pages/MyTasks"));
 const TaskDetail = lazy(() => import("@/pages/TaskDetail"));
@@ -108,6 +109,7 @@ export default function App() {
           <Route path="updates/report" element={<UpdateReport />} />
           <Route path="updates/check" element={<WeeklyCheck />} />
           <Route path="vo-log" element={<VoLogPage />} />
+          <Route path="vo-amounts" element={<Pick now={<Navigate to="/vo-log" replace />} next={<Amounts />} />} />
           <Route path="submissions" element={<Submissions />} />
           <Route path="time" element={<TimeReport />} />
           <Route path="week" element={<WeekSummary />} />

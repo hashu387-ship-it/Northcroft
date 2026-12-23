@@ -18,7 +18,7 @@ import { SayHost } from "./ui";
 /** The bar's own sections. Everything else opens on top of them, with a back button. */
 const TAB_ROOTS = ["/", "/work", "/team", "/chats"];
 /** Screens made for the new app: they carry their own title, bell and picture. */
-const NEW = new Set(["/", "/work", "/team", "/practice"]);
+const NEW = new Set(["/", "/work", "/team", "/practice", "/vo-amounts"]);
 
 export default function Shell() {
   const look = useLook();

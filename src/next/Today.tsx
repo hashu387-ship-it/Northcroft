@@ -123,7 +123,10 @@ export function TeamWork({ onAdd }: { onAdd?: () => void }) {
   const q = useTasks({ openOnly: true });
   const open = q.data ?? [];
   const late = open.filter((t) => isLate(t, today));
-  const week = weekOf(today, days, open.filter((t) => t.status !== "in_review" && t.hold !== "on"));
+  const going = open.filter((t) => t.status !== "in_review" && t.hold !== "on");
+  const week = weekOf(today, days, going);
+  const projects = useProjectMap();
+  const next = going.filter((t) => t.due_date && t.due_date >= today).sort((a, b) => a.due_date!.localeCompare(b.due_date!) || a.title.localeCompare(b.title)).slice(0, 3);
   return (
     <Card>
       <Head title="The team's tasks" side="All tasks" to="/my-tasks?view=team" />
@@ -138,8 +141,19 @@ export function TeamWork({ onAdd }: { onAdd?: () => void }) {
             </div>
             {late.length ? <Status kind="bad">{late.length} late</Status> : <Status kind="good">Nothing late</Status>}
           </div>
-          <Days days={week} label="Tasks due each day" />
-          <p>{late.length ? "Open tasks by the day they're due. Late ones aren't in the bars." : "Open tasks by the day they're due."}</p>
+          {week.some((d) => d.count) || !next.length ? (
+            <>
+              <Days days={week} label="Tasks due each day" />
+              <p>{late.length ? "Open tasks by the day they're due. Late ones aren't in the bars." : "Open tasks by the day they're due."}</p>
+            </>
+          ) : (
+            <>
+              <p>Nothing is due this week. Next:</p>
+              <List>
+                {next.map((t) => <TaskLine key={t.id} t={t} today={today} project={projects.get(t.project_id)} />)}
+              </List>
+            </>
+          )}
         </>
       )}
       {onAdd && <Btn quiet wide icon="plus" onClick={onAdd}>New task</Btn>}

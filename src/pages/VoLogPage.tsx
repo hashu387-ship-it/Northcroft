@@ -14,12 +14,13 @@ import "@/styles/tasks.css";
 import "@/styles/volog.css";
 import "@/styles/submissions.css";
 import { Fragment, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { BellRing, CircleAlert, CircleCheck, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
+import { Link, useSearchParams } from "react-router-dom";
+import { BellRing, CircleAlert, CircleCheck, Coins, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
 import clsx from "clsx";
 import { useInvalidate, usePeople, useProjectMap } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { usePhone } from "@/lib/useMedia";
+import { useNewApp } from "@/next/flag";
 import { plural } from "@/lib/format";
 import { nameList } from "@/lib/people";
 import type { ViewState } from "@/lib/savedViews";
@@ -75,6 +76,7 @@ const replyCell = (r: VoSubmission | null) => (r ? day(r.response_on) || r.respo
 
 export default function VoLogPage() {
   const { canAssign } = useAuth();
+  const newApp = useNewApp();
   const toast = useToast();
   const projects = useProjectMap();
   const { data: all = [], isLoading } = useVariations();
@@ -166,6 +168,11 @@ export default function VoLogPage() {
         help="Engineering instructions and variation orders for the KSKD fit-out packages, laid out like the team's tracker."
         actions={
           <>
+            {newApp && (
+              <Link className="btn" to="/vo-amounts">
+                <Coins /> Amounts by package
+              </Link>
+            )}
             {canAssign && (
               <button className="btn" type="button" onClick={() => setImporting(true)}>
                 <FileUp /> Update from Excel
@@ -185,7 +192,7 @@ export default function VoLogPage() {
         </button>
         <button type="button" onClick={() => patch({ view: "summary" })}>
           <b>{compact.format(summary.all.net)}</b>
-          <span>Net amount, SAR</span>
+          <span>Net in this log, SAR</span>
         </button>
         <button type="button" className={clsx(mine && "on")} onClick={() => patch({ nq: mine ? null : "1" })} aria-pressed={mine}>
           <b><CountUp value={vos.filter((v) => (!pkg || v.project_id === pkg) && isNorthcroft(v)).length} /></b>
