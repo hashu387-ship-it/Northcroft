@@ -1,4 +1,4 @@
-// The late warning: it covers the screen as soon as someone's check-in is recorded after the start of
+// The late warning: it covers the screen as soon as someone's check-in is recorded after more than 5 minutes after the start of
 // work, louder the later it is, with the other days they were late. Only that person sees it.
 // It watches the day's record, so it doesn't matter where they checked in: Today, Attendance, the
 // phone's shortcut, or with no signal.
@@ -42,14 +42,14 @@ function openSound() {
 }
 /** One low note for red, a two-note alarm twice for double red, four times for the last level. */
 function alarm(level: number) {
-  if (level < 2 || !extrasOn()) return;
+  if (!level || !extrasOn()) return;
   try {
-    navigator.vibrate?.(level === 2 ? [120] : level === 3 ? [180, 90, 180] : [260, 90, 260, 90, 260]);
+    navigator.vibrate?.(level === 1 ? [120] : level === 2 ? [180, 90, 180] : [260, 90, 260, 90, 260]);
   } catch {
     /* not on iPhones */
   }
   if (!audio || audio.state !== "running") return;
-  const notes = level === 2 ? [587] : Array.from({ length: level === 3 ? 4 : 8 }, (_, i) => (i % 2 ? 622 : 831));
+  const notes = level === 1 ? [587] : Array.from({ length: level === 2 ? 4 : 8 }, (_, i) => (i % 2 ? 622 : 831));
   const from = audio.currentTime + 0.05;
   notes.forEach((hz, i) => {
     const t = from + i * 0.24;
@@ -73,7 +73,7 @@ export function LateAlert({ minutes, at, workStart, before, waiting, onClose, on
   const title = useRef<HTMLHeadingElement>(null);
   const level = lateLevel(minutes);
   // The two loudest stay up long enough to be read.
-  const hold = level === 4 ? 4 : level === 3 ? 2 : 0;
+  const hold = level === 3 ? 4 : level === 2 ? 2 : 0;
   const [ready, setReady] = useState(hold === 0);
   useLayoutEffect(() => {
     const d = box.current;
@@ -91,10 +91,10 @@ export function LateAlert({ minutes, at, workStart, before, waiting, onClose, on
     <dialog ref={box} className="nx nx-late" data-level={level} role="alertdialog" aria-labelledby="nx-late-t" aria-describedby="nx-late-d" onCancel={(e) => (e.preventDefault(), ready && onClose())}>
       <div className="nx-late-in">
         <div className="nx-late-sig" aria-hidden>
-          {Array.from({ length: Math.max(0, level - 1) }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
+          {Array.from({ length: level }, (_, i) => <i key={i} style={{ ["--i" as string]: i }} />)}
           <span>
             {h ? <b className="hm">{fmtMinutes(minutes)}</b> : <b>{minutes}</b>}
-            <small>{h ? "late" : minutes === 1 ? "minute late" : "minutes late"}</small>
+            <small>{h ? "late" : "minutes late"}</small>
           </span>
         </div>
         <p className="nx-late-tag"><Icon n="alert" />{LATE_TAG[level]}</p>

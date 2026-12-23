@@ -46,10 +46,10 @@ export const sampleTasks = (today: string): DayTask[] => [
 const clock = (today: string, hm: string) => new Date(`${today}T${hm}:00+03:00`).toISOString();
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-/** When to pretend to check in: on time, then one time in each late level. */
+/** When to pretend to check in: in good time, within the 5 minutes, then once in each late level. */
 const TIMES = [
   { value: "08:24", label: "8:24" },
-  { value: "08:32", label: "8:32" },
+  { value: "08:35", label: "8:35" },
   { value: "08:37", label: "8:37" },
   { value: "08:42", label: "8:42" },
   { value: "08:47", label: "8:47" },
@@ -139,7 +139,7 @@ function PracticeDay({ again }: { again: () => void }) {
             ]}
           />
           <Seg<At> label="Check in at" value={arrives} onChange={setArrives} options={[...TIMES]} />
-          <p>Pick a time after 8:30 and check in to see the late warning.</p>
+          <p>Up to 8:35 is fine. Pick a later time and check in to see the warning.</p>
           <div className="nx-btns">
             <Btn quiet grow onClick={again}>Start again</Btn>
             <Btn quiet grow onClick={() => navigate("/")}>Leave practice</Btn>
@@ -157,7 +157,7 @@ function PracticeDay({ again }: { again: () => void }) {
         </Card>
       </div>
       {day.inAt && day.lateMinutes > 0 && !read && (
-        <LateAlert minutes={day.lateMinutes} at={day.inAt} workStart={day.workStart} waiting={day.waiting} before={[{ work_date: workdays[0], check_in_at: clock(workdays[0], "08:43"), late_minutes: 13 }, { work_date: workdays[2], check_in_at: clock(workdays[2], "08:34"), late_minutes: 4 }]} onClose={() => setRead(true)} />
+        <LateAlert minutes={day.lateMinutes} at={day.inAt} workStart={day.workStart} waiting={day.waiting} before={[{ work_date: workdays[0], check_in_at: clock(workdays[0], "08:43"), late_minutes: 13 }, { work_date: workdays[2], check_in_at: clock(workdays[2], "08:37"), late_minutes: 7 }]} onClose={() => setRead(true)} />
       )}
     </Page>
   );

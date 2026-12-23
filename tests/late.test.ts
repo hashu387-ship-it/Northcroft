@@ -3,15 +3,15 @@ import { test } from "node:test";
 import { lateAsk, lateLevel, lateWords, minutesLate } from "../src/next/late.ts";
 
 const at = (hm: string) => `2026-12-24T${hm}+03:00`;
-test("minutes count from 8:31, by Riyadh time", () => {
+test("up to 5 minutes is fine, then every minute since 8:30 counts, by Riyadh time", () => {
   assert.equal(minutesLate(at("08:29:59"), "08:30:00"), 0);
-  assert.equal(minutesLate(at("08:30:59"), "08:30:00"), 0);
-  assert.equal(minutesLate(at("08:31:00"), "08:30:00"), 1);
+  assert.equal(minutesLate(at("08:35:59"), "08:30:00"), 0);
+  assert.equal(minutesLate(at("08:36:00"), "08:30:00"), 6);
   assert.equal(minutesLate(at("09:39:38"), "08:30:00"), 69);
   assert.equal(minutesLate("2026-12-24T05:45:10Z", "08:30:00"), 15);
 });
-test("the four levels", () => {
-  assert.deepEqual([0, 1, 2, 5, 6, 9, 10, 14, 15, 69].map(lateLevel), [0, 1, 1, 1, 2, 2, 3, 3, 4, 4]);
+test("the levels", () => {
+  assert.deepEqual([0, 1, 5, 6, 9, 10, 14, 15, 69].map(lateLevel), [0, 0, 0, 1, 1, 2, 2, 3, 3]);
 });
 test("words", () => {
   assert.equal(lateWords(1), "1 minute");

@@ -9,7 +9,7 @@ import type { RecordPhase } from "@/lib/recordAttendance";
 import { useNow } from "@/pages/attendance/shared";
 import type { Day, DayTask } from "./day";
 import { Icon, Tile } from "./icons";
-import { lateLevel, lateWords, minutesLate } from "./late";
+import { lateWords, minutesLate } from "./late";
 import { Bar, Btn, Card, Sheet, Status, Waiting, hush, say } from "./ui";
 import { dueWords } from "./words";
 
@@ -111,9 +111,9 @@ export function DayCard({ day }: { day: Day }) {
     body = (
       <>
         <div className="nx-r">
-          <Tile n={lateNow ? "alert" : "clock"} tone={lateNow > 5 ? "bad" : lateNow ? "wait" : "good"} />
+          <Tile n={lateNow ? "alert" : "clock"} tone={lateNow ? "bad" : "good"} />
           <div className="nx-g">
-            <h2 className="nx-h2">{lateNow ? <span className="nx-lateness" data-level={lateLevel(lateNow)}>{lateWords(lateNow)} late</span> : "Not checked in yet"}</h2>
+            <h2 className="nx-h2">{lateNow ? <span className="nx-lateness">{lateWords(lateNow)} late</span> : "Not checked in yet"}</h2>
             <p>Work {lateNow ? "started" : "starts"} at {fmtClock(day.workStart)}{lateNow ? ". Check in now." : ""}</p>
           </div>
         </div>
@@ -140,7 +140,7 @@ export function DayCard({ day }: { day: Day }) {
         <Hours day={day} now={now} />
         <div className="nx-btns" style={{ flexWrap: "wrap" }}>
           {day.waiting && <Status kind="wait" icon="offline">On this phone, sends later</Status>}
-          {day.lateMinutes > 0 ? <Status kind={day.lateMinutes > 5 ? "bad" : "wait"}>{fmtMinutes(day.lateMinutes)} late</Status> : !day.waiting && <Status kind="good">On time</Status>}
+          {day.lateMinutes > 0 ? <Status kind="bad">{fmtMinutes(day.lateMinutes)} late</Status> : !day.waiting && <Status kind="good">On time</Status>}
           {day.updateSent && !day.outAt && <Status kind="good">Update sent</Status>}
         </div>
         {!day.outAt && (
