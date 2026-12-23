@@ -193,6 +193,7 @@ function SignoffSection() {
 }
 
 function ManagePerson({ person, onClose }: { person: Profile; onClose: () => void }) {
+  const settings = useSettings().data;
   const me = useMe();
   const toast = useToast();
   const confirm = useConfirm();
@@ -379,7 +380,7 @@ function ManagePerson({ person, onClose }: { person: Profile; onClose: () => voi
               />
             </div>
           )}
-          {!person.attendance_exempt && (
+          {!person.attendance_exempt && settings?.break_rules_on !== false && (
             <div className="setting-row">
               <div className="grow">
                 <b>Follows break rules</b>
