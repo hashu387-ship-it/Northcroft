@@ -20,9 +20,9 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 - No emojis. Plain words. Status is always written, never colour alone.
 - Text 4.5 to 1, large numbers 3 to 1. Touch targets 44 px. Springs 0.45 to 0.6 s, off under reduced motion or the Movement switch.
 - Cards 28, inner panels 18, sheets 34, controls fully round.
-- Every new rule sits under `.nx`, every variable and class starts with `nx`. Old screens shown in the new frame must
-  look as they do today, so no bare element rules (`svg`, `button`, `h1`) may leak out of new screens.
-- The new app is off on a device without `light-dark()`: the old app opens instead.
+- Every new rule sits under `.nx` or `:root[data-nx]`, every variable and class starts with `nx`, so nothing reaches the
+  current app. Old screens in the new frame change only their blue (chosen, main buttons) and the background.
+- The new app is off on a device without `color-mix()`: the old app opens instead.
 - Riyadh time everywhere, through `src/lib/time.ts`.
 - Schema changes by `apply_migration` only, each with its reversal written down.
 
@@ -30,6 +30,8 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 
 - Practice view on his own account for the team member's side. Nothing is saved or sent from it.
 - Quiet rules start for a person when that person gets the new app.
+- 23 December: lunch breaks off for everybody; no break buttons in the new app.
+- 23 December: "use more suitable colours also": one deeper colour per kind of thing, projects in their own colour.
 - 23 December: "Build with Silk", with the colours, icons and movement of the video he sent. Take `BG`, `silk()` and
   `paint()` from the mockup into one file, `backdrop.ts`.
 
@@ -91,7 +93,6 @@ Rules, for people with `new_app` only:
 | Time to check out (5:30 pm) | Sent |
 | Daily update reminders | Not sent; checking out covers it |
 | Lunch message, office check, missed check, 5 minutes left, break 15 minutes over | Not sent |
-| Your break is over | Sent, because they started the break; not counted in the three |
 | Manager's "5 of 7 sent" at 6:00 pm | Sent, as the manager's end of day |
 | Any automatic message after 6:00 pm, or a fourth one that day | Not sent |
 
@@ -119,14 +120,14 @@ Rules, for people with `new_app` only:
 
 ### Task 3: Today, Work, Team
 
-**Files:** Create `src/next/{logic.ts,Today,Decide,Work,Team}.tsx`; modify `src/App.tsx`, `src/pages/Team.tsx` route.
+**Files:** Create `src/next/{words.ts,Today,decide,Work,Team}.tsx`; modify `src/App.tsx`, `src/components/AppPopups.tsx`
+(the pop-ups that repeat what Today shows stay away in the new app).
 
-**Produces in `logic.ts`** (pure, tested): `dayParts(inAt, now, start, end)`, `weekDays(today, workDays)`,
-`arrivals(rows, people, days, leave)`, `draftUpdate(tasks, today)`, `firstDecisions(...)`.
+**Produces in `words.ts`** (pure, tested in `tests/next.test.ts`): `dueWords`, `sinceWords`, `isLate`, `weekOf`.
 
-### Task 4: check in, breaks, check out, practice
+### Task 4: check in, check out, practice
 
-**Files:** Create `src/lib/recordAttendance.ts` (lifted from `CheckInCard`), `src/next/{CheckIn,CheckOut,practice}.tsx`;
+**Files:** Create `src/lib/recordAttendance.ts` (lifted from `CheckInCard`), `src/next/{day.ts,checkin.tsx,practice.tsx}`;
 modify `src/pages/attendance/CheckInCard.tsx` to use it.
 
 - [ ] The old Check in page behaves exactly as before; compare by running the same smoke test on it before and after.
@@ -140,5 +141,5 @@ modify `src/pages/attendance/CheckInCard.tsx` to use it.
 - [ ] Push, wait for READY, set `new_app` on Hassan's row only, confirm the other eight are false.
 
 **Way back:** Settings, Appearance, "New app" off (at once, on that device); or `new_app = false` in the database
-(everywhere); or roll back to deployment `dpl_GRD9JkvR4D7BwnJbyDdNedPMdPMW` (fa5ddb0). Switching the look off on a device
+(everywhere); or roll back to deployment `dpl_ELvxHeo4W9jjHLmyTkkTRN15vPFm` (46b413c). Switching the look off on a device
 does not switch the quiet rules off; those follow the person, in the database.

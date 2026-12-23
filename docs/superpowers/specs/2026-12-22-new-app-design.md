@@ -86,7 +86,9 @@ the week's arrival times, with late ones marked.
   later, or a second slip that week, the manager is told.
 - **Quiet:** at most three automatic messages a day per person (check in, your day, check out), none
   after 6 pm. Messages from people, calls and approvals are not counted.
-- **Lunch office check:** switched off. Start and close break stay for those who go out.
+- **Lunch breaks:** switched off for everybody on 23 December, at the manager's request ("also remove lunch break
+  notification, lunch break check in, check out"). No break buttons in the new app, no lunch messages in either.
+  The way back is Settings, Working hours, "Lunch break rules on". Past breaks stay in the records.
 - The before-8:00 confetti goes. Finishing a target moves the number and the day's bar, and nothing else.
 
 ## What stays, what moves
@@ -121,11 +123,16 @@ sent, with the Silk background behind the glass.
 - **Shapes:** cards 28, inner panels 18, sheets 34, buttons, switches and the bar fully round.
 - **Typeface:** IBM Plex Sans, served from our own site. It is made for business and engineering text: the
   capital I has serifs and the 1 has a foot, so EI-118 and VO-031 cannot be misread, and money figures line up.
-- **Colours:** blue #0087fc, green #32c65c, red #ff333a, orange #fe9f0b, light grey circles #ebebed. The main
-  button is a slightly deeper blue (#2b94ff to #0a6bde) so its white words pass 4.5 to 1.
-- **Colour says what a thing is:** VOs blue, EIs violet, submissions orange, Excel trackers green, attendance
-  green, points amber, thank-yous pink, late red, stuck or waiting orange. Each person has one of six colours for
-  their initials.
+- **Colours:** the video's hues, a step deeper ("use more suitable colours also", 23 December), because white signs
+  on its orange and green were only 2 to 1. Every sign is now 3.3 to 1 or more. The main button runs from #2b94ff to
+  #0a6bde so its white words pass 4.5 to 1.
+- **One colour per kind of thing, the same everywhere:** tasks blue #0a78e6, VOs navy #2f55b8, EIs and new requests
+  violet #7552e0, calendar cyan #0b86b8, leave, time and calls teal #0c8c91, attendance and daily updates green
+  #1c9a4b, Excel its own green #107c41, submissions orange #d96a08, waiting amber #c97a06, workload and points gold
+  #a8760c, announcements and thank-yous rose #c23f93, BOQ bronze #94673c, files slate #5b6472. **Projects use the
+  project's own colour** from its page. **Red #d92d35 is only for late**, deleting and unread badges.
+- **Older screens in the new frame** take the same blue for what is chosen and for main buttons, where the current
+  app uses dark red and navy. The current app itself is unchanged.
 - **Status is always written.** Done, late and waiting show an icon and the word, never colour alone.
 - **People** show their profile photo, or white initials on their colour. No drawn characters.
 - **Icons** are Phosphor Icons (MIT), solid: black on light grey circles, white on a solid colour where the colour
