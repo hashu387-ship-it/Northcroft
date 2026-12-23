@@ -1,6 +1,6 @@
 # New app: design
 
-Status: draft, waiting for the manager's approval. Nothing is built yet.
+Status: approved on 23 December 2026. Release 1 is being built, on the manager's account first.
 Clickable mockup: `2026-12-22-new-app-mockup.html` (sample names and figures).
 
 ## Why
@@ -36,7 +36,7 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 **One list of targets.** Any open VO, EI, submission or task with a person and a date is a target.
 Nobody types it twice: finishing the target moves the VO or EI, and the other way round.
 
-**Four places.** Today, Work, Team, Chat. Search, notifications and settings sit in the header.
+**Four places.** Today, Work, Team, Chat. Search opens out of the bar. Notifications and settings sit in the header.
 
 ### Today
 
@@ -109,26 +109,27 @@ the week's arrival times, with late ones marked.
 
 ## The look
 
-- **Everything is glass:** cards, switches, bottom bar, sheets and messages. Buttons and inner panels are
-  lighter or darker layers with the same lit rim, not a second lens.
+The manager chose it on 23 December: the colours, icons and movement of a Liquid Glass components video he
+sent, with the Silk background behind the glass.
+
+- **Everything is glass:** cards, switches, bottom bar, sheets and messages. White glass by day, smoked black
+  glass with a bright hairline rim at night.
 - **Cards** hold one idea each, the number first and large, then what it means in plain words.
-- **Behind the glass** is Silk: four big flowing sheets in blue and teal with crisp, lit edges, so you can see
-  the glass bend them. Hassan asked for this in place of a plain background. The top stays light by day (deep
-  navy at night) because the greeting sits on it. It is drawn in code, once per screen size, never downloaded.
-- **Shapes:** cards 28, inner panels 18, buttons and switches fully round. No other corner sizes, apart
-  from sheets at 34.
-- **Typeface:** IBM Plex Sans. It is made for business and engineering text: the capital I has serifs and
-  the 1 has a foot, so EI-118 and VO-031 cannot be misread, and money figures line up. Figtree and Red Hat
-  Display are in the mockup only so he can compare; the app ships with one.
-- **Colour says what a thing is.** Each kind of work has one colour and one icon everywhere: VOs blue, EIs
-  teal, submissions violet, Excel trackers green, attendance green, points gold, thank-yous rose, waiting
-  on someone orange. Each project has its own colour for its icon and its bars, and each person for their
-  initials. The main button is blue.
-- **Status is always written.** Done, late and waiting show an icon and the word in a tinted label, never
-  colour alone.
+- **Behind the glass** is Silk: four flowing sheets with crisp, lit edges, so the glass can be seen bending them.
+  Sea and sand colours by day, black and deep blue at night. The top stays quiet because the greeting sits on it.
+  It is drawn in code, once per screen size, never downloaded.
+- **Shapes:** cards 28, inner panels 18, sheets 34, buttons, switches and the bar fully round.
+- **Typeface:** IBM Plex Sans, served from our own site. It is made for business and engineering text: the
+  capital I has serifs and the 1 has a foot, so EI-118 and VO-031 cannot be misread, and money figures line up.
+- **Colours:** blue #0087fc, green #32c65c, red #ff333a, orange #fe9f0b, light grey circles #ebebed. The main
+  button is a slightly deeper blue (#2b94ff to #0a6bde) so its white words pass 4.5 to 1.
+- **Colour says what a thing is:** VOs blue, EIs violet, submissions orange, Excel trackers green, attendance
+  green, points amber, thank-yous pink, late red, stuck or waiting orange. Each person has one of six colours for
+  their initials.
+- **Status is always written.** Done, late and waiting show an icon and the word, never colour alone.
 - **People** show their profile photo, or white initials on their colour. No drawn characters.
-- **Icons** are Phosphor Icons (MIT): solid white on a coloured tile for things, two-tone in the bottom
-  bar, solid for the open tab. No other icon set is mixed in.
+- **Icons** are Phosphor Icons (MIT), solid: black on light grey circles, white on a solid colour where the colour
+  means something. At night the circles become rounded squares of dark glass. No other icon set is mixed in.
 - **Wide screens** use two or three columns of the same cards, not a stretched phone.
 
 ### How the glass works
@@ -153,9 +154,10 @@ the week's arrival times, with late ones marked.
 
 ### Movement
 
-Only where it explains something, and under a third of a second: a pressed button gives slightly, a sheet
-slides up and follows the finger down, today's bar grows when a target is finished. Tabs change at once.
-Nothing loops. All of it is off under reduced motion.
+Springs, measured from the video: buttons and switches settle in 0.45 s, sheets and folds in 0.54 s, the bar in
+0.6 s. The highlight slides to the tab that was tapped, the search button opens out of the bar into a field, a
+switch slides, a sheet follows the finger down. Nothing loops except a small spinner while something is sending.
+All of it is off with the Movement switch, or when the phone asks for reduced motion.
 
 ## Order of release
 

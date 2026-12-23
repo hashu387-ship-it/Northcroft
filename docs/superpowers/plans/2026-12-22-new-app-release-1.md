@@ -18,8 +18,11 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 - Every push deploys production. Nothing may change for anyone whose `new_app` is false.
 - New dependency: `@fontsource/ibm-plex-sans` only. Icons are copied paths from Phosphor Icons 2.1.1 (MIT).
 - No emojis. Plain words. Status is always written, never colour alone.
-- Text 4.5 to 1, large numbers 3 to 1. Touch targets 44 px. Motion under 0.3 s, off under reduced motion.
+- Text 4.5 to 1, large numbers 3 to 1. Touch targets 44 px. Springs 0.45 to 0.6 s, off under reduced motion or the Movement switch.
 - Cards 28, inner panels 18, sheets 34, controls fully round.
+- Every new rule sits under `.nx`, every variable and class starts with `nx`. Old screens shown in the new frame must
+  look as they do today, so no bare element rules (`svg`, `button`, `h1`) may leak out of new screens.
+- The new app is off on a device without `light-dark()`: the old app opens instead.
 - Riyadh time everywhere, through `src/lib/time.ts`.
 - Schema changes by `apply_migration` only, each with its reversal written down.
 
@@ -27,7 +30,19 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 
 - Practice view on his own account for the team member's side. Nothing is saved or sent from it.
 - Quiet rules start for a person when that person gets the new app.
-- Background: Silk (he asked for a design that can be seen through the glass). Take `BG`, `silk()` and `paint()` from the mockup into one file, `backdrop.ts`.
+- 23 December: "Build with Silk", with the colours, icons and movement of the video he sent. Take `BG`, `silk()` and
+  `paint()` from the mockup into one file, `backdrop.ts`.
+
+## Order, and what must not break
+
+1. The check-in move is its own commit with nothing else in it. It is the only change to code the team runs every
+   morning, so it is pushed outside 8 to 9 am and 5 to 6:30 pm Riyadh.
+2. The new frame is chosen in `Gate`, beside `AppShell`, and must do everything `AppShell` does behind the screen:
+   live updates, online tracking, service worker, badge, offline sending, calls, iPhone and Android parts, Face ID,
+   search, person cards, menus, pop-ups, the update bar, the password and profile set-up gates.
+3. `notify()` decides from the message type, its title, the time and today's count, in one pure function that can be
+   tested minute by minute. Types it does not know are sent as they are today.
+4. Going live: code first, then the migration, then the switch on Hassan's row.
 
 ## Review focus
 
@@ -36,6 +51,7 @@ Recording a check-in stays one piece of code, lifted out of the old card and use
 3. A page taller than the canvas limit, or a phone without WebGL 2: plain readable cards, not a blank page.
 4. A manager who may not see times (Fawaz) must not see arrival times, and a member must not get them from the database.
 5. Leaving the practice view by any route leaves no trace in the database.
+6. More than 16 cards on a page: only the ones on screen are counted, so none is left as bare words on Silk.
 
 ## Where each card on the old Home goes
 
@@ -63,7 +79,7 @@ account picture. Old screens open inside the new frame with a back button and th
 
 **Files:** Create `supabase/migrations/0067_new_app_and_quiet_rules.sql`, `supabase/rollback/0067_down.sql`.
 
-**Produces:** `profiles.new_app boolean not null default false`; `is_quiet_type(text)`; `day_lines` table;
+**Produces:** `profiles.new_app boolean not null default false`; `quiet_choice(type, title, local time, sent today)`; `day_lines` table;
 `send_your_day(timestamptz)`; `team_in_today()` returning `(user_id uuid, state text)`; `undo_check_out()`.
 
 Rules, for people with `new_app` only:
@@ -98,7 +114,7 @@ Rules, for people with `new_app` only:
 - `Page({ children })`: puts the glass canvas behind its cards.
 
 - [ ] Logic tests first (`tests/next.test.ts`, run by `node --test`), then the parts.
-- [ ] Glass is off (plain cards) without WebGL 2, over 16 cards on screen, or when the person picks Solid.
+- [ ] Glass is off (plain cards) without WebGL 2, with over 16 cards in view at once, or when the person picks Solid.
 - [ ] A person can go back to the old app at any time in Settings, Appearance.
 
 ### Task 3: Today, Work, Team
@@ -124,4 +140,5 @@ modify `src/pages/attendance/CheckInCard.tsx` to use it.
 - [ ] Push, wait for READY, set `new_app` on Hassan's row only, confirm the other eight are false.
 
 **Way back:** Settings, Appearance, "New app" off (at once, on that device); or `new_app = false` in the database
-(everywhere); or roll back to deployment `dpl_DqNLucNdjdhyF6Zq4DXX2cMYgqRD` (55300c2).
+(everywhere); or roll back to deployment `dpl_GRD9JkvR4D7BwnJbyDdNedPMdPMW` (fa5ddb0). Switching the look off on a device
+does not switch the quiet rules off; those follow the person, in the database.
