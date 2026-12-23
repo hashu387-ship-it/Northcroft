@@ -4,6 +4,7 @@
 //
 // A VO's status is the tracker's own words (log_status: "Closed", "In Progress", "Duplicated under
 // EI-210"). Those fall into seven groups (voBucket), the same seven the tracker's Summary counts.
+import { bucketOfStatus, type VoBucket } from "@/lib/volog-status";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "./supabase";
 import { todayISO } from "./time";
@@ -20,7 +21,8 @@ export function latestRound(v: Pick<Variation, "submissions">): VoSubmission | n
 
 /* ------------------------------------------------------------------ status */
 
-export type VoBucket = "completed" | "in_progress" | "closed" | "open" | "rejected" | "duplicated" | "reference";
+export type { VoBucket } from "@/lib/volog-status";
+export { bucketOfStatus } from "@/lib/volog-status";
 
 /** The seven groups, in the order of the tracker's Status Summary. */
 export const VO_BUCKETS: VoBucket[] = ["completed", "in_progress", "closed", "open", "rejected", "duplicated", "reference"];
@@ -36,7 +38,7 @@ export const VO_BUCKET: Record<VoBucket, { label: string; long: string; tone: st
 };
 
 /** The statuses the tracker uses, offered in the VO form (anything else can be typed). */
-export const VO_LOG_STATUSES = ["Open", "In Progress", "Completed", "Closed", "Rejected & Closed", "Duplicated under EI-", "Superseded by EI-", "Required to send a letter", "Reference"];
+export const VO_LOG_STATUSES = ["Open", "In Progress", "Under Preparation", "Ready for Submission", "Completed", "Submitted", "Closed", "Rejected & Closed", "Duplicated under EI-", "Superseded by EI-", "Required to send a letter", "Reference"];
 export const VO_PREPARED_BY = ["Northcroft QS", "Salam", "Reference"];
 export const VO_CHANGE_TYPES = ["Addition", "Omission", "Addition and omission", "Design change"];
 
@@ -53,19 +55,6 @@ const STAGE_BUCKET: Record<VoStatus, VoBucket> = {
   withdrawn: "duplicated",
   disputed: "open",
 };
-
-/** Which of the seven groups a status in the tracker's words belongs to. */
-export function bucketOfStatus(logStatus: string | null | undefined): VoBucket | null {
-  const s = (logStatus ?? "").trim().toLowerCase();
-  if (!s) return null;
-  if (s.startsWith("reference")) return "reference";
-  if (s.includes("reject")) return "rejected";
-  if (s.includes("duplicat") || s.includes("supersed")) return "duplicated";
-  if (s.startsWith("completed")) return "completed";
-  if (s.includes("in progress")) return "in_progress";
-  if (s.startsWith("closed")) return "closed";
-  return "open";
-}
 
 export function voBucket(v: Pick<Variation, "log_status" | "status">): VoBucket {
   return bucketOfStatus(v.log_status) ?? STAGE_BUCKET[v.status] ?? "open";
