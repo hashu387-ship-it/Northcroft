@@ -253,6 +253,7 @@ function Plan({ t, next }: { t: Target; next: Target | null }) {
   const { canAssign } = useAuth();
   const today = todayISO();
   const free = t.kind === "free";
+  const send = t.kind === "send" || (free && voBucket(t.vo) === "completed");
   const team = teams.team(t.vo.project_id);
   const start = t.people.length ? t.people : team;
   const [open, setOpen] = useState(free);
@@ -270,13 +271,13 @@ function Plan({ t, next }: { t: Target; next: Target | null }) {
       if (e) throw e;
       await invalidate("tasks", "submissions", "variations", "activity");
       setOpen(false);
-      say(`${t.ref} is ${t.kind === "send" || (free && voBucket(t.vo) === "completed") ? "to be submitted" : "due"} by ${dayWords(due)}. ${who.length === 1 ? "They have" : "The team has"} been told`);
+      say(`${t.ref} is ${send ? "to be submitted" : "due"} by ${dayWords(due)}. ${who.length === 1 ? "They have" : "The team has"} been told`);
     }, errorMessage);
   if (!open) return <Btn quiet wide icon="cal" onClick={() => setOpen(true)}>Change the date or people</Btn>;
   return (
     <div className="nx-well" style={{ display: "grid", gap: 12, padding: 16 }}>
       <label style={{ display: "grid", gap: 7 }}>
-        <b>{t.kind === "send" ? "Submit by" : "Due on"}</b>
+        <b>{send ? "Submit by" : "Due on"}</b>
         <input type="date" value={due} min={t.due && t.due < today ? undefined : today} onChange={(e) => (setError(null), setDue(e.target.value))} />
         {due && (weekend ? <small className="nx-wait-t">{fmtDate(due, { weekday: "long", day: "numeric", month: "long" })}, a weekend</small> : <small>{fmtDate(due, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</small>)}
         {next && <small>The same people's next one is {next.ref}, {byWords(next)}.</small>}
@@ -320,7 +321,8 @@ export function useEiSheet(all: Target[]) {
 
 /* ---------------------------------------------------------------- cards on Today and Work */
 
-const running = (t: Target) => t.kind === "work" && t.pace.state !== "ahead" && t.pace.state !== "review" && t.pace.state !== "hold";
+/** Under way. Being checked is not; already submitted with its task still open is, so somebody closes it. */
+const running = (t: Target) => t.kind === "work" && t.pace.state !== "ahead" && t.pace.state !== "hold" && t.task?.status !== "in_review";
 
 /** Someone's own targets: what's under way, what goes in, what's after, then any other tasks. */
 export function MyTargets({ onAdd }: { onAdd: () => void }) {

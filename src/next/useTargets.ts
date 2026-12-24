@@ -91,11 +91,14 @@ export function useTargets() {
       const plans = canAssign || teams.leader(vo.project_id) === me.id;
       const from = starts.get(vo.id) ?? today;
       const due = task ? task.due_date : sub ? sub.due_on : null;
-      const pace: Pace = task
+      // The log says it has gone in, but its task is still open: nothing is late, it only needs closing.
+      const pace: Pace = task && task.status !== "in_review" && bucket === "closed"
+        ? { state: "review", expected: 0, week: 0, words: "Submitted. The task is still open" }
+        : task
         ? paceOf(planned(task), from, today, week)
         : { state: !sub ? "undated" : sub.due_on < today ? "late" : "ontrack", expected: 0, week: 0, words: sub ? dueWords(sub.due_on, today) : "No date yet" };
       return [{
-        id: vo.id, kind, vo, ref: refOf(vo), subject: subjectOf(vo, task, sub), project: projects.get(vo.project_id),
+        id: vo.id, kind, vo, ref: refOf(vo), subject: subjectOf(vo, task ?? tasks.data.find((t) => t.variation_id === vo.id), sub), project: projects.get(vo.project_id),
         people, due, from, progress: task?.progress ?? 0, task, sub, pace, late: pace.state === "late",
         mine: people.includes(me.id), told: plans || people.includes(me.id), plans,
       }];
