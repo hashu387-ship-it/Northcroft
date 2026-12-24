@@ -316,22 +316,22 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx-glass.panel::before { background: var(--nx-float-solid); }
 :root[data-nx-bend] .nx-glass.panel::before { inset: 0; filter: none; background: var(--nx-float-solid); }
 
-.nx-dock { --dw: min(100vw - 32px, 414px); position: fixed; z-index: 40; left: 0; right: 0; bottom: calc(max(14px, var(--safe-bottom)) + var(--kb, 0px)); display: flex; justify-content: center; gap: 10px; padding-inline: 16px; pointer-events: none; }
-.nx-tabs { display: grid; grid-template-columns: repeat(4, 1fr); width: calc(var(--dw) - 78px); height: 68px; padding: 6px; flex: none; isolation: isolate; }
+.nx-dock { --dw: min(100vw - 24px, 560px); --fw: 60px; position: fixed; z-index: 40; left: 0; right: 0; bottom: calc(max(14px, var(--safe-bottom)) + var(--kb, 0px)); display: flex; justify-content: center; gap: 8px; padding-inline: 12px; pointer-events: none; }
+.nx-tabs { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); width: calc(var(--dw) - var(--fw) - 8px); height: 66px; padding: 5px; flex: none; isolation: isolate; }
 .nx-tabs a { position: relative; z-index: 1; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 13px; font-weight: 500; border-radius: 28px; color: var(--nx-ink); -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .nx-tabs .nx-i { width: 25px; height: 25px; }
 .nx-tabs a.on { color: var(--nx-link); font-weight: 600; }
-.nx-pill { position: absolute; z-index: 0; left: 6px; top: 6px; bottom: 6px; width: calc((100% - 12px) / 4); border-radius: 28px; background: var(--nx-pill); box-shadow: var(--nx-rim); translate: calc(var(--at, 0) * 100%) 0; transition: translate 0.6s var(--nx-sb), opacity 0.2s; }
+.nx-pill { position: absolute; z-index: 0; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / var(--n)); border-radius: 28px; background: var(--nx-pill); box-shadow: var(--nx-rim); translate: calc(var(--at, 0) * 100%) 0; transition: translate 0.6s var(--nx-sb), opacity 0.2s; }
 .nx-tabs.none .nx-pill { opacity: 0; }
 .nx-tabs .nx-badge { top: 1px; right: auto; left: calc(50% + 8px); }
-.nx-find { width: 68px; height: 68px; display: flex; align-items: center; flex: none; isolation: isolate; }
-.nx-find > button { width: 68px; height: 68px; display: grid; place-items: center; flex: none; border-radius: 34px; position: relative; z-index: 1; }
+.nx-find { width: var(--fw); height: 66px; display: flex; align-items: center; flex: none; isolation: isolate; }
+.nx-find > button { width: var(--fw); height: 66px; display: grid; place-items: center; flex: none; border-radius: 34px; position: relative; z-index: 1; }
 .nx-find > button .nx-i { width: 26px; height: 26px; }
 .nx-find input[type="search"] { flex: 1; height: 52px; background: none; box-shadow: none; padding: 0 20px 0 0; margin-left: -16px; outline: 0; font-size: 17px; position: relative; z-index: 1; }
 .nx-find input::-webkit-search-cancel-button { display: none; }
 .nx-tabs, .nx-find { transition: width 0.6s var(--nx-sb); }
-.nx-dock.finding .nx-tabs { width: 68px; grid-template-columns: 1fr; }
-.nx-dock.finding .nx-find { width: calc(var(--dw) - 78px); }
+.nx-dock.finding .nx-tabs { width: var(--fw); grid-template-columns: 1fr; }
+.nx-dock.finding .nx-find { width: calc(var(--dw) - var(--fw) - 8px); }
 .nx-dock.finding .nx-tabs a:not(.keep), .nx-dock.finding .nx-tabs span, .nx-dock.finding .nx-pill, .nx-dock.finding .nx-tabs .nx-badge { display: none; }
 .nx-hits { position: absolute; bottom: 80px; width: var(--dw); max-height: min(56dvh, 460px); overflow-y: auto; border-radius: 28px; padding: 10px; scrollbar-width: none; }
 .nx-hits .nx-row { position: relative; z-index: 1; padding: 9px 10px; min-height: 56px; }

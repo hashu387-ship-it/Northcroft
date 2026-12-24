@@ -1,4 +1,4 @@
-// The bar at the bottom of every screen: Today, Work, Team, Chat, and a search that opens out of it.
+// The bar at the bottom of every screen: Today, Work, VOs, Times, Team, Chat, and a search that opens out of it.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import clsx from "clsx";
@@ -8,10 +8,13 @@ import { openSearch, rememberSearch, useDebounced, useSearch, type SearchHit, ty
 import { Icon, Tile, type IconName, type Tone } from "./icons";
 import { bend } from "./lens";
 
-const TABS: { to: string; label: string; icon: IconName; at: RegExp }[] = [
+const TABS: { to: string; label: string; says?: string; icon: IconName; at: RegExp }[] = [
   { to: "/", label: "Today", icon: "today", at: /^\/(practice|calendar|updates)?(\/|$)/ },
-  { to: "/work", label: "Work", icon: "work", at: /^\/(work|my-tasks|tasks|projects|vo-log|submissions|trackers|time|week|workload|files|share)(\/|$)/ },
-  { to: "/team", label: "Team", icon: "team", at: /^\/(team|people|announcements|attendance)(\/|$)/ },
+  { to: "/work", label: "Work", icon: "work", at: /^\/(work|my-tasks|tasks|projects|submissions|trackers|time|week|workload|files|share)(\/|$)/ },
+  { to: "/vo-log", label: "VOs", icon: "vo", at: /^\/(vo-log|vo-amounts)(\/|$)/ },
+  // "Attendance" doesn't fit six across on a phone; the page keeps its full name.
+  { to: "/attendance", label: "Times", says: "Times, attendance", icon: "times", at: /^\/attendance(\/|$)/ },
+  { to: "/team", label: "Team", icon: "team", at: /^\/(team|people|announcements)(\/|$)/ },
   { to: "/chats", label: "Chat", icon: "chat", at: /^\/(chats?|calls?)(\/|$)/ },
 ];
 /** Which tab a screen belongs to. Inbox, Settings and Account belong to none. */
@@ -96,7 +99,7 @@ export function Dock({ path, chats }: { path: string; chats: number }) {
 
   return (
     <div ref={dock} className={clsx("nx nx-dock", finding && "finding", moving && "moving")}>
-      <nav className={clsx("nx-glass nx-tabs", at < 0 && "none")} aria-label="Main" style={{ ["--at" as string]: Math.max(0, at) }}>
+      <nav className={clsx("nx-glass nx-tabs", at < 0 && "none")} aria-label="Main" style={{ ["--n" as string]: TABS.length, ["--at" as string]: Math.max(0, at) }}>
         <i className="nx-pill" aria-hidden />
         {TABS.map((t, i) => {
           const on = i === at;
@@ -106,7 +109,7 @@ export function Dock({ path, chats }: { path: string; chats: number }) {
               to={t.to}
               className={clsx(on && "on", (on || (at < 0 && i === 0)) && "keep")}
               aria-current={on ? "page" : undefined}
-              aria-label={t.label === "Chat" && chats ? `Chat, ${chats} unread` : t.label}
+              aria-label={t.label === "Chat" && chats ? `Chat, ${chats} unread` : (t.says ?? t.label)}
               onClick={(e) => {
                 // While searching, the bar's one button closes the search.
                 if (finding) (e.preventDefault(), find(false));

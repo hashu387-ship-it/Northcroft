@@ -49,7 +49,7 @@ export default function Attendance() {
 
   if (me.attendance_times === false)
     return (
-      <Page title="Attendance" back={back}>
+      <Page title="Attendance">
         <div className="attendance-grid">
           <FixesToAnswerCard />
           <LeaveToApproveCard />
@@ -92,7 +92,7 @@ export default function Attendance() {
   const asked = params.get("new") === "leave" ? "leave" : (params.get("tab") as Tab | null);
   const tab = tabs.some((t) => t.value === asked) ? asked! : tabs[0].value;
   return (
-    <Page title="Attendance" back={back}>
+    <Page title="Attendance">
       <div className="nx-view">
         <Seg<Tab> label="Attendance" value={tab} options={tabs} onChange={(t) => setParams({ tab: t }, { replace: true })} />
       </div>
