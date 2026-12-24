@@ -20,10 +20,11 @@
 
 - `tasks.variation_id`, set for the 13 by project and number. One date: changing the task's date changes the EI's expected date, and the other way round.
 - Only a planner changes the date of an EI's task: managers and seniors, or the leader of that project. Everyone else is told who plans it.
-- `plan_target(p_task, p_due, p_people)`: the date and who has which step in one go, one message per person.
+- `plan_vo(p_variation, p_due, p_people, p_title)`: the date and people of an EI in one go, one message per person. An
+  EI being prepared gets a task if it has none; a ready one gets a submit-by date.
 - `move_target(p_task, p_progress)`: anyone on the task, 0 to 95. Handing in stays with the check-out update and the task page, so a slip of the thumb never sends work to be checked.
 - When Hassan approves an EI's task, its VO moves to "Ready for Submission"; opened again, it goes back. When a ready VO's submission is marked sent, its status becomes "Submitted"; opened again, it goes back.
-- Submission reminders: one message per person for a day, however many are due on it.
+- A leader moving a date tells Hassan once. Reminders are already gathered into one morning message (0067).
 
 ## Pace, in the app (`src/next/target.ts`, tested)
 
