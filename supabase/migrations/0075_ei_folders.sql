@@ -126,7 +126,7 @@ begin
   if a.ei_folder is distinct from p_folder then
     update public.attachments set ei_folder = p_folder where id = a.id;
     insert into public.activity (project_id, entity, entity_id, actor_id, action, details)
-    values (a.project_id, 'variation', a.variation_id, auth.uid(), 'file_moved', jsonb_build_object('name', a.name, 'folder', p_folder));
+    values (a.project_id, 'variation', a.variation_id, auth.uid(), 'file_moved', jsonb_build_object('name', a.name, 'folder', p_folder, 'vo_number', (select vo_number from public.variations where id = a.variation_id)));
   end if;
 end $$;
 revoke execute on function public.move_ei_file(uuid, text) from public, anon;
@@ -162,7 +162,8 @@ begin
      and exists (select 1 from public.variations where id = old.variation_id) then
     insert into public.activity (project_id, entity, entity_id, actor_id, action, details)
     values (old.project_id, 'variation', old.variation_id, auth.uid(), 'file_removed',
-            jsonb_build_object('name', old.name, 'folder', case when old.vo_round is null then coalesce(old.ei_folder, 'docs') when old.vo_side = 'assessment' then 'reply' else 'sent' end));
+            jsonb_build_object('name', old.name, 'folder', case when old.vo_round is null then coalesce(old.ei_folder, 'docs') when old.vo_side = 'assessment' then 'reply' else 'sent' end,
+              'vo_number', (select vo_number from public.variations where id = old.variation_id)));
   end if;
   return null;
 end $$;

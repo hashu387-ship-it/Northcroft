@@ -185,6 +185,10 @@ export function Days({ days, label }: { days: { name: string; count: number; due
 
 /** The app's own sheet (drag down to close, Escape, calls ring over it) in the new glass. */
 export function Sheet(p: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode }) {
+  // An earlier message would sit on top of its buttons.
+  useEffect(() => {
+    if (p.open) hush();
+  }, [p.open]);
   return <BaseSheet {...p} className="nx nx-sheet" />;
 }
 

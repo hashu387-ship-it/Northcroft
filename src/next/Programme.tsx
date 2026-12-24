@@ -1,7 +1,7 @@
 // The programme: every EI with its window, how far it is and today, on one scale, like the programme on
-// a site office wall. By project or by date, yours or the whole team's. Tap one to move it or plan it.
-import { useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+// a site office wall. By project or by date, yours or the whole team's. Tap one to open its page.
+import { useMemo } from "react";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { usePeople } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { useProjectTeams } from "@/lib/projectTeam";
@@ -9,8 +9,9 @@ import { errorMessage } from "@/lib/supabase";
 import { todayISO } from "@/lib/time";
 import { Mark } from "./icons";
 import { shortDay, type Axis } from "./target";
-import { Lane, PaceChip, Scale, byWords, programmeAxis, useEiSheet } from "./targets";
+import { Lane, PaceChip, Scale, byWords, programmeAxis } from "./targets";
 import { Card, Page, Seg, Status, Waiting } from "./ui";
+import { eiPath } from "./useEi";
 import { useTargets, type Target } from "./useTargets";
 import { count } from "./words";
 
@@ -27,19 +28,10 @@ export default function Programme() {
   const who: Who = has && params.get("who") !== "team" ? "mine" : "team";
   const by: By = params.get("by") === "date" ? "date" : "project";
   const q = useTargets();
-  const s = useEiSheet(q.list);
-  const [asked, setAsked] = useState(false);
-  // A link to one EI opens it once.
-  const link = params.get("ei");
-  if (link && !asked && !q.loading) {
-    setAsked(true);
-    s.open({ id: link });
-  }
   const set = (k: string, v: string | null) => {
     const p = new URLSearchParams(params);
     if (v) p.set(k, v);
     else p.delete(k);
-    p.delete("ei");
     setParams(p, { replace: true });
   };
   const list = q.list.filter((t) => t.kind !== "free" && (who === "team" || t.mine));
@@ -57,6 +49,9 @@ export default function Programme() {
   const late = list.filter((t) => t.late).length;
   const behind = list.filter((t) => t.told && (t.pace.state === "behind" || t.pace.state === "quiet")).length;
   const back = () => (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0 ? go(-1) : go("/work"));
+  // A link to one EI from before it had its own page.
+  const link = params.get("ei");
+  if (link) return <Navigate to={eiPath(link)} replace />;
   return (
     <Page plain title="Programme" sub="Every EI with its date" back={back}>
       <div className="nx-bar2">
@@ -75,16 +70,16 @@ export default function Programme() {
             {behind ? `, ${behind} behind or without progress` : ""}
           </p>
           <div className="nx-cols two">
-            {groups.map(([k, ts]) => <Group key={k} name={k} by={by} list={ts} axis={axis} today={today} onOpen={s.open} />)}
+            {groups.map(([k, ts]) => <Group key={k} name={k} by={by} list={ts} axis={axis} today={today} />)}
             {free.length > 0 && (
               <Card>
                 <div className="nx-hd"><h2>Without a date</h2><Status>{free.length}</Status></div>
                 <div className="nx-list">
                   {free.map((t) => (
-                    <button key={t.id} type="button" className="nx-row nx-prog" onClick={() => s.open(t)}>
+                    <Link key={t.id} className="nx-row nx-prog" to={eiPath(t.id)}>
                       <span className="nx-hd"><b>{t.ref} {t.subject}</b></span>
                       <small>{t.project?.name}, {t.plans ? "tap to set its date and people" : "no date yet"}</small>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               </Card>
@@ -103,12 +98,11 @@ export default function Programme() {
           </div>
         </>
       )}
-      {s.sheet()}
     </Page>
   );
 }
 
-function Group({ name, by, list, axis, today, onOpen }: { name: string; by: By; list: Target[]; axis: Axis; today: string; onOpen: (t: Target) => void }) {
+function Group({ name, by, list, axis, today }: { name: string; by: By; list: Target[]; axis: Axis; today: string }) {
   const people = usePeople();
   const teams = useProjectTeams();
   const project = by === "project" ? list[0].project : undefined;
@@ -128,7 +122,7 @@ function Group({ name, by, list, axis, today, onOpen }: { name: string; by: By; 
         <Scale axis={axis} today={today} />
         <div className="nx-list">
           {list.map((t, i) => (
-            <button key={t.id} type="button" className="nx-row nx-prog" onClick={() => onOpen(t)} aria-label={`${t.ref} ${t.subject}, ${byWords(t)}${t.kind === "work" ? `, ${t.progress}%` : ""}`}>
+            <Link key={t.id} className="nx-row nx-prog" to={eiPath(t.id)} aria-label={`${t.ref} ${t.subject}, ${byWords(t)}${t.kind === "work" ? `, ${t.progress}%` : ""}`}>
               <span className="nx-hd">
                 <b>{t.ref} <span>{t.subject}</span></b>
                 {t.kind === "work" && <b className="nx-n">{t.progress}%</b>}
@@ -138,7 +132,7 @@ function Group({ name, by, list, axis, today, onOpen }: { name: string; by: By; 
                 <small className={t.late ? "nx-bad" : undefined}>{by === "date" && t.project ? `${t.project.name}, ` : ""}{byWords(t)}</small>
                 <PaceChip t={t} />
               </span>
-            </button>
+            </Link>
           ))}
         </div>
       </div>

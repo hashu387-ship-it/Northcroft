@@ -42,6 +42,8 @@ export interface UploadTarget {
   variationId?: string | null;
   voRound?: string | null;
   voSide?: "sent" | "assessment" | null;
+  /** The EI's folder it goes in: "docs" (EI documents) or "work" (Working). */
+  eiFolder?: "docs" | "work" | null;
   /** A file on an announcement. */
   announcementId?: string | null;
   /** A file on a leave request: kept under leave/<id>/, seen only by the person and managers. */
@@ -110,6 +112,7 @@ async function saveFile(file: File, opts: UploadTarget): Promise<Attachment> {
       leave_id: opts.taskId || opts.variationId || opts.announcementId ? null : opts.leaveId ?? null,
       project_folder_id: opts.projectFolderId ?? null,
       ...(opts.submissionId ? { submission_id: opts.submissionId } : {}),
+      ...(opts.variationId && !opts.taskId && !opts.voRound && opts.eiFolder ? { ei_folder: opts.eiFolder } : {}),
       uploaded_by: opts.userId,
     })
     .select()
@@ -394,6 +397,7 @@ export async function saveNewVersion(
     variationId?: string | null;
     voRound?: string | null;
     voSide?: "sent" | "assessment" | null;
+    eiFolder?: "docs" | "work" | null;
     submissionId?: string | null;
   } = {
     taskId: original.task_id,
@@ -404,6 +408,7 @@ export async function saveNewVersion(
     variationId: original.task_id ? null : original.variation_id ?? null,
     voRound: original.task_id ? null : original.vo_round ?? null,
     voSide: original.task_id ? null : original.vo_side ?? null,
+    eiFolder: original.ei_folder ?? null,
   };
   let commentId: string | null = null;
 

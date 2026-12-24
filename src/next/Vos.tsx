@@ -1,5 +1,5 @@
 // VOs: Northcroft's EIs and VOs, sorted by what matters now: the date, the amount, the project or the
-// stage. Tap one to move it, plan it or mark it submitted. The full log, with its Excel, is one tap away.
+// stage. Tap one to open its page. The full log, with its Excel, is one tap away.
 import { useMemo, useState } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { usePeople, useProjectMap } from "@/lib/api";
@@ -11,8 +11,9 @@ import { useVariations } from "@/pages/project/api";
 import { amountText, shortAmount, shortSubject } from "./figures";
 import { Icon, Mark } from "./icons";
 import { shortDay } from "./target";
-import { PaceChip, byWords, useEiSheet } from "./targets";
+import { PaceChip, byWords } from "./targets";
 import { Card, List, Page, Row, Seg, Waiting } from "./ui";
+import { eiPath, useDriveFolders } from "./useEi";
 import { refOf, useTargets, type Target } from "./useTargets";
 import { count } from "./words";
 
@@ -46,20 +47,24 @@ interface Line {
 
 export default function Vos() {
   const { search } = useLocation();
-  // Links into the log from before (a VO, a view, a filter) open the full log.
+  const p = new URLSearchParams(search);
+  // Links from before: one EI opens its page; a view or a filter opens the full log.
+  if (p.get("vo") && !p.has("view")) return <Navigate to={eiPath(p.get("vo")!)} replace />;
   if (search) return <Navigate to={`/vo-log/full${search}`} replace />;
   return <Front />;
 }
 
 const kept = "nx-vo-sort";
+/** The stage picked, kept while an EI is open so coming back shows the same list. */
+let lastStage: QsStage | null = null;
 function Front() {
   const projects = useProjectMap();
   const log = useVariations();
   const money = useVoAmounts();
   const targets = useTargets();
-  const s = useEiSheet(targets.list);
+  useDriveFolders();
   const [sort, setSort] = useState<Sort>(() => (SORTS.some((x) => x.value === localStorage.getItem(kept)) ? (localStorage.getItem(kept) as Sort) : "date"));
-  const [stage, setStage] = useState<QsStage | null>(null);
+  const [stage, setStage] = useState<QsStage | null>(lastStage);
   const lines = useMemo<Line[]>(() => {
     const worth = new Map(money.groups.flatMap((g) => g.rows).filter((r) => r.vo).map((r) => [r.vo!.id, r]));
     const goal = new Map(targets.list.map((t) => [t.id, t]));
@@ -105,7 +110,7 @@ function Front() {
               </div>
               <div className="nx-picks" role="group" aria-label="Show one stage">
                 {stages.map((x) => (
-                  <button key={x.k} type="button" aria-pressed={stage === x.k} onClick={() => setStage(stage === x.k ? null : x.k)}>
+                  <button key={x.k} type="button" aria-pressed={stage === x.k} onClick={() => setStage((lastStage = stage === x.k ? null : x.k))}>
                     <i style={{ ["--c" as string]: STAGE[x.k].colour }} />
                     {STAGE[x.k].label} <b className="nx-n">{x.n}</b>
                   </button>
@@ -128,19 +133,18 @@ function Front() {
                   <span className="side nx-n">{count(g.list.length, "EI")}{g.sum ? `, ${shortAmount(g.sum)}` : ""}</span>
                 </div>
                 <List>
-                  {g.list.map((l) => <VoRow key={l.id} l={l} project={sort === "project" ? undefined : projects.get(l.vo.project_id)} showStage={sort !== "stage"} onOpen={() => s.open(l)} />)}
+                  {g.list.map((l) => <VoRow key={l.id} l={l} project={sort === "project" ? undefined : projects.get(l.vo.project_id)} showStage={sort !== "stage"} />)}
                 </List>
               </Card>
             ))}
           </div>
         </>
       )}
-      {s.sheet(lines.find((l) => l.id === s.id)?.vo)}
     </Page>
   );
 }
 
-function VoRow({ l, project, showStage, onOpen }: { l: Line; project?: { name: string; color: string }; showStage: boolean; onOpen: () => void }) {
+function VoRow({ l, project, showStage }: { l: Line; project?: { name: string; color: string }; showStage: boolean }) {
   const people = usePeople();
   const names = (l.t?.people ?? l.vo.owners ?? []).map((id) => people.get(id)?.short_name).filter(Boolean).join(", ");
   const sent = l.stage === "submitted";
@@ -150,7 +154,7 @@ function VoRow({ l, project, showStage, onOpen }: { l: Line; project?: { name: s
     <Row
       lead={project && <Mark name={project.name} colour={project.color} small />}
       title={<>{refOf(l.vo)} <span className="nx-thin">{l.subject}</span></>}
-      onClick={onOpen}
+      to={eiPath(l.id)}
       under={
         <>
           <span className="nx-foot">

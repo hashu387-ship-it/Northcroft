@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ReactNode } from "react";
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { Splash } from "@/components/Splash";
 import AppShell from "@/layout/AppShell";
@@ -18,6 +18,7 @@ const Practice = lazy(() => import("@/next/practice"));
 const Amounts = lazy(() => import("@/next/Amounts"));
 const Programme = lazy(() => import("@/next/Programme"));
 const Vos = lazy(() => import("@/next/Vos"));
+const EiPage = lazy(() => import("@/next/Ei"));
 const Home = lazy(() => import("@/pages/Home"));
 const MyTasks = lazy(() => import("@/pages/MyTasks"));
 const TaskDetail = lazy(() => import("@/pages/TaskDetail"));
@@ -68,6 +69,12 @@ function Pick({ now, next }: { now: ReactNode; next: ReactNode }) {
   return useNewApp() ? next : now;
 }
 
+/** An EI has its own page in the new app; on a device with the current screens it opens in the log. */
+function EiRoute() {
+  const { id } = useParams();
+  return useNewApp() ? <EiPage /> : <Navigate to={`/vo-log?vo=${id}`} replace />;
+}
+
 function PracticeRoute() {
   const { isManager } = useAuth();
   return useNewApp() && isManager ? <Practice /> : <Navigate to="/" replace />;
@@ -113,6 +120,8 @@ export default function App() {
           <Route path="updates/check" element={<WeeklyCheck />} />
           <Route path="vo-log" element={<Pick now={<VoLogPage />} next={<Vos />} />} />
           <Route path="vo-log/full" element={<VoLogPage />} />
+          <Route path="ei/:id" element={<EiRoute />} />
+          <Route path="ei/:id/:place" element={<EiRoute />} />
           <Route path="targets" element={<Pick now={<Navigate to="/my-tasks" replace />} next={<Programme />} />} />
           <Route path="vo-amounts" element={<Pick now={<Navigate to="/vo-log" replace />} next={<Amounts />} />} />
           <Route path="submissions" element={<Submissions />} />

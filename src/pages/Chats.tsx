@@ -241,6 +241,7 @@ function ChatPane({ sel, projects }: { sel: NonNullable<Selection>; projects: Ma
   let head: ReactNode = null;
   let placeholder = "Message the team";
   let priv = false;
+  const eiOf = conv.data?.conv?.variation_id ?? null;
 
   if (sel.kind === "team") {
     scope = { kind: "team" };
@@ -348,7 +349,7 @@ function ChatPane({ sel, projects }: { sel: NonNullable<Selection>; projects: Ma
       <div className="chat-pane-body">
         {priv && (
           <div className="chat-private">
-            <LockKeyhole /> Private: only the people in this chat can see it
+            <LockKeyhole /> {eiOf ? <>For the people on this EI. <Link to={`/ei/${eiOf}`}>Open the EI</Link></> : "Private: only the people in this chat can see it"}
           </div>
         )}
         {scope && <CommentThread key={chatKeyOf(scope) ?? "x"} scope={scope} placeholder={placeholder} fill />}
@@ -672,10 +673,14 @@ function GroupInfoSheet({ open, onClose, conversationId }: { open: boolean; onCl
             })}
           </div>
 
-          <button className="btn danger" type="button" onClick={leave} disabled={busy}>
-            <LogOut /> Leave group
-          </button>
-          {!amAdmin && <p className="faint tiny" style={{ margin: 0 }}>Only the group's admins can rename it and add or remove people.</p>}
+          {c.variation_id ? (
+            <p className="faint tiny" style={{ margin: 0 }}>This chat follows the people on the EI: whoever is put on it joins, whoever is taken off leaves.</p>
+          ) : (
+            <button className="btn danger" type="button" onClick={leave} disabled={busy}>
+              <LogOut /> Leave group
+            </button>
+          )}
+          {!amAdmin && !c.variation_id && <p className="faint tiny" style={{ margin: 0 }}>Only the group's admins can rename it and add or remove people.</p>}
         </div>
       )}
     </Sheet>

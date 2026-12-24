@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNewApp } from "@/next/flag";
 import { FileClock, FileDiff, Plus, Trash2 } from "lucide-react";
 import clsx from "clsx";
 import { useInvalidate, usePeople } from "@/lib/api";
@@ -63,6 +64,8 @@ export function Variations({ project }: { project: Project }) {
   const people = usePeople();
   const { data: vos = [], isLoading } = useVariations(project.id);
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const nextApp = useNewApp();
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<Variation | null>(null);
   const [creating, setCreating] = useState(false);
@@ -72,8 +75,11 @@ export function Variations({ project }: { project: Project }) {
   useEffect(() => {
     if (!voParam || !vos.length) return;
     const v = vos.find((x) => x.id === voParam);
-    if (v) setEditing(v);
-  }, [voParam, vos]);
+    if (v && !nextApp) setEditing(v);
+    if (v && nextApp) navigate(`/ei/${v.id}`, { replace: true });
+  }, [voParam, vos, nextApp, navigate]);
+  // In the new app an EI has its own page.
+  const openVo = (v: Variation) => (nextApp ? navigate(`/ei/${v.id}`) : setEditing(v));
 
   const close = () => {
     setEditing(null);
@@ -158,7 +164,7 @@ export function Variations({ project }: { project: Project }) {
                   {shown.map((v) => {
                     const late = VO_PENDING.includes(v.status) && dueState(v.response_due) === "overdue";
                     return (
-                      <tr key={v.id} className="clickable" onClick={() => setEditing(v)}>
+                      <tr key={v.id} className="clickable" onClick={() => openVo(v)}>
                         <td className="bold nowrap">{v.vo_number}</td>
                         <td style={{ maxWidth: 230 }}>
                           <div className="ellipsis" title={v.title}>{v.title}</div>
@@ -213,7 +219,7 @@ export function Variations({ project }: { project: Project }) {
             {shown.map((v) => {
               const late = VO_PENDING.includes(v.status) && dueState(v.response_due) === "overdue";
               return (
-                <button key={v.id} className="vo-card" onClick={() => setEditing(v)}>
+                <button key={v.id} className="vo-card" onClick={() => openVo(v)}>
                   <div className="row">
                     <b>{v.vo_number}</b>
                     <VoStatusPill v={v} />

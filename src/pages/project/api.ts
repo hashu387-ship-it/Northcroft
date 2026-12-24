@@ -205,6 +205,8 @@ export function activitySentence(a: Activity, people: PersonLookup, taskTitle?: 
     if (a.action === "created") return `added ${vo}${d.title ? ` "${d.title}"` : ""}`;
     if (a.action === "status") return `moved ${vo} to ${VO_STATUS[d.to as VoStatus]?.label ?? d.to}`;
     if (a.action === "values") return `updated the values on ${vo}`;
+    if (a.action === "file_moved") return `moved ${d.name} to ${d.folder === "work" ? "Working" : "EI documents"} on ${vo}`;
+    if (a.action === "file_removed") return d.folder === "sent" ? `took ${d.name} off what was submitted for ${vo}` : `deleted ${d.name} from ${vo}`;
     return `updated ${vo}`;
   }
   if (a.entity === "boq") {

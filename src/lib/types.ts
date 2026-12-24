@@ -219,6 +219,10 @@ export interface Attachment {
   variation_id?: string | null;
   vo_round?: string | null;
   vo_side?: "sent" | "assessment" | null;
+  /** For an EI's file with no submission: "docs" (EI documents) or "work" (Working). */
+  ei_folder?: "docs" | "work" | null;
+  /** For a file kept in Submitted: the Working file it was copied from. */
+  copied_from?: string | null;
   /** Set for a file on an announcement. */
   announcement_id?: string | null;
   /** Set for a file on a leave request (only the person and managers see it). */
@@ -255,6 +259,8 @@ export interface Conversation {
   created_by: string | null;
   created_at: string;
   last_message_at: string;
+  /** Set for an EI's own chat: its members follow the EI, so nobody leaves or renames it. */
+  variation_id?: string | null;
 }
 
 export interface ConversationMember {

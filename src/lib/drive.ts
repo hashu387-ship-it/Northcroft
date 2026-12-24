@@ -55,6 +55,8 @@ export interface DriveTarget {
   variationId?: string | null;
   voRound?: string | null;
   voSide?: "sent" | "assessment" | null;
+  /** The EI's folder it goes in: "docs" (EI documents) or "work" (Working). */
+  eiFolder?: "docs" | "work" | null;
   /** A file on an announcement. */
   announcementId?: string | null;
   /** A file on a leave request (only the person and managers see it). */
@@ -84,6 +86,7 @@ export async function uploadToDrive(file: File, target: DriveTarget, onProgress?
     leave_id: target.leaveId ?? null,
     project_folder_id: target.projectFolderId ?? null,
     ...(target.submissionId ? { submission_id: target.submissionId } : {}),
+    ...(target.eiFolder ? { ei_folder: target.eiFolder } : {}),
   };
   const { upload_url } = await driveCall<{ upload_url: string }>("start_upload", {
     ...ids,

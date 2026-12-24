@@ -139,7 +139,7 @@ function Line({ r, pick }: { r: AmountRow; pick?: (r: AmountRow) => void }) {
         </span>
       }
       onClick={pick ? () => pick(r) : undefined}
-      to={!pick && r.vo ? `/vo-log?vo=${r.vo.id}` : undefined}
+      to={!pick && r.vo ? `/ei/${r.vo.id}` : undefined}
     />
   );
 }
@@ -211,7 +211,7 @@ function Edit({ row, group, done }: { row: AmountRow; group: AmountGroup; done: 
       )}
       {error && <p className="nx-err" role="alert">{error}</p>}
       {!fromLog && <Btn wide busy={busy === "save"} onClick={() => void save()}>Save</Btn>}
-      {vo && <Btn quiet={!fromLog} wide disabled={!!busy} onClick={() => go(`/vo-log?vo=${vo.id}`)}>Open in the VO log</Btn>}
+      {vo && <Btn quiet={!fromLog} wide disabled={!!busy} onClick={() => go(`/vo-log/full?vo=${vo.id}&from=ei`)}>Open in the VO log</Btn>}
       {!vo && line && <Btn quiet wide busy={busy === "off"} onClick={() => void takeOff(line)}>Take off the list</Btn>}
     </>
   );

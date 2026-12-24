@@ -53,7 +53,7 @@ export default function Shell() {
 
 function Frame({ s, look }: { s: ReturnType<typeof useShell>; look: ReturnType<typeof useLook> }) {
   const path = s.location.pathname;
-  const fresh = NEW.has(path);
+  const fresh = NEW.has(path) || path.startsWith("/ei/");
   const wrap = useRef<HTMLDivElement>(null);
   const scene = useRef<Scene | null>(null);
   useEffect(() => {

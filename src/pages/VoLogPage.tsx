@@ -13,8 +13,8 @@
 import "@/styles/tasks.css";
 import "@/styles/volog.css";
 import "@/styles/submissions.css";
-import { Fragment, useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { BellRing, CircleAlert, CircleCheck, Coins, FileDown, FileDiff, FileUp, Paperclip, Search, X } from "lucide-react";
 import clsx from "clsx";
 import { useInvalidate, usePeople, useProjectMap } from "@/lib/api";
@@ -82,6 +82,7 @@ export default function VoLogPage() {
   const { data: all = [], isLoading } = useVariations();
   const counts = useVoFileCounts();
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [importing, setImporting] = useState(false);
 
@@ -129,8 +130,16 @@ export default function VoLogPage() {
     .filter(Boolean)
     .join(", ");
 
-  const openVo = (v: Variation) => patch({ vo: v.id }, false);
-  const closeVo = () => patch({ vo: null });
+  // In the new app an EI has its own page, with this entry one tap further.
+  const openVo = (v: Variation) => (newApp ? navigate(`/ei/${v.id}`) : patch({ vo: v.id }, false));
+  // Opened from the EI's page: closing goes back there.
+  const left = useRef(false);
+  const closeVo = () => {
+    if (left.current) return;
+    if (params.get("from") !== "ei" || !((window.history.state as { idx?: number } | null)?.idx ?? 0)) return patch({ vo: null, from: null });
+    left.current = true;
+    navigate(-1);
+  };
   // A link to a VO that has gone (deleted) just shows the log.
   useEffect(() => {
     if (voParam && !isLoading && vos.length && !open) closeVo();

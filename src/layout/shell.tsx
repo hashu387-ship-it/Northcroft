@@ -107,17 +107,51 @@ export function useShell(tabRoots: string[]) {
   };
   const layerRef = useRef<HTMLDivElement>(null);
   const ptrRef = useRef<HTMLDivElement>(null);
+  // Going back lands where the list was left; anything else starts at the top.
+  const spots = useRef(new Map<string, number>());
+  const keyRef = useRef(location.key);
+  keyRef.current = location.key;
   useEffect(() => {
-    window.scrollTo({ top: 0 });
-    mainRef.current?.scrollTo({ top: 0 });
+    const note = () => spots.current.set(keyRef.current, Math.max(window.scrollY, mainRef.current?.scrollTop ?? 0));
+    const main = mainRef.current;
+    window.addEventListener("scroll", note, { passive: true });
+    main?.addEventListener("scroll", note, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", note);
+      main?.removeEventListener("scroll", note);
+    };
+  }, [shellShown]);
+  const navType = useNavigationType();
+  useEffect(() => {
+    const to = navType === "POP" ? spots.current.get(location.key) ?? 0 : 0;
+    const go = () => {
+      window.scrollTo({ top: to });
+      mainRef.current?.scrollTo({ top: to });
+      return Math.max(window.scrollY, mainRef.current?.scrollTop ?? 0) >= to - 2;
+    };
     window.dispatchEvent(new Event("nc-route"));
-  }, [location.pathname]);
+    let raf = 0;
+    let tries = 0;
+    // The list may still be filling in, so it keeps trying for a moment, unless someone starts scrolling.
+    const again = () => {
+      if (!go() && tries++ < 45) raf = requestAnimationFrame(again);
+    };
+    again();
+    const stop = () => cancelAnimationFrame(raf);
+    window.addEventListener("pointerdown", stop, { once: true, passive: true });
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    return () => {
+      stop();
+      window.removeEventListener("pointerdown", stop);
+      window.removeEventListener("wheel", stop);
+    };
+    // Only when the screen changes: a filter in the address keeps its place.
+  }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Pages slide in the way you're going: forward from the right, back from the left. Switching
   // between the tab bar's sections just cross-fades (they sit side by side, not on top). After a
   // swipe back from the edge the old page has already slid away, so the new one just settles in.
   // Set before the new page is painted, so it starts with the right movement.
-  const navType = useNavigationType();
   const prevPath = useRef(location.pathname);
   useLayoutEffect(() => {
     const layer = layerRef.current;
