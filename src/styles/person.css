@@ -101,7 +101,8 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  min-height: 50px;
+  min-height: 62px;
+  padding: 4px 0;
   border-radius: 12px;
   font-variant-numeric: tabular-nums;
   --c: var(--text-2);
@@ -109,7 +110,13 @@
   color: var(--c);
 }
 .pp-day .n { font-size: 15px; font-weight: 650; }
-.pp-day .t { font-size: 11px; font-weight: 600; opacity: 0.9; }
+.pp-day .t { font-size: 11px; font-weight: 600; opacity: 0.9; white-space: nowrap; letter-spacing: -0.01em; }
+/* The time out sits under the time in, in plain text, so the colour still says how they came in. */
+.pp-day .t.out { color: var(--text); font-weight: 500; }
+@media (max-width: 374px) {
+  .pp-cal { gap: 3px; }
+  .pp-day .t { font-size: 10px; letter-spacing: -0.02em; }
+}
 .pp-day.s-in { --c: var(--green); }
 .pp-day.s-late { --c: var(--orange); }
 .pp-day.s-absent { --c: var(--red); }

@@ -48,6 +48,13 @@ const LABEL: Record<DayState, string> = {
   none: "",
 };
 
+/** "in 8:34 am, out 5:31 pm": a day's tooltip, and what a screen reader says. */
+function inOut(d: Day, today: string) {
+  if (!d.row) return "";
+  const out = d.row.check_out_at ? `out ${fmtTime12(d.row.check_out_at)}` : d.date === today ? "still in" : "no check-out";
+  return `in ${fmtTime12(d.row.check_in_at)}, ${out}`;
+}
+
 export function PersonAttendance({ person, access }: { person: Profile; access: PersonAccess }) {
   const today = todayISO();
   const thisMonth = monthStart(today);
@@ -170,11 +177,18 @@ export function PersonAttendance({ person, access }: { person: Profile; access: 
                 key={d.date}
                 role="gridcell"
                 className={clsx("pp-day", `s-${d.state}`, d.date === today && "today")}
-                title={[fmtTime12(d.row?.check_in_at ?? null), LABEL[d.state], d.leave].filter(Boolean).join(" · ")}
-                aria-label={`${d.date}: ${d.leave ?? LABEL[d.state] ?? ""}${d.row ? ` at ${fmtTime12(d.row.check_in_at)}` : ""}`}
+                title={[inOut(d, today), LABEL[d.state], d.leave].filter(Boolean).join(" · ")}
+                aria-label={`${d.date}: ${d.leave ?? LABEL[d.state] ?? ""}${d.row ? `, ${inOut(d, today)}` : ""}`}
               >
                 <span className="n">{Number(d.date.slice(8))}</span>
-                {times && d.row ? <span className="t">{hhmm(d.row.check_in_at)}</span> : <span className="t">{d.state === "leave" ? "Leave" : " "}</span>}
+                {times && d.row ? (
+                  <>
+                    <span className="t">{hhmm(d.row.check_in_at)}</span>
+                    <span className="t out">{d.row.check_out_at ? hhmm(d.row.check_out_at) : d.date === today ? "still in" : "no out"}</span>
+                  </>
+                ) : (
+                  <span className="t">{d.state === "leave" ? "Leave" : " "}</span>
+                )}
               </div>
             ))}
           </div>
@@ -187,6 +201,7 @@ export function PersonAttendance({ person, access }: { person: Profile; access: 
           <span className="s-leave">Leave</span>
           <span className="s-off">Day off</span>
         </div>
+        {times && <p className="small muted">On each day, the top time is in and the time under it is out.</p>}
         {access.attendancePresence && (
           <p className="small muted row" style={{ gap: 6 }}>
             <EyeOff size={14} /> You see whether {name} was in, absent or on leave, without check-in times or places.
