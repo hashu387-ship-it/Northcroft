@@ -167,6 +167,9 @@ function FileSheet({ a, ei, onClose }: { a: Attachment | null; ei: Ei; onClose: 
             <Btn quiet grow onClick={() => setSure(false)}>Keep it</Btn>
             <Btn grow icon="bin" className="danger" busy={!!busy} onClick={() => void run("bin", async () => {
               await deleteAttachment(f);
+              // The database leaves a file it won't let go without saying so.
+              const { data } = await supabase.from("attachments").select("id").eq("id", f.id);
+              if (data?.length) throw new Error(`Only whoever added it or ${ei.leader} can delete it.`);
               await invalidate("attachments", "activity");
               onClose();
               say(kept ? "Taken off Submitted" : "Deleted");

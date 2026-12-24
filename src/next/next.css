@@ -586,6 +586,8 @@ div.nx-mini { min-height: 0; padding: 0; }
 /* A file or a link: tap it to open it, the dots at the end for the rest. */
 .nx-frow { position: relative; display: flex; align-items: center; }
 .nx-frow + .nx-frow { margin-top: 2px; }
+/* A long file name: three lines here, all of it once the file is tapped. */
+.nx-frow .nx-g > b, .nx-choose .nx-g > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .nx-frow > .nx-row { flex: 1; }
 .nx-frow > .nx-row:has(+ .nx-more) { padding-right: 4px; }
 .nx-more { flex: none; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--nx-ink2); }
