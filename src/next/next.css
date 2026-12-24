@@ -580,6 +580,9 @@ div.nx-mini { min-height: 0; padding: 0; }
 .nx-facts dd.nx-n { flex: 0 1 auto; white-space: normal; }
 .nx-facts dd i { display: inline-block; width: 11px; height: 11px; margin-right: 8px; border-radius: 50%; background: var(--c); }
 .nx-facts dd small { font-weight: 400; }
+/* The people on it. */
+.nx-ppl { flex-wrap: wrap; gap: 8px 14px; font-weight: 500; }
+.nx-ppl .nx-face, .nx-hist .nx-face { display: grid; }
 /* A file or a link: tap it to open it, the dots at the end for the rest. */
 .nx-frow { position: relative; display: flex; align-items: center; }
 .nx-frow + .nx-frow { margin-top: 2px; }

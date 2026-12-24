@@ -83,10 +83,10 @@ function Standing({ ei }: { ei: Ei }) {
         <div><dt>{ei.amount == null || !ei.estimated ? "Amount" : "Estimate"}</dt><dd className="nx-n">{ei.amount == null ? "Not yet" : <>SAR {amountText(ei.amount)}</>}</dd></div>
       </dl>
       {ei.people.length > 0 && (
-        <div className="nx-r" style={{ flexWrap: "wrap", gap: "8px 14px" }}>
+        <div className="nx-r nx-ppl">
           {ei.people.map((p) => (
             <span key={p.id} className="nx-r" style={{ gap: 7 }}>
-              <Face person={p} size={30} /> <b style={{ fontWeight: 500 }}>{p.short_name}</b>
+              <Face person={p} size={30} /> {p.short_name}
             </span>
           ))}
         </div>
@@ -139,7 +139,7 @@ function Mover({ t }: { t: Target }) {
   const mark = t.pace.week > 0 && t.pace.state !== "late";
   return (
     <div style={{ display: "grid", gap: 8 }}>
-      <div className="nx-hd">
+      <div className="nx-hd" style={{ flexWrap: "wrap" }}>
         <div className="nx-big" aria-live="polite">{at}%</div>
         <PaceChip t={t} />
       </div>

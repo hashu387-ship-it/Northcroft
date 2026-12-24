@@ -69,7 +69,7 @@ export function useEi(id: string) {
     /** Who plans this project: its leader, or the first checker. */
     leader: people.get(lead)?.short_name ?? approver.name,
     plans,
-    /** Adds, moves and submits: on the EI, its project's leader, managers and seniors. */
+    /** Adds, moves and submits: on the EI, its project's leader, Hassan and Fawaz. */
     edits: plans || owners.includes(me.id),
     /** In its chat: the people on it and the first checker. */
     chatWith: [...new Set([...owners, ...(approver.id ? [approver.id] : [])])],
