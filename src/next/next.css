@@ -480,7 +480,7 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 .nx .nx-group small { font-weight: 400; }
 .nx-times { display: block; min-width: 92px; text-align: end; font-variant-numeric: tabular-nums; }
 /* The same width for every bar, so the start and finish marks line up down the list. */
-.nx-list:has(.nx-line):has(> .nx-row > .nx-chev) > .nx-row:notXX
+.nx-list:has(.nx-line):has(> .nx-row > .nx-chev) > .nx-row:not(:has(> .nx-chev)) { padding-right: 38px; }
 .nx-times b { color: var(--nx-ink); font-size: 15.5px; }
 .nx-line { position: relative; display: block; height: 10px; margin: 8px 0 4px; border-radius: 5px; background: var(--nx-track); }
 .nx-line i { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--nx-good); transform-origin: 0 50%; }
