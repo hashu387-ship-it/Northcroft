@@ -30,9 +30,9 @@ test("one finished early lets the next start early, one finished late holds it b
 test("where it should be, and the words", () => {
   const f = "2026-12-23";
   const at = (o: Partial<Planned>, today: string, from = f) => paceOf(p("1", "2027-01-10", o), from, today, DAYS);
-  assert.deepEqual([at({}, T).state, at({}, T).expected, at({}, T).week], ["ontrack", 8, 15]);
-  assert.equal(at({}, T).words, "Started Wed 23 Dec");
-  assert.equal(paceOf(p("1", "2026-12-31"), f, T, DAYS).state, "ontrack"); // a short one, on its second morning
+  assert.deepEqual([at({}, T).state, at({}, T).expected, at({}, T).week], ["fresh", 8, 15]);
+  assert.equal(at({}, T).words, "Planned from Wed 23 Dec");
+  assert.equal(paceOf(p("1", "2026-12-31"), f, T, DAYS).state, "fresh"); // a short one, on its second morning
   assert.equal(paceOf(p("1", "2026-12-31"), f, "2026-12-27", DAYS).state, "quiet");
   assert.equal(at({}, "2026-12-30").state, "quiet"); // 5 of 13 days gone and nobody has said anything
   assert.equal(at({}, "2026-12-30").words, "No progress given yet");

@@ -97,7 +97,7 @@ function Front() {
                 </div>
                 <div>
                   <div className="nx-big m">{shortAmount(total)}</div>
-                  <p>{stage === "submitted" ? "submitted, in riyals" : stage ? "estimated, in riyals" : "in riyals, estimates included"}</p>
+                  <p>riyals for {shown.length === 1 ? "this one" : `these ${shown.length}`}{stage === "submitted" ? "" : ", with estimates"}</p>
                 </div>
               </div>
               <div className="nx-split" aria-hidden>
@@ -113,7 +113,7 @@ function Front() {
               </div>
               <div className="nx-btns">
                 <Link className="nx-btn quiet grow" to="/vo-log/full?view=register"><Icon n="table" />Full log</Link>
-                <Link className="nx-btn quiet grow" to="/vo-amounts"><Icon n="coins" />Amounts</Link>
+                <Link className="nx-btn quiet grow" to="/vo-amounts"><Icon n="coins" />All amounts</Link>
               </div>
             </Card>
           </div>
@@ -145,7 +145,7 @@ function VoRow({ l, project, showStage, onOpen }: { l: Line; project?: { name: s
   const names = (l.t?.people ?? l.vo.owners ?? []).map((id) => people.get(id)?.short_name).filter(Boolean).join(", ");
   const sent = l.stage === "submitted";
   const when = l.t && l.t.kind !== "free" ? byWords(l.t).replace(/^./, (c) => c.toUpperCase()) : sent ? (l.sent ? `Sent ${shortDay(l.sent)}` : "Sent") : "No date yet";
-  const chip = l.t && !["ontrack", "ahead", "undated"].includes(l.t.pace.state);
+  const chip = l.t && !["ontrack", "fresh", "ahead", "undated"].includes(l.t.pace.state);
   return (
     <Row
       lead={project && <Mark name={project.name} colour={project.color} small />}

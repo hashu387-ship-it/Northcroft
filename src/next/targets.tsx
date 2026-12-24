@@ -35,6 +35,7 @@ export function PaceChip({ t }: { t: Target }) {
   if (!t.told || t.kind !== "work") return null;
   if (s === "behind" || s === "quiet") return <Status kind="wait">{t.pace.words}</Status>;
   if (s === "ontrack") return <Status kind="good">{t.pace.words}</Status>;
+  if (s === "fresh") return <Status>{t.pace.words}</Status>;
   return null;
 }
 

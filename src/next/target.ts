@@ -17,7 +17,7 @@ export interface Planned {
   /** The day it was handed in or finished. */
   ended: string | null;
 }
-export type PaceState = "late" | "behind" | "quiet" | "ontrack" | "ahead" | "review" | "hold" | "undated" | "done";
+export type PaceState = "late" | "behind" | "quiet" | "fresh" | "ontrack" | "ahead" | "review" | "hold" | "undated" | "done";
 export interface Pace {
   state: PaceState;
   /** Where it should be by the end of yesterday, and by the end of this week. */
@@ -92,7 +92,7 @@ export function paceOf(t: Planned, from: string, today: string, days: number[]):
   const week = share(step(today, 6 - dow(today)));
   if (!t.moved && t.progress === 0) {
     // Two full days first: nobody is chased on the second morning.
-    return gone >= 2 && expected > 10 ? { state: "quiet", expected, week, words: "No progress given yet" } : { state: "ontrack", expected, week, words: `Started ${dayWords(from)}` };
+    return gone >= 2 && expected > 10 ? { state: "quiet", expected, week, words: "No progress given yet" } : { state: "fresh", expected, week, words: `Planned from ${dayWords(from)}` };
   }
   if (gone >= 2 && t.progress < expected - 10) return { state: "behind", expected, week, words: `Behind, should be near ${expected}%` };
   const n = daysTo(t.due, today);

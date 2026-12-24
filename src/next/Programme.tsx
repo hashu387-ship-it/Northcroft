@@ -89,15 +89,18 @@ export default function Programme() {
                 </div>
               </Card>
             )}
+            {list.some((t) => t.kind === "work") && (
+              <Card label="What the lines mean">
+                <ul className="nx-legend">
+                  <li><i className="nx-lg-done" /> Done</li>
+                  <li><i className="nx-lg-left" /> Still to do</li>
+                  <li><i className="nx-lg-send" /> Day to submit</li>
+                  <li><i className="nx-lg-now" /> Today</li>
+                </ul>
+                <p>Each team's EIs follow one another, so a bar starts when the one before it is due.</p>
+              </Card>
+            )}
           </div>
-          {list.some((t) => t.kind === "work") && (
-            <ul className="nx-legend" style={{ margin: "2px 6px 10px" }}>
-              <li><i className="nx-lg-done" /> Done</li>
-              <li><i className="nx-lg-left" /> Still to do</li>
-              <li><i className="nx-lg-send" /> Day to submit</li>
-              <li><i className="nx-lg-now" /> Today</li>
-            </ul>
-          )}
         </>
       )}
       {s.sheet()}
