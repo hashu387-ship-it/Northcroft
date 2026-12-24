@@ -10,7 +10,7 @@ import { DayCard } from "./checkin";
 import type { Day, DayTask } from "./day";
 import { minutesLate } from "./late";
 import { LateAlert } from "./LateAlert";
-import { TaskLine } from "./Today";
+import { TaskLine } from "./lines";
 import { Btn, Card, Head, List, Page, Seg } from "./ui";
 import { count } from "./words";
 

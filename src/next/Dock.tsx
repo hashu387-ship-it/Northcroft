@@ -10,7 +10,7 @@ import { bend } from "./lens";
 
 const TABS: { to: string; label: string; says?: string; icon: IconName; at: RegExp }[] = [
   { to: "/", label: "Today", icon: "today", at: /^\/(practice|calendar|updates)?(\/|$)/ },
-  { to: "/work", label: "Work", icon: "work", at: /^\/(work|my-tasks|tasks|projects|submissions|trackers|time|week|workload|files|share)(\/|$)/ },
+  { to: "/work", label: "Work", icon: "work", at: /^\/(work|targets|my-tasks|tasks|projects|submissions|trackers|time|week|workload|files|share)(\/|$)/ },
   { to: "/vo-log", label: "VOs", icon: "vo", at: /^\/(vo-log|vo-amounts)(\/|$)/ },
   // "Attendance" doesn't fit six across on a phone; the page keeps its full name.
   { to: "/attendance", label: "Times", says: "Times, attendance", icon: "times", at: /^\/attendance(\/|$)/ },

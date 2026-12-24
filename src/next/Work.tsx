@@ -6,16 +6,18 @@ import { usePeople, useProjectMap, useTasks } from "@/lib/api";
 import { useAuth, useMe } from "@/lib/auth";
 import { sendsDailyUpdate } from "@/lib/dailyUpdates";
 import { useProjectTeams } from "@/lib/projectTeam";
-import { sortSubmissions, submissionDue, useSubmissions } from "@/lib/submissions";
+import { sortSubmissions, submissionDue, submissionLabel, useSubmissions, useVoById } from "@/lib/submissions";
 import { todayISO } from "@/lib/time";
 import { useTrackers } from "@/lib/trackers";
 import { useVoAmounts } from "@/lib/voAmounts";
-import { isNorthcroft, voFollowUps, voSummary, type QsStage } from "@/lib/volog";
+import { voSummary } from "@/lib/volog";
 import { useVariations } from "@/pages/project/api";
+import { STAGE } from "./Vos";
 import { shortAmount } from "./figures";
-import { TaskLine, TeamWork } from "./Today";
 import { Mark, Tile, deep, type IconName, type Tone } from "./icons";
-import { Bar, Btn, Card, Head, List, Page, Row, Status, Waiting } from "./ui";
+import { ProgrammeCard } from "./targets";
+import { Bar, Card, Head, List, Page, Row, Status, Waiting } from "./ui";
+import { useTargets } from "./useTargets";
 import { count, isLate } from "./words";
 
 export default function Work() {
@@ -24,7 +26,7 @@ export default function Work() {
   return (
     <Page title="Work" sub="Tasks, projects, VOs and deadlines">
       <div className="nx-cols">
-        <Tasks onAdd={() => setAdding(true)} />
+        <ProgrammeCard onAdd={() => setAdding(true)} />
         <Vos />
         <Projects />
         <Submissions />
@@ -36,61 +38,25 @@ export default function Work() {
   );
 }
 
-/** What's late, longest first; the week when nothing is. */
-function Tasks({ onAdd }: { onAdd: () => void }) {
-  const me = useMe();
-  const today = todayISO();
-  const projects = useProjectMap();
-  const { canAssign } = useAuth();
-  const team = canAssign || me.assignable === false;
-  const q = useTasks(team ? { openOnly: true } : { assigneeId: me.id, openOnly: true });
-  const late = (q.data ?? []).filter((t) => isLate(t, today));
-  if (team && !q.isLoading && !late.length) return <TeamWork onAdd={onAdd} />;
-  return (
-    <Card>
-      <Head title={team ? "Late tasks" : "Your tasks"} side="All tasks" to={team ? "/my-tasks?view=team" : "/my-tasks"} />
-      {q.isLoading ? (
-        <Waiting rows={3} />
-      ) : (
-        <>
-          <p>{count((q.data ?? []).length, "open task")}, {late.length ? `${late.length} late` : "nothing late"}</p>
-          <List>
-            {(team ? late : q.data ?? []).slice(0, 4).map((t) => (
-              <TaskLine key={t.id} t={t} today={today} project={projects.get(t.project_id)} />
-            ))}
-          </List>
-        </>
-      )}
-      <Btn quiet wide icon="plus" onClick={onAdd}>New task</Btn>
-    </Card>
-  );
-}
-
-const STAGE: Record<QsStage, { label: string; colour: string }> = {
-  submitted: { label: "Submitted", colour: "var(--nx-good)" },
-  completed: { label: "Ready to submit", colour: "var(--nx-task)" },
-  in_progress: { label: "In progress", colour: "var(--nx-wait)" },
-  to_start: { label: "To start", colour: "var(--nx-slate)" },
-  closed_out: { label: "Closed out", colour: "var(--nx-off)" },
-};
 /** Northcroft's own VOs by where they stand, counted as the VO log's Summary counts them. */
 function Vos() {
   const projects = useProjectMap();
   const q = useVariations();
   const money = useVoAmounts();
-  const { stages, total, act } = useMemo(() => {
+  // Past the day it was planned for, not past the contract's 35 days: that has gone for nearly all of them.
+  const late = useTargets().list.filter((t) => t.late).length;
+  const { stages, total } = useMemo(() => {
     const all = q.data ?? [];
     const s = voSummary(all, projects);
     return {
       stages: s.qs.filter((x) => x.key !== "closed_out" && x.rows.length),
       total: s.qs.filter((x) => x.key !== "closed_out").reduce((n, x) => n + x.rows.length, 0),
-      act: new Set(voFollowUps(all.filter(isNorthcroft)).filter((f) => f.kind !== "check").map((f) => f.v.id)).size,
     };
   }, [q.data, projects]);
   if (!q.isLoading && !total) return null;
   return (
     <Card>
-      <Head title="Northcroft VOs" side="VO log" to="/vo-log" />
+      <Head title="Northcroft VOs" side="All VOs" to="/vo-log" />
       {q.isLoading ? (
         <Waiting />
       ) : (
@@ -100,7 +66,7 @@ function Vos() {
               <div className="nx-big">{total}</div>
               <p>EIs and VOs in hand</p>
             </div>
-            {act > 0 && <Link to="/vo-log?view=action"><Status kind="wait">{count(act, "needs", "need")} action</Status></Link>}
+            {late > 0 ? <Link to="/targets?who=team"><Status kind="bad">{late} late</Status></Link> : <Status kind="good">None late</Status>}
           </div>
           <div className="nx-split" aria-hidden>
             {stages.map((s) => <i key={s.key} style={{ ["--n" as string]: s.rows.length, ["--c" as string]: STAGE[s.key].colour }} />)}
@@ -175,6 +141,7 @@ function Submissions() {
   const today = todayISO();
   const projects = useProjectMap();
   const q = useSubmissions();
+  const vos = useVoById(useVariations().data);
   const open = sortSubmissions(q.data ?? []).filter((s) => s.status === "open");
   if (!q.isLoading && !open.length) return null;
   return (
@@ -186,7 +153,7 @@ function Submissions() {
         <List>
           {open.slice(0, 4).map((s) => {
             const d = submissionDue(s, today);
-            return <Row key={s.id} lead={<Tile n="sub" tone="sub" small />} title={s.title} sub={<>{projects.get(s.project_id)?.name}<span className={(d.days ?? 0) <= 0 ? "nx-bad" : undefined}>, {d.text.toLowerCase()}</span></>} to="/submissions" />;
+            return <Row key={s.id} lead={<Tile n="sub" tone="sub" small />} title={submissionLabel(s, vos)} sub={<>{projects.get(s.project_id)?.name}<span className={(d.days ?? 0) <= 0 ? "nx-bad" : undefined}>, {d.text.toLowerCase()}</span></>} to={`/submissions?id=${s.id}`} />;
           })}
         </List>
       )}

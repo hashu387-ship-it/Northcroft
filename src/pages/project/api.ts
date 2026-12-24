@@ -179,6 +179,8 @@ export function activitySentence(a: Activity, people: PersonLookup, taskTitle?: 
       }
       case "due_changed":
         return d.to ? `moved the due date${taskTitle ? ` of ${obj}` : ""} to ${fmtDue(d.to as string)}` : `removed the due date${taskTitle ? ` of ${obj}` : ""}`;
+      case "progress":
+        return `moved ${taskTitle ? obj : "it"} to ${d.to}%`;
       case "priority":
         return `set ${taskTitle ? `${obj} to` : "the priority to"} ${PRIORITY[d.to as keyof typeof PRIORITY]?.label ?? d.to}${taskTitle ? " priority" : ""}`;
       case "edited":

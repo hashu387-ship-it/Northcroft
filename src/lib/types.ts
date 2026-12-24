@@ -121,6 +121,8 @@ export interface Task {
   hold_at?: string | null;
   /** The first checker (Hassan) finished it without sending it to the final checker (Fawaz). */
   finished_by_first?: boolean;
+  /** The EI in the VO log this task is for: they share one date and one team (0073). */
+  variation_id?: string | null;
   created_at: string;
   updated_at: string;
 }
