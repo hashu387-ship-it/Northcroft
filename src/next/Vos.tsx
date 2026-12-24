@@ -113,7 +113,7 @@ function Front() {
               </div>
               <div className="nx-btns">
                 <Link className="nx-btn quiet grow" to="/vo-log/full?view=register"><Icon n="table" />Full log</Link>
-                <Link className="nx-btn quiet grow" to="/vo-amounts"><Icon n="coins" />All amounts</Link>
+                <Link className="nx-btn quiet grow" to="/vo-amounts"><Icon n="coins" />Amounts</Link>
               </div>
             </Card>
           </div>

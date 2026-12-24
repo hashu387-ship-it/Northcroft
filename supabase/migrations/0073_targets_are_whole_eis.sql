@@ -665,8 +665,11 @@ begin
     return pct;
   end if;
   update public.tasks
-     set progress = pct, progress_at = now(),
-         status = case when mine and pct > 0 and t.status = 'todo' then 'in_progress' else t.status end
+     -- Back to nothing is not started, so a first move that is undone leaves no trace.
+     set progress = pct, progress_at = case when pct > 0 then now() end,
+         status = case when mine and pct > 0 and t.status = 'todo' then 'in_progress'
+                       when mine and pct = 0 and t.status = 'in_progress' then 'todo'
+                       else t.status end
    where id = t.id;
   insert into public.activity (project_id, task_id, entity, entity_id, actor_id, action, details)
   values (t.project_id, t.id, 'task', t.id, uid, 'progress', jsonb_build_object('from', t.progress, 'to', pct));

@@ -512,6 +512,10 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 /* ---------------------------------------------------------------- targets: the programme */
 .nx-bar2 { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 14px; }
 .nx-bar2 > .nx-seg { flex: 1 1 150px; max-width: 280px; }
+/* On the background itself, not on a card: its own ground, so the words stay readable over any colour. */
+.nx-bar2 > .nx-seg { background: rgba(226, 231, 238, 0.86); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.nx-bar2 > .nx-seg button { color: var(--nx-ink); }
+:root[data-nx="night"] .nx-bar2 > .nx-seg { background: rgba(34, 36, 41, 0.88); }
 .nx-bar2.one > .nx-seg { max-width: 560px; flex-basis: 300px; }
 .nx-bar2.one > .nx-seg button { padding: 0 8px; }
 .nx-scale { position: relative; display: block; height: 22px; font-size: 13.5px; line-height: 18px; color: var(--nx-ink2); }
@@ -552,7 +556,7 @@ div.nx-mini { min-height: 0; padding: 0; }
 .nx-picks button[aria-pressed="true"] > i { box-shadow: 0 0 0 2px #fff; }
 .nx-vo-top > .nx-card { max-width: 583px; }
 .nx-duo2 { display: grid; grid-template-columns: auto 1fr; gap: 6px 28px; align-items: end; }
-:where(.nx) input[type="date"] { font: 16px/1.4 var(--nx-font); color: inherit; color-scheme: inherit; background: var(--nx-quiet); border: 0; border-radius: 16px; padding: 0 15px; min-height: 50px; width: 100%; box-shadow: var(--nx-rim); }
+:where(.nx) input[type="date"] { font: 16px/1.4 var(--nx-font); color: inherit; color-scheme: inherit; background: var(--nx-quiet); border: 0; border-radius: 16px; padding: 0 15px; min-height: 50px; width: 100%; min-width: 0; -webkit-appearance: none; appearance: none; box-shadow: var(--nx-rim); }
 :root[data-nx="night"] .nx input[type="date"] { color-scheme: dark; }
 .nx .nx-wait-t { color: var(--nx-waitt); }
 .nx-legend .nx-lg-done { width: 18px; background: var(--nx-blue); }
