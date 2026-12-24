@@ -36,7 +36,7 @@ So the main gap is not attendance. The app has no live targets, so nobody can be
 **One list of targets.** Any open VO, EI, submission or task with a person and a date is a target.
 Nobody types it twice: finishing the target moves the VO or EI, and the other way round.
 
-**Four places.** Today, Work, Team, Chat. Search opens out of the bar. Notifications and settings sit in the header.
+**Six places** (24 December; four before). Today, Work, VOs, Times, Team, Chat. Search opens out of the bar. Notifications and settings sit in the header.
 
 ### Today
 
@@ -57,6 +57,8 @@ The app writes the update from what moved that day. The person checks it, adds a
 and leaves. One action replaces two, and removes the evening reminders.
 
 ### Sort VOs (manager, first use)
+
+Not needed any more: the EI list of 23 December put people and dates on them. See the release 2 plan.
 
 One card per open VO with no person: pick who, pick a date, pick small, medium or large. This is
 what switches targets on. The contract date stays as it is; the target date is separate.
@@ -79,9 +81,10 @@ the week's arrival times, with late ones marked.
   late workers for a while, but was gamed, and made the punctual workers less efficient (Gubler and
   others, 2016, Organization Science).
 - **Ranking:** everyone sees the top three and their own place. Only managers see the full table.
-- **Late arrival:** past the 10 minutes' grace, the app privately asks for a reason (traffic, family,
+- **Late arrival** (changed 23 December: up to 5 minutes is fine, then a small note names the other late days): the app privately asks for a reason (traffic, family,
   went to site first, had permission, other). Second time in a week, the manager is told, with the
-  reasons and a suggested kind message. Colleagues see "In", not the time.
+  reasons and a suggested kind message. Since 24 December everyone sees everyone's times; lateness only shows to
+  the person, their leader, managers and seniors.
 - **Behind:** the private card shows the day after a target slips. Still not moving two working days
   later, or a second slip that week, the manager is told.
 - **Quiet:** at most three automatic messages a day per person (check in, your day, check out), none
@@ -105,8 +108,7 @@ the week's arrival times, with late ones marked.
 - One set of design tokens and one small glass component set replace the ten stacked style files (about
   10,600 lines) and the current glass kit. An old screen keeps its old styles until it is replaced.
 - One typeface, IBM Plex Sans (open licence), served from our own site so it loads without Google.
-- New tables: targets (person, date, size, progress, state, link to its VO, EI, submission or task),
-  points, thanks, rewards, late reasons. Row-level security on each. Points are written by the database,
+- No targets table: a task or a submission with a date is the target (release 2). New tables: points, thanks, rewards, late reasons. Row-level security on each. Points are written by the database,
   never by the phone.
 
 ## The look
