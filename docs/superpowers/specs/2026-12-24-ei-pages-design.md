@@ -38,7 +38,7 @@ old files, changing who can see amounts.
 - Marking an EI submitted never depends on Google. If a copy fails, the page says which and offers it again.
 - An edited copy of a Submitted file is saved as the next version of its Working original.
 - An EI marked submitted in Excel or on the Submissions page has no files: the page offers "Choose what was sent".
-- The Drive function keeps answering calls that don't name an EI folder exactly as before.
+- The Drive function answers uploads that don't name an EI folder as before; a file on an EI goes in the EI's own folder.
 
 ## Approaches looked at
 1. A folder label on the files the EI already has, Submitted being the log's own revision. Chosen: one truth for the

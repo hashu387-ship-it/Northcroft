@@ -16,6 +16,10 @@
 //                   person can see: private chat files are for the people in that chat)
 //   links           the same for up to 100 files at once (photo previews)
 //   delete          remove the attachment and move the file to the Drive bin
+//   ei_folders      make an EI's folders (or, with no EI named, those of the next few without)
+//   ei_place        put an EI's file in the Drive folder its record says
+//   ei_keep         copy the chosen files into an EI's Submitted folder
+//   ei_tidy         bin the copies an undo took back
 //   save_api_key    manager: save (or clear) the Google key used to read shared Drive links
 //   link_info       check a pasted Drive link (shared as "Anyone with the link") and name it
 //   link_list       the files in a linked Drive folder (or the one linked file)
@@ -125,13 +129,16 @@ async function createFolder(name: string, parent?: string | null): Promise<strin
   return out.id as string;
 }
 
-/** True if the folder still exists and isn't in the bin. */
+/** True if the folder still exists and isn't in the bin. A Google hiccup is an error, not a reason to make a second folder. */
 async function folderOk(id: string | null | undefined) {
   if (!id) return false;
   const res = await drive(`/files/${id}?fields=id,trashed`);
-  if (!res.ok) return false;
-  const f = await res.json();
-  return !f.trashed;
+  if (res.status === 404) return false;
+  if (!res.ok) {
+    console.error("Folder check failed", res.status);
+    throw new UserError("Couldn't reach Google Drive. Try again in a moment.", 502);
+  }
+  return !(await res.json()).trashed;
 }
 
 /** The Northcroft folder, made if missing. */
@@ -160,6 +167,145 @@ async function folderFor(projectId: string | null): Promise<string> {
   const id = await createFolder(p.code ? `${p.name} (${p.code})` : p.name, root);
   await admin.from("projects").update({ drive_folder_id: id }).eq("id", p.id);
   return id;
+}
+
+/* ---------------------------------------------------------------- the folders of an EI */
+// Northcroft / project / "EI-273 Title" / EI documents, Working and Submitted.
+const EI_FOLDERS = { docs: "EI documents", work: "Working", sent: "Submitted" } as const;
+type EiFolder = keyof typeof EI_FOLDERS;
+
+async function patchFile(id: string, body: Record<string, unknown>, query = "") {
+  return await drive(`/files/${id}?fields=id${query}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+}
+async function toBin(id: string) {
+  const res = await patchFile(id, { trashed: true }).catch(() => null);
+  const gone = !!res && (res.ok || res.status === 404);
+  if (!gone) console.error("Trash failed", res?.status);
+  return gone;
+}
+
+/** One folder of an EI, made if missing. If two people get here together, the first one written counts. */
+async function eiOne(variationId: string, kind: "root" | EiFolder, had: string | null, name: string, parent: string): Promise<string> {
+  if (had && (await folderOk(had))) return had;
+  const id = await createFolder(name, parent);
+  const { data: won, error } = await admin.rpc("ei_folder_won", { p_variation: variationId, p_kind: kind, p_id: id, p_was: had, p_name: kind === "root" ? name : null });
+  if (error || !won) {
+    await toBin(id);
+    throw new Error(`Could not keep the EI folder: ${error?.message}`);
+  }
+  if (won !== id) await toBin(id);
+  return won as string;
+}
+
+async function eiFolders(variationId: string, only?: EiFolder): Promise<Partial<Record<EiFolder, string>>> {
+  const { data: v } = await admin.from("variations").select("id, project_id, vo_number, title").eq("id", variationId).maybeSingle();
+  if (!v) throw new UserError("That EI is no longer there.", 404);
+  const { data: had } = await admin.from("ei_drive_folders").select("*").eq("variation_id", v.id).maybeSingle();
+  const name = `${v.vo_number} ${v.title ?? ""}`.replace(/[\\/\s]+/g, " ").trim().slice(0, 120);
+  const root = await eiOne(v.id, "root", had?.root_id ?? null, name, await folderFor(v.project_id));
+  // The EI's number or title was changed in the log: its folder follows.
+  if (had?.root_id === root && had?.name && had.name !== name) {
+    const res = await patchFile(root, { name });
+    if (res.ok) await admin.from("ei_drive_folders").update({ name }).eq("variation_id", v.id);
+  }
+  const out: Partial<Record<EiFolder, string>> = {};
+  const kinds = only ? [only] : (Object.keys(EI_FOLDERS) as EiFolder[]);
+  await Promise.all(kinds.map(async (k) => (out[k] = await eiOne(v.id, k, had?.[`${k}_id`] ?? null, EI_FOLDERS[k], root))));
+  return out;
+}
+
+/** The folders of one EI, or (with no EI named) of the next few that don't have theirs yet. */
+async function makeEiFolders(body: { variation_id?: string }) {
+  await tidyBin();
+  if (body.variation_id) return { folders: await eiFolders(String(body.variation_id)) };
+  const [{ data: all }, { data: done }] = await Promise.all([
+    admin.from("variations").select("id").order("created_at"),
+    admin.from("ei_drive_folders").select("variation_id").not("docs_id", "is", null).not("work_id", "is", null).not("sent_id", "is", null),
+  ]);
+  const has = new Set((done ?? []).map((d) => d.variation_id));
+  const left = (all ?? []).filter((v) => !has.has(v.id));
+  for (const v of left.slice(0, 3)) await eiFolders(v.id);
+  return { left: Math.max(0, left.length - 3) };
+}
+
+type EiFile = { ei_folder: EiFolder | null; vo_round: string | null; vo_side?: string | null };
+const eiFolderOf = (a: EiFile): EiFolder => (a.vo_round ? "sent" : a.ei_folder === "work" ? "work" : "docs");
+
+/** Puts an EI's file in the Drive folder its record says. Asked twice, the second does nothing. */
+async function placeEiFile(body: { attachment_id?: string }, req: Request) {
+  const { data: a } = await asUser(req).from("attachments").select("id, drive_file_id, variation_id, ei_folder, vo_round").eq("id", body.attachment_id ?? "").maybeSingle();
+  if (!a?.variation_id) throw new UserError("File not found.", 404);
+  const { data: ok } = await asUser(req).rpc("ei_editor", { p_variation: a.variation_id });
+  if (!ok) throw new UserError("Only the people on this EI, the project's leader and managers can move its files.", 403);
+  if (!a.drive_file_id) return { ok: true };
+  const kind = eiFolderOf(a);
+  const to = (await eiFolders(a.variation_id, kind))[kind]!;
+  const res = await drive(`/files/${a.drive_file_id}?fields=parents`);
+  if (!res.ok) throw new UserError("Couldn't find the file in Google Drive.", 404);
+  const parents = ((await res.json()).parents ?? []) as string[];
+  if (parents.length === 1 && parents[0] === to) return { ok: true };
+  const moved = await patchFile(a.drive_file_id, {}, `&addParents=${to}&removeParents=${parents.filter((p) => p !== to).join(",")}`);
+  if (!moved.ok) throw new UserError("Google Drive didn't move the file. Try again.", 502);
+  return { ok: true };
+}
+
+/** Copies the chosen files into the EI's Submitted folder. Files already there are left alone. */
+async function keepSubmitted(body: { variation_id?: string; attachment_ids?: string[] }, me: Me, req: Request) {
+  const variation = String(body.variation_id ?? "");
+  const ids = (body.attachment_ids ?? []).filter((x) => typeof x === "string").slice(0, 60);
+  // The database checks who's asking and that these are this EI's files.
+  const { data: plan, error } = await asUser(req).rpc("ei_keep_plan", { p_variation: variation, p_files: ids });
+  if (error) throw new UserError(error.code === "P0001" ? error.message : "Couldn't read this EI. Try again.", 400);
+  const p = plan as { round: string; project_id: string; files: { id: string; name: string; mime: string | null; size: number | null; path: string; drive_file_id: string | null }[] };
+  let kept = ids.length - p.files.length;
+  const failed: { id: string; name: string }[] = [];
+  let why: unknown = null;
+  const folder = p.files.length ? await eiFolders(variation, "sent").then((f) => f.sent!, (e) => ((why = e), null)) : null;
+  const day = new Date(Date.now() + 3 * 3600_000).toISOString().slice(0, 10);
+  const keepOne = async (f: (typeof p.files)[number]) => {
+    // In Drive the name starts with the day it went in; in the app the file keeps its own name.
+    const inDrive = { name: `${day} ${f.name}`, parents: [folder], description: `Submitted, kept by ${me.short_name} through Northcroft`, appProperties: { northcroft: "1", uploadedBy: me.id } };
+    let copy: { path: string; drive_file_id: string | null };
+    if (f.drive_file_id) {
+      if (!folder) throw why ?? new Error("no folder");
+      const res = await drive(`/files/${f.drive_file_id}/copy?fields=id`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(inDrive) });
+      if (!res.ok) throw new Error(`copy ${res.status}`);
+      const id = (await res.json()).id as string;
+      copy = { path: `drive/${id}`, drive_file_id: id };
+    } else {
+      const path = `${p.project_id}/vo-${variation}/${crypto.randomUUID()}-${f.path.split("/").pop()!.replace(/^[0-9a-f-]{36}-/i, "")}`;
+      const { error: e } = await admin.storage.from("files").copy(f.path, path);
+      if (e) throw e;
+      copy = { path, drive_file_id: null };
+    }
+    const { error: e } = await admin.from("attachments").insert({
+      ...copy, name: f.name, mime: f.mime, size: f.size, project_id: p.project_id, variation_id: variation,
+      vo_round: p.round, vo_side: "sent", copied_from: f.id, uploaded_by: me.id,
+    });
+    if (!e) return;
+    if (copy.drive_file_id) await toBin(copy.drive_file_id);
+    else await admin.storage.from("files").remove([copy.path]);
+    // Somebody else kept the same file a moment ago.
+    if (!/attachments_kept_once/.test(e.message)) throw new Error(e.message);
+  };
+  for (let i = 0; i < p.files.length; i += 4) {
+    await Promise.all(p.files.slice(i, i + 4).map((f) =>
+      keepOne(f).then(() => { kept++; }, (e) => { console.error("Keep failed", e instanceof Error ? e.message : e); failed.push({ id: f.id, name: f.name }); })));
+  }
+  return { kept, failed };
+}
+
+/** Copies an undo took back go to the Drive bin (or out of the app's storage). */
+async function tidyBin() {
+  const { data } = await admin.from("ei_drive_bin").select("id, drive_file_id, path").order("id").limit(40);
+  for (const b of data ?? []) {
+    const { count } = await admin.from("attachments").select("id", { count: "exact", head: true }).eq(b.drive_file_id ? "drive_file_id" : "path", b.drive_file_id ?? b.path);
+    if (!count) {
+      if (b.drive_file_id ? !(await toBin(b.drive_file_id)) : (await admin.storage.from("files").remove([b.path])).error) continue;
+    }
+    await admin.from("ei_drive_bin").delete().eq("id", b.id);
+  }
+  return { ok: true };
 }
 
 /* ---------------------------------------------------------------- signing */
@@ -297,6 +443,8 @@ type Target = {
   variation_id?: string | null;
   vo_round?: string | null;
   vo_side?: string | null;
+  /** The EI's folder for a file with no round: "docs" (EI documents) or "work" (Working). */
+  ei_folder?: string | null;
   /** A file on an announcement (added by whoever posted it, or a manager or senior). */
   announcement_id?: string | null;
   /** A file on a leave request (the person who asked, or a manager or senior). Never in a project folder. */
@@ -324,6 +472,9 @@ async function checkTarget(t: Target, me: Me, req: Request): Promise<string | nu
     if (t.vo_side && !["sent", "assessment"].includes(t.vo_side)) throw new UserError("Pick where the file goes on the variation.");
     if (t.vo_side && !t.vo_round) throw new UserError("Pick the submission the file belongs to.");
     if (t.vo_round && String(t.vo_round).length > 64) throw new UserError("Pick the submission the file belongs to.");
+    if (t.ei_folder && !["docs", "work"].includes(t.ei_folder)) throw new UserError("Choose EI documents or Working.");
+    const { data: ok } = await asUser(req).rpc("ei_editor", { p_variation: vo.id });
+    if (!ok) throw new UserError("Only the people on this EI, the project's leader and managers can add files to it.", 403);
   } else if (t.announcement_id) {
     const { data: an } = await admin.from("announcements").select("id, project_id, author_id").eq("id", t.announcement_id).maybeSingle();
     if (!an) throw new UserError("That announcement no longer exists.", 404);
@@ -372,13 +523,30 @@ async function checkTarget(t: Target, me: Me, req: Request): Promise<string | nu
   return projectId;
 }
 
+/** Where an EI's file goes in Drive. If its own folder can't be reached the project's will do. */
+async function eiUploadFolder(t: Target): Promise<string | null> {
+  if (!t.variation_id || t.task_id) return null;
+  let f: EiFile = { ei_folder: (t.ei_folder ?? null) as EiFolder | null, vo_round: t.vo_round ?? null };
+  if (t.version_of) {
+    const { data: o } = await admin.from("attachments").select("ei_folder, vo_round, vo_side").eq("id", t.version_of).maybeSingle();
+    // An edited copy of what was submitted is saved in Working (the database does the same).
+    if (o) f = o.vo_round && o.vo_side !== "assessment" ? { ei_folder: "work", vo_round: null } : { ei_folder: f.ei_folder ?? o.ei_folder, vo_round: o.vo_round };
+  }
+  const kind = eiFolderOf(f);
+  return await eiFolders(t.variation_id, kind).then((x) => x[kind]!, (e) => {
+    if (e instanceof UserError) throw e;
+    console.error("EI folder", e instanceof Error ? e.message : e);
+    return null;
+  });
+}
+
 async function startUpload(body: Target & { name?: string; mime?: string; size?: number }, me: Me, origin: string, req: Request) {
   const name = String(body.name ?? "").trim().slice(0, 240) || "file";
   const size = Number(body.size);
   if (!Number.isFinite(size) || size <= 0) throw new UserError("That file is empty.");
   if (size > 5 * 1024 ** 4) throw new UserError("That file is too big for Google Drive.");
   const projectId = await checkTarget(body, me, req);
-  const folder = await folderFor(projectId);
+  const folder = (await eiUploadFolder(body)) ?? (await folderFor(projectId));
   const mime = body.mime || "application/octet-stream";
   // The Origin header lets the browser send the file straight to Google (CORS).
   const res = await drive(`${GOOGLE_API}/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,mimeType,parents`, {
@@ -433,6 +601,7 @@ async function finishUpload(body: Target & { file_id?: string }, me: Me, req: Re
     variation_id: body.task_id ? null : body.variation_id ?? null,
     vo_round: body.task_id || !body.variation_id ? null : body.vo_round ?? null,
     vo_side: body.task_id || !body.variation_id || !body.vo_round ? null : body.vo_side ?? null,
+    ...(body.variation_id && !body.task_id && !body.vo_round && body.ei_folder ? { ei_folder: body.ei_folder } : {}),
     announcement_id: body.task_id || body.variation_id ? null : body.announcement_id ?? null,
     leave_id: body.task_id || body.variation_id || body.announcement_id ? null : body.leave_id ?? null,
     project_folder_id: projectFolder,
@@ -450,6 +619,11 @@ async function finishUpload(body: Target & { file_id?: string }, me: Me, req: Re
       // The original record (forwarded copies of the same Drive file have their own paths).
       const { data: existing } = await admin.from("attachments").select("*").eq("path", `drive/${f.id}`).single();
       return existing;
+    }
+    // One of the EI's own rules, in words meant for people.
+    if (body.variation_id && error.code === "P0001") {
+      await toBin(f.id);
+      throw new UserError(error.message, 403);
     }
     throw new Error(error.message);
   }
@@ -888,6 +1062,14 @@ Deno.serve(async (req) => {
         return await thumbnail(body, req);
       case "delete":
         return json(await remove(body, req));
+      case "ei_folders":
+        return json(await makeEiFolders(body));
+      case "ei_place":
+        return json(await placeEiFile(body, req));
+      case "ei_keep":
+        return json(await keepSubmitted(body, me, req));
+      case "ei_tidy":
+        return json(await tidyBin());
       case "save_api_key":
         return json(await saveApiKey(body, me));
       case "link_info":

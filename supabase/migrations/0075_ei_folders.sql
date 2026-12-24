@@ -7,8 +7,11 @@
 
 alter table public.attachments
   add column ei_folder text check (ei_folder in ('docs', 'work')),
-  -- For a file in Submitted: the Working file it was copied from. Set by the server only.
-  add column copied_from uuid references public.attachments(id) on delete set null;
+  -- For a file in Submitted: the Working file it was copied from. Set by the server only. Not a
+  -- reference, so a copy is still known as one after its Working file is deleted.
+  add column copied_from uuid;
+-- Asked twice, a file is kept once.
+create unique index attachments_kept_once on public.attachments (copied_from, variation_id, vo_round) where copied_from is not null;
 
 update public.attachments set ei_folder = 'docs' where variation_id is not null and vo_round is null;
 
@@ -68,9 +71,14 @@ begin
     new.ei_folder := null;
     return new;
   end if;
-  select id, project_id into v from public.variations where id = new.variation_id;
+  -- Held until the file is in, so a submission can't be opened again halfway through a copy.
+  select id, project_id, submissions into v from public.variations where id = new.variation_id for share;
   if not found then
     raise exception 'That EI is no longer there';
+  end if;
+  if new.copied_from is not null and not exists (
+       select 1 from jsonb_array_elements(coalesce(v.submissions, '[]'::jsonb)) r where r->>'key' = new.vo_round) then
+    raise exception 'It was opened again before the files were copied';
   end if;
   new.project_id := v.project_id;
   new.ei_folder := case when new.vo_round is null then coalesce(new.ei_folder, 'docs') end;
