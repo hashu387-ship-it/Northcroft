@@ -214,22 +214,42 @@ async function eiFolders(variationId: string, only?: EiFolder): Promise<Partial<
   return out;
 }
 
+/** Files put on an EI before it had folders (older ones, moved from a task or the project) go in them now. */
+async function eiFoldersFilled(variationId: string) {
+  const folders = await eiFolders(variationId);
+  const { data } = await admin.from("attachments").select("drive_file_id, ei_folder, vo_round").eq("variation_id", variationId).not("drive_file_id", "is", null).limit(200);
+  for (const a of data ?? []) {
+    await putIn(a.drive_file_id, folders[eiFolderOf(a)]!).catch((e) => console.error("Place failed", e instanceof Error ? e.message : e));
+  }
+  return folders;
+}
+
 /** The folders of one EI, or (with no EI named) of the next few that don't have theirs yet. */
 async function makeEiFolders(body: { variation_id?: string }) {
   await tidyBin();
-  if (body.variation_id) return { folders: await eiFolders(String(body.variation_id)) };
+  if (body.variation_id) return { folders: await eiFoldersFilled(String(body.variation_id)) };
   const [{ data: all }, { data: done }] = await Promise.all([
     admin.from("variations").select("id").order("created_at"),
     admin.from("ei_drive_folders").select("variation_id").not("docs_id", "is", null).not("work_id", "is", null).not("sent_id", "is", null),
   ]);
   const has = new Set((done ?? []).map((d) => d.variation_id));
   const left = (all ?? []).filter((v) => !has.has(v.id));
-  for (const v of left.slice(0, 3)) await eiFolders(v.id);
+  for (const v of left.slice(0, 3)) await eiFoldersFilled(v.id);
   return { left: Math.max(0, left.length - 3) };
 }
 
 type EiFile = { ei_folder: EiFolder | null; vo_round: string | null; vo_side?: string | null };
 const eiFolderOf = (a: EiFile): EiFolder => (a.vo_round ? "sent" : a.ei_folder === "work" ? "work" : "docs");
+
+/** Moves a Drive file into a folder. If it's there already nothing happens. */
+async function putIn(fileId: string, to: string) {
+  const res = await drive(`/files/${fileId}?fields=parents`);
+  if (!res.ok) throw new UserError("Couldn't find the file in Google Drive.", 404);
+  const parents = ((await res.json()).parents ?? []) as string[];
+  if (parents.length === 1 && parents[0] === to) return;
+  const moved = await patchFile(fileId, {}, `&addParents=${to}&removeParents=${parents.filter((p) => p !== to).join(",")}`);
+  if (!moved.ok) throw new UserError("Google Drive didn't move the file. Try again.", 502);
+}
 
 /** Puts an EI's file in the Drive folder its record says. Asked twice, the second does nothing. */
 async function placeEiFile(body: { attachment_id?: string }, req: Request) {
@@ -239,13 +259,7 @@ async function placeEiFile(body: { attachment_id?: string }, req: Request) {
   if (!ok) throw new UserError("Only the people on this EI, the project's leader and managers can move its files.", 403);
   if (!a.drive_file_id) return { ok: true };
   const kind = eiFolderOf(a);
-  const to = (await eiFolders(a.variation_id, kind))[kind]!;
-  const res = await drive(`/files/${a.drive_file_id}?fields=parents`);
-  if (!res.ok) throw new UserError("Couldn't find the file in Google Drive.", 404);
-  const parents = ((await res.json()).parents ?? []) as string[];
-  if (parents.length === 1 && parents[0] === to) return { ok: true };
-  const moved = await patchFile(a.drive_file_id, {}, `&addParents=${to}&removeParents=${parents.filter((p) => p !== to).join(",")}`);
-  if (!moved.ok) throw new UserError("Google Drive didn't move the file. Try again.", 502);
+  await putIn(a.drive_file_id, (await eiFolders(a.variation_id, kind))[kind]!);
   return { ok: true };
 }
 
