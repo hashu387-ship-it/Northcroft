@@ -52,7 +52,7 @@ export function Weekly() {
         <Sparkles />
         <div className="grow">
           <b>Generate an update</b>
-          <p className="small du-none">
+          <p className="small">
             Pick the days, from and to, and the daily updates in them are written up as one update
             {canAssign ? ": the team's, and each person's." : "."}
           </p>

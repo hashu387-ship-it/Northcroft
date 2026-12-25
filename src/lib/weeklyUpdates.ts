@@ -329,19 +329,19 @@ export const whenLabel = (ts: string | null | undefined) => (ts ? `${dayLabel(da
 /** Where someone checks their week. */
 export const checkLink = (week: string) => `/updates/check?week=${week}`;
 
-/** The team's newest weekly report, for managers and seniors: from Thursday evening until the Sunday after. */
+/** The team's newest weekly report, or that it failed, for managers and seniors: Thursday evening until the Sunday after. */
 export function useTeamReport(enabled: boolean) {
   return useQuery({
     queryKey: [KEY, "team-ready"],
     enabled,
     queryFn: async () => {
-      const rows = await unwrap<Pick<TeamWeek, "period_start" | "period_end">[]>(
+      const rows = await unwrap<Pick<TeamWeek, "period_start" | "period_end" | "status" | "error">[]>(
         supabase
           .from("weekly_updates")
-          .select("period_start, period_end")
+          .select("period_start, period_end, status, error")
           .eq("kind", "week")
           .is("user_id", null)
-          .eq("status", "ready")
+          .in("status", ["ready", "failed"])
           .gte("period_end", addDays(todayISO(), -3))
           .order("period_start", { ascending: false })
           .limit(1),

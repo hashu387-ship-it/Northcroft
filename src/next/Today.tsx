@@ -122,7 +122,8 @@ function AlsoToday({ runs }: { runs: boolean }) {
   const showUpdates = runs && senders > 0 && isWorkday(today, settings?.work_days) && (updates.length > 0 || fmtTime(new Date().toISOString()) >= "14:00");
   const rows = [
     ...checks.map((c) => <Row key={c.id} lead={<Tile n="note" tone="wait" small />} title="Check your weekly update" sub={`Send it back by ${dueLabel(c.check_due)}`} to={checkLink(c.period_start)} />),
-    report && <Row key="r" lead={<Tile n="chart" tone="ei" small />} title="The team's weekly update" sub={weekLabel(report.period_start)} to={reportLink("week", report.period_start, report.period_end)} />,
+    report?.status === "ready" && <Row key="r" lead={<Tile n="chart" tone="ei" small />} title="The team's weekly update" sub={weekLabel(report.period_start)} to={reportLink("week", report.period_start, report.period_end)} />,
+    report?.status === "failed" && <Row key="r" lead={<Tile n="chart" tone="bad" small />} title="The weekly update wasn't written" sub={report.error ?? "Open it to try again"} to="/updates?tab=week" />,
     ...events.map((e) => <Row key={e.id} lead={<Tile n="cal" tone="cyan" small />} title={e.title} sub={[e.start_time ? fmtClock(e.start_time) : "All day", e.location].filter(Boolean).join(", ")} to="/calendar" />),
     ...subs.slice(0, 4).map((s) => {
       const d = submissionDue(s, today);

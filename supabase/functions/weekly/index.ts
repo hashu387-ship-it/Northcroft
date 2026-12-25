@@ -531,6 +531,15 @@ interface TeamSummary {
 
 class WriteError extends Error {}
 
+/** Why it couldn't be written, in words that help: trying again doesn't cure a refused key. */
+function whyNot(e: unknown, otherwise: string): string {
+  if (e instanceof WriteError) return e.message;
+  const status = (e as { status?: number } | null)?.status;
+  if (status === 401 || status === 403) return "Claude no longer accepts the app's key. A new key is needed.";
+  if (e instanceof Error && /credit balance/i.test(e.message)) return "The Claude account has run out of credit.";
+  return otherwise;
+}
+
 async function write<T>(ai: Anthropic, system: string, schema: Record<string, unknown>, material: string, effort: "low" | "medium"): Promise<T> {
   const response = await ai.beta.messages.parse({
     model: MODEL,
@@ -715,7 +724,7 @@ async function run(job: Job) {
       written.set(p.id, s);
     } catch (e) {
       console.error("Writing a weekly update failed", p.short_name, e instanceof Error ? e.message : e);
-      await save(job, p.id, "failed", f, null, e instanceof WriteError ? e.message : "This one couldn't be written just now. Try again.", opts.by);
+      await save(job, p.id, "failed", f, null, whyNot(e, "This one couldn't be written just now. Try again."), opts.by);
     }
   });
 
@@ -736,7 +745,7 @@ async function run(job: Job) {
         await save(job, null, "ready", t, s, null, opts.by);
       } catch (e) {
         console.error("Writing the team's weekly update failed", e instanceof Error ? e.message : e);
-        await save(job, null, "failed", t, null, e instanceof WriteError ? e.message : "The team's update couldn't be written just now. Try again.", opts.by);
+        await save(job, null, "failed", t, null, whyNot(e, "The team's update couldn't be written just now. Try again."), opts.by);
       }
     }
   }
