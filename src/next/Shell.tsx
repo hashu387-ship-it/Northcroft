@@ -1,13 +1,12 @@
 // The new app's frame: the Silk background, the glass bar at the bottom and nothing at the side.
 // What a frame has to do behind the screens is shared with the current one (layout/shell.tsx).
 import "./next.css";
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
 import { Link, Outlet } from "react-router-dom";
 import { ChevronLeft, RefreshCw } from "lucide-react";
 import { ShellHosts, useShell } from "@/layout/shell";
 import { OfflineBar, OutboxRunner } from "@/components/Offline";
 import { Avatar, Loading } from "@/components/ui";
-import { todayISO } from "@/lib/time";
 import ChangePassword from "@/pages/ChangePassword";
 import ProfileSetup from "@/pages/ProfileSetup";
 import { Dock } from "./Dock";
@@ -16,9 +15,6 @@ import { canBend } from "./lens";
 import { LateHost } from "./LateAlert";
 import { startScene, type Scene } from "./scene";
 import { SayHost } from "./ui";
-import { isChristmas } from "./xmas/season";
-
-const Snow = lazy(() => import("./xmas/Snow"));
 
 /** The bar's own sections. Everything else opens on top of them, with a back button. */
 const TAB_ROOTS = ["/", "/work", "/team", "/chats"];
@@ -100,7 +96,6 @@ function Frame({ s, look }: { s: ReturnType<typeof useShell>; look: ReturnType<t
       <OutboxRunner userId={s.me.id} />
       <main className="main" id="main" ref={s.mainRef}>
         <div className="nx-scene" ref={wrap} aria-hidden />
-        {look.move && fresh && isChristmas(todayISO()) && <Suspense fallback={null}><Snow night={look.night} /></Suspense>}
         <div className="ptr" ref={s.ptrRef} aria-hidden>
           <RefreshCw />
         </div>

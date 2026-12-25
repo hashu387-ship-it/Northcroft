@@ -421,9 +421,6 @@ button.nx-row:active, a.nx-row:active { background: var(--nx-well-press); }
 /* On the day card, before and after checking in. */
 .nx-lateness { font-weight: 600; color: var(--nx-badt); }
 
-/* Christmas snow (xmas/Snow.tsx): over the background and the glass, under the words. */
-.nx-snow { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-
 /* ---------------------------------------------------------------- projects: a letter on their colour */
 .nx-mark { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none; background: var(--t); color: #fff; font-size: 19px; font-weight: 600; box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 5px 14px -4px color-mix(in oklab, var(--t) 62%, transparent); }
 .nx-mark.small { width: 34px; height: 34px; border-radius: 11px; font-size: 16px; }
