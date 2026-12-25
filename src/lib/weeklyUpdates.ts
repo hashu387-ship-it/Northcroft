@@ -329,7 +329,29 @@ export const whenLabel = (ts: string | null | undefined) => (ts ? `${dayLabel(da
 /** Where someone checks their week. */
 export const checkLink = (week: string) => `/updates/check?week=${week}`;
 
-/** My weekly updates waiting for me to check (for My tasks). */
+/** The team's newest weekly report, for managers and seniors: from Thursday evening until the Sunday after. */
+export function useTeamReport(enabled: boolean) {
+  return useQuery({
+    queryKey: [KEY, "team-ready"],
+    enabled,
+    queryFn: async () => {
+      const rows = await unwrap<Pick<TeamWeek, "period_start" | "period_end">[]>(
+        supabase
+          .from("weekly_updates")
+          .select("period_start, period_end")
+          .eq("kind", "week")
+          .is("user_id", null)
+          .eq("status", "ready")
+          .gte("period_end", addDays(todayISO(), -3))
+          .order("period_start", { ascending: false })
+          .limit(1),
+      );
+      return rows[0] ?? null;
+    },
+  });
+}
+
+/** My weekly updates waiting for me to check (for Today and My tasks). */
 export function useMyChecks(userId: string, enabled = true) {
   return useQuery({
     queryKey: [KEY, "to-check", userId],

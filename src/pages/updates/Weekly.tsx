@@ -100,7 +100,7 @@ function CheckCard({ row }: { row: PersonWeek | undefined }) {
       <ClipboardCheck />
       <div className="grow">
         <b>Check your weekly update</b>
-        <p className="small du-none">
+        <p className="small">
           {weekLabel(row.period_start)}. Change or add anything, then send it back by {dueLabel(row.check_due)}.
         </p>
       </div>

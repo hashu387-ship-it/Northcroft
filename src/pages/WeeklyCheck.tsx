@@ -189,7 +189,7 @@ function CheckHead({ row, week, again }: { row: PersonWeek; week: string; again:
       />
       <div className="glass card wc-intro">
         <ClipboardCheck />
-        <p className="small du-none">
+        <p className="small">
           {again
             ? "You've sent this back already. Change it again and send it, and the report takes the new version."
             : "This is your week as it was written from your daily updates. Change anything that isn't right, add anything that's missing, then send it back. If you don't send it back by Sunday 12 pm, it stays as it is."}

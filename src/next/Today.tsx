@@ -13,6 +13,7 @@ import { errorMessage, supabase } from "@/lib/supabase";
 import { useRunningLogs } from "@/lib/tracked";
 import { useTrackers } from "@/lib/trackers";
 import { fmtClock, fmtLongDate, fmtTime, greeting, isWorkday, todayISO } from "@/lib/time";
+import { checkLink, dueLabel, reportLink, useMyChecks, useTeamReport, weekLabel } from "@/lib/weeklyUpdates";
 import { acknowledge, needsMyAck, useAnnouncementsWithAcks, useBoqAlerts, useEventsBetween } from "@/pages/home/data";
 import { DayCard } from "./checkin";
 import { DecideCard } from "./decide";
@@ -116,8 +117,12 @@ function AlsoToday({ runs }: { runs: boolean }) {
   const boq = useBoqAlerts().data ?? [];
   const updates = useTeamDailyUpdates(today, runs).data ?? [];
   const senders = people.active.filter(sendsDailyUpdate).length;
+  const checks = useMyChecks(me.id).data ?? [];
+  const report = useTeamReport(runs).data;
   const showUpdates = runs && senders > 0 && isWorkday(today, settings?.work_days) && (updates.length > 0 || fmtTime(new Date().toISOString()) >= "14:00");
   const rows = [
+    ...checks.map((c) => <Row key={c.id} lead={<Tile n="note" tone="wait" small />} title="Check your weekly update" sub={`Send it back by ${dueLabel(c.check_due)}`} to={checkLink(c.period_start)} />),
+    report && <Row key="r" lead={<Tile n="chart" tone="ei" small />} title="The team's weekly update" sub={weekLabel(report.period_start)} to={reportLink("week", report.period_start, report.period_end)} />,
     ...events.map((e) => <Row key={e.id} lead={<Tile n="cal" tone="cyan" small />} title={e.title} sub={[e.start_time ? fmtClock(e.start_time) : "All day", e.location].filter(Boolean).join(", ")} to="/calendar" />),
     ...subs.slice(0, 4).map((s) => {
       const d = submissionDue(s, today);

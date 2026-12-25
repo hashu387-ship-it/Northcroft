@@ -31,6 +31,10 @@
 //     managers and seniors: the team and everyone, or just user_id; members: always themselves.
 // It answers straight away (202) and carries on writing; the app watches the rows fill in.
 //
+// Deploy it with verify_jwt off, like send-push and tracker. The database has no sign-in to send, so
+// with it on the gate refuses the schedule before this code is reached (1 November to 25 December 2026
+// had no reports because of that). Every caller is checked below.
+//
 // Needs the Claude API key: an Edge Function secret (ANTHROPIC_API_KEY) when set, otherwise Supabase
 // Vault (anthropic_api_key) through get_ai_keys().
 import Anthropic from "npm:@anthropic-ai/sdk@1.1.0";
