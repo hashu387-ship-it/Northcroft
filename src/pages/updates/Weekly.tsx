@@ -1,7 +1,7 @@
 // The Weekly tab. The daily updates written up for a stretch of days, three ways:
 //   Generate update: pick the days (From and To) and Claude writes them up. Managers and seniors get
 //     the team's and each person's (or one person's); members get their own.
-//   Last 7 days: written every evening at 9:35 pm (also at the top of Home).
+//   Last 7 days: shown only when one has been written (the nightly run is switched off).
 //   Weekly update: Sunday to Thursday, written Thursday at 5:45 pm; everyone is told.
 // Each opens as a report (Northcroft's colours and logo) to print, download as a PDF or send.
 import "@/styles/updates.css";
@@ -229,28 +229,23 @@ function GenerateSheet({ open, onClose, manager, boss }: { open: boolean; onClos
 function LastSevenRow({ userId, team }: { userId: string; team: boolean }) {
   const q = useLastSevenDays(userId, team);
   const row = q.data;
-  if (q.isLoading) return null;
-  const line = row && hasFacts(row.facts) ? ((row.facts as { line?: string }).line ?? "") : "";
+  if (!row) return null;
+  const line = hasFacts(row.facts) ? ((row.facts as { line?: string }).line ?? "") : "";
   return (
     <div className="stack" style={{ gap: 8 }}>
       <div className="du-section-head">
         <h2>Last 7 days</h2>
-        <span className="faint small">Every evening at 9:35 pm</span>
       </div>
-      {row ? (
-        <Link to={reportLink("rolling", row.period_start, row.period_end, team ? null : userId)} className="glass card wk-row">
-          <FileText />
-          <span className="grow">
-            <b>{rangeLabel(row.period_start, row.period_end)}</b>
-            <span className="faint tiny" style={{ display: "block" }}>
-              {line}
-            </span>
+      <Link to={reportLink("rolling", row.period_start, row.period_end, team ? null : userId)} className="glass card wk-row">
+        <FileText />
+        <span className="grow">
+          <b>{rangeLabel(row.period_start, row.period_end)}</b>
+          <span className="faint tiny" style={{ display: "block" }}>
+            {line}
           </span>
-          <StatusPill status={row.status} />
-        </Link>
-      ) : (
-        <p className="faint small du-none">The first one is written this evening at 9:35 pm.</p>
-      )}
+        </span>
+        <StatusPill status={row.status} />
+      </Link>
     </div>
   );
 }

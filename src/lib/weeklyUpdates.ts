@@ -209,15 +209,15 @@ export function useMyWeeklyUpdates(userId: string, enabled = true) {
 }
 
 /**
- * The newest last-7-days write-up for the card on Home: the team's for managers and seniors, the
- * person's own otherwise.
+ * The newest last-7-days write-up: the team's for managers and seniors, the person's own otherwise.
+ * The nightly run is switched off (migration 0079), so only one that was really written is shown.
  */
 export function useLastSevenDays(userId: string, team: boolean, enabled = true) {
   return useQuery({
     queryKey: [KEY, "rolling", team ? "team" : userId],
     enabled: enabled && !!userId,
     queryFn: async () => {
-      let q = supabase.from("weekly_updates").select("*").eq("kind", "rolling");
+      let q = supabase.from("weekly_updates").select("*").eq("kind", "rolling").eq("status", "ready");
       q = team ? q.is("user_id", null) : q.eq("user_id", userId);
       const rows = await unwrap<WeeklyUpdate[]>(q.order("period_end", { ascending: false }).limit(1));
       return rows[0] ?? null;
